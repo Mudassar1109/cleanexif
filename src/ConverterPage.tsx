@@ -58,7 +58,7 @@ const VIDEO_FORMATS: FormatOption[] = [
 ];
 
 const imageDefaultTarget = "png";
-const videoDefaultTarget = "mp4";
+const videoDefaultTarget = "webm";
 const imageInputAccept = ".jpg,.jpeg,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
 const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.3gp,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
 const extensionToImageId: Record<string, string> = {
@@ -314,7 +314,9 @@ export default function ConverterPage() {
     }
     setFile(nextFile);
     setFromId(source.id);
-    const nextTarget = currentFormats.find(item => item.output && item.id !== source.id &&
+    const preferredTargetId = mode === "video" ? "webm" : "png";
+    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output && item.id !== source.id &&
+      (mode !== "image" || item.id !== "avif" || avifSupported)) ?? currentFormats.find(item => item.output && item.id !== source.id &&
       (mode !== "image" || item.id !== "avif" || avifSupported));
     if (nextTarget) setToId(nextTarget.id);
     setMessage(nextFile.name + " is ready. Choose an output format and convert.", "success");
