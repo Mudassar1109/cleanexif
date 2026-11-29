@@ -1,0 +1,589 @@
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  ArrowDownUp, ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
+  FileImage, FileVideo, Image as ImageIcon, LoaderCircle, LockKeyhole,
+  Search, ShieldCheck, UploadCloud, Video, X
+} from "lucide-react";
+import { SiteHeader, SiteFooter } from "./SiteChrome";
+import { usePlanAccess } from "./planAccess";
+import "./converter.css";
+
+type MediaMode = "image" | "video";
+type PickerSide = "from" | "to";
+type FormatOption = {
+  id: string;
+  label: string;
+  ext: string;
+  input: boolean;
+  output: boolean;
+  note?: string;
+};
+
+const IMAGE_FORMATS: FormatOption[] = [
+  { id: "jpg", label: "JPG", ext: "jpg", input: true, output: true },
+  { id: "jpeg", label: "JPEG", ext: "jpeg", input: true, output: true },
+  { id: "png", label: "PNG", ext: "png", input: true, output: true },
+  { id: "webp", label: "WEBP", ext: "webp", input: true, output: true },
+  { id: "avif", label: "AVIF", ext: "avif", input: true, output: true, note: "Browser-dependent export" },
+  { id: "gif", label: "GIF", ext: "gif", input: true, output: false, note: "First frame only" },
+  { id: "svg", label: "SVG", ext: "svg", input: true, output: false, note: "Raster export only" },
+  { id: "heic", label: "HEIC", ext: "heic", input: true, output: false, note: "Browser-dependent input" },
+  { id: "heif", label: "HEIF", ext: "heif", input: true, output: false, note: "Browser-dependent input" },
+  { id: "tiff", label: "TIFF", ext: "tiff", input: false, output: false },
+  { id: "bmp", label: "BMP", ext: "bmp", input: true, output: false },
+  { id: "ico", label: "ICO", ext: "ico", input: true, output: false },
+  { id: "apng", label: "APNG", ext: "apng", input: true, output: false, note: "First frame only" },
+  { id: "jxl", label: "JPEG XL", ext: "jxl", input: false, output: false },
+  { id: "jp2", label: "JPEG 2000", ext: "jp2", input: false, output: false },
+  { id: "psd", label: "PSD", ext: "psd", input: false, output: false },
+  { id: "raw", label: "RAW", ext: "dng", input: false, output: false, note: "DNG, CR2, CR3, NEF, ARW" }
+];
+
+const VIDEO_FORMATS: FormatOption[] = [
+  { id: "mp4", label: "MP4", ext: "mp4", input: true, output: true },
+  { id: "mov", label: "MOV", ext: "mov", input: true, output: true },
+  { id: "webm", label: "WEBM", ext: "webm", input: true, output: true },
+  { id: "mkv", label: "MKV", ext: "mkv", input: true, output: true },
+  { id: "ogv", label: "OGV", ext: "ogv", input: true, output: true },
+  { id: "avi", label: "AVI", ext: "avi", input: true, output: false },
+  { id: "m4v", label: "M4V", ext: "m4v", input: true, output: false },
+  { id: "mpeg", label: "MPEG", ext: "mpeg", input: true, output: false },
+  { id: "3gp", label: "3GP", ext: "3gp", input: true, output: false },
+  { id: "mts", label: "MTS", ext: "mts", input: true, output: false },
+  { id: "ts", label: "TS", ext: "ts", input: true, output: false },
+  { id: "m2ts", label: "M2TS", ext: "m2ts", input: true, output: false },
+  { id: "flv", label: "FLV", ext: "flv", input: true, output: false },
+  { id: "wmv", label: "WMV", ext: "wmv", input: true, output: false },
+  { id: "vob", label: "VOB", ext: "vob", input: true, output: false },
+  { id: "mxf", label: "MXF", ext: "mxf", input: true, output: false },
+  { id: "gif", label: "GIF", ext: "gif", input: false, output: true, note: "Animated image · no audio" }
+];
+
+const imageDefaultTarget = "png";
+const videoDefaultTarget = "mp4";
+const imageInputAccept = ".jpg,.jpeg,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
+const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.3gp,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
+const extensionToImageId: Record<string, string> = {
+  jpg: "jpg", jpeg: "jpeg", png: "png", webp: "webp", avif: "avif", gif: "gif",
+  svg: "svg", heic: "heic", heif: "heif", bmp: "bmp", ico: "ico", apng: "apng"
+};
+const extensionToVideoId: Record<string, string> = {
+  mp4: "mp4", mov: "mov", webm: "webm", mkv: "mkv", ogv: "ogv", avi: "avi",
+  m4v: "m4v", mpeg: "mpeg", mpg: "mpeg", "3gp": "3gp", mts: "mts", ts: "ts",
+  m2ts: "m2ts", flv: "flv", wmv: "wmv", vob: "vob", mxf: "mxf"
+};
+
+const bytesLabel = (bytes: number) => bytes < 1024 * 1024
+  ? (bytes / 1024).toFixed(0) + " KB"
+  : (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
+const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || "converted-file";
+
+function detectFormat(file: File, mode: MediaMode): string | null {
+  const extension = file.name.toLowerCase().split(".").pop() ?? "";
+  if (mode === "image") {
+    if (file.type === "image/jpeg" && !extensionToImageId[extension]) return "jpg";
+    return extensionToImageId[extension] ?? null;
+  }
+  return extensionToVideoId[extension] ?? null;
+}
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function canvasSupportsAvif(): Promise<boolean> {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  return new Promise(resolve => {
+    canvas.toBlob(blob => resolve(blob?.type === "image/avif"), "image/avif");
+  });
+}
+
+async function convertImage(file: File, target: FormatOption, quality: number): Promise<Blob> {
+  if (!target.output || !["jpg", "jpeg", "png", "webp", "avif"].includes(target.id)) {
+    throw new Error("This image export format is not available yet.");
+  }
+
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error("This image type is not supported by the current browser. Try a JPG, PNG or WebP file.");
+  }
+
+  try {
+    if (bitmap.width * bitmap.height > 40_000_000) {
+      throw new Error("This image is larger than the 40-megapixel browser processing limit.");
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const mime = target.id === "jpg" || target.id === "jpeg" ? "image/jpeg"
+      : target.id === "avif" ? "image/avif"
+      : target.id === "webp" ? "image/webp" : "image/png";
+    const context = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
+    if (!context) throw new Error("Your browser could not prepare this image.");
+
+    if (mime === "image/jpeg") {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    context.drawImage(bitmap, 0, 0);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        result => result ? resolve(result) : reject(new Error("The browser could not export this image.")),
+        mime,
+        quality / 100
+      );
+    });
+    if (blob.type !== mime) {
+      throw new Error(target.label + " export is not supported by this browser. Choose JPG, PNG or WebP.");
+    }
+    return blob;
+  } finally {
+    bitmap.close();
+  }
+}
+
+type FFmpegClient = import("@ffmpeg/ffmpeg").FFmpeg;
+type FFmpegUtilities = {
+  fetchFile: (input: File | Blob) => Promise<Uint8Array>;
+  toBlobURL: (url: string, mimeType: string) => Promise<string>;
+};
+
+async function createVideoEngine(): Promise<{ engine: FFmpegClient; utilities: FFmpegUtilities }> {
+  const [{ FFmpeg }, utilities] = await Promise.all([
+    import("@ffmpeg/ffmpeg"),
+    import("@ffmpeg/util")
+  ]);
+  const engine = new FFmpeg();
+  const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+  await engine.load({
+    coreURL: await utilities.toBlobURL(baseURL + "/ffmpeg-core.js", "text/javascript"),
+    wasmURL: await utilities.toBlobURL(baseURL + "/ffmpeg-core.wasm", "application/wasm")
+  });
+  return { engine, utilities };
+}
+
+async function convertVideo(
+  engine: FFmpegClient,
+  fetchFile: FFmpegUtilities["fetchFile"],
+  file: File,
+  target: FormatOption,
+  quality: number
+): Promise<Blob> {
+  const extension = file.name.toLowerCase().split(".").pop() || "mp4";
+  const inputName = "cleanexif-input." + extension.replace(/[^a-z0-9]/g, "");
+  const outputName = "cleanexif-output." + target.ext;
+  const outputMime: Record<string, string> = {
+    mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm",
+    mkv: "video/x-matroska", ogv: "video/ogg", gif: "image/gif"
+  };
+
+  try {
+    await engine.writeFile(inputName, await fetchFile(file));
+    const args = ["-i", inputName, "-map", "0:v:0", "-map_metadata", "-1", "-map_chapters", "-1"];
+    const crf = String(Math.round(37 - quality * 0.19));
+
+    if (target.id === "gif") {
+      args.push("-an", "-vf", "fps=12,scale=720:-1:flags=lanczos", outputName);
+    } else if (target.id === "webm") {
+      args.push("-map", "0:a?", "-c:v", "libvpx", "-deadline", "realtime", "-cpu-used", "5",
+        "-crf", String(Math.max(18, 56 - Math.round(quality * 0.36))), "-b:v", "0",
+        "-c:a", "libopus", "-b:a", "96k", outputName);
+    } else if (target.id === "ogv") {
+      args.push("-map", "0:a?", "-c:v", "libtheora", "-q:v", String(Math.max(2, Math.min(10, Math.round(quality / 10))),
+        "-c:a", "libvorbis", "-q:a", "4", outputName);
+    } else {
+      args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-crf", crf,
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k");
+      if (target.id === "mp4") args.push("-movflags", "+faststart");
+      args.push(outputName);
+    }
+
+    const exitCode = await engine.exec(args);
+    if (exitCode !== 0) throw new Error("The video engine could not convert this file or its codec.");
+    const data = await engine.readFile(outputName);
+    if (!(data instanceof Uint8Array) || data.length === 0) {
+      throw new Error("The conversion finished without a readable output file.");
+    }
+    return new Blob([data.slice().buffer], { type: outputMime[target.id] ?? "application/octet-stream" });
+  } finally {
+    await engine.deleteFile(inputName).catch(() => undefined);
+    await engine.deleteFile(outputName).catch(() => undefined);
+  }
+}
+
+export default function ConverterPage() {
+  const { limits, email, loading: planLoading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("converter");
+  const [mode, setMode] = useState<MediaMode>("image");
+  const [fromId, setFromId] = useState("jpg");
+  const [toId, setToId] = useState(imageDefaultTarget);
+  const [pickerSide, setPickerSide] = useState<PickerSide | null>(null);
+  const [pickerCategory, setPickerCategory] = useState<MediaMode>("image");
+  const [formatSearch, setFormatSearch] = useState("");
+  const [quality, setQuality] = useState(86);
+  const [avifSupported, setAvifSupported] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [output, setOutput] = useState<Blob | null>(null);
+  const [notice, setNotice] = useState("");
+  const [noticeType, setNoticeType] = useState<"info" | "success" | "error">("info");
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [engineLoading, setEngineLoading] = useState(false);
+  const [engineReady, setEngineReady] = useState(false);
+  const [stage, setStage] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const engineRef = useRef<FFmpegClient | null>(null);
+  const utilitiesRef = useRef<FFmpegUtilities | null>(null);
+  const fileUrl = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
+  const outputUrl = useMemo(() => output ? URL.createObjectURL(output) : "", [output]);
+  const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
+  const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
+  const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
+  const canConvert = Boolean(file && selectedTo.output && (!isLocked) && !planLoading && !busy);
+  const fileLimitBytes = limits.maxFileMB * 1024 * 1024;
+
+  useEffect(() => {
+    void canvasSupportsAvif().then(setAvifSupported).catch(() => setAvifSupported(false));
+    document.title = "Image & Video Converter | CleanExif";
+    const description = "Convert common image and video formats locally in your browser. No media uploads to CleanExif.";
+    let meta = document.head.querySelector('meta[name="description"]') as HTMLMetaElement | null;
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "description";
+      document.head.appendChild(meta);
+    }
+    meta.content = description;
+    return () => {
+      if (engineRef.current) engineRef.current.terminate();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!notice || busy) return;
+    const timeout = window.setTimeout(() => setNotice(""), 7000);
+    return () => window.clearTimeout(timeout);
+  }, [notice, busy]);
+
+  useEffect(() => () => {
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+  }, [fileUrl]);
+
+  useEffect(() => () => {
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+  }, [outputUrl]);
+
+  const setMessage = (message: string, type: "info" | "success" | "error" = "info") => {
+    setNotice(message);
+    setNoticeType(type);
+  };
+
+  const changeMode = (nextMode: MediaMode) => {
+    setMode(nextMode);
+    setFile(null);
+    setOutput(null);
+    setNotice("");
+    setPickerCategory(nextMode);
+    if (nextMode === "image") {
+      setFromId("jpg");
+      setToId(imageDefaultTarget);
+    } else {
+      setFromId("mp4");
+      setToId(videoDefaultTarget);
+    }
+  };
+
+  const chooseFile = (nextFile: File) => {
+    setOutput(null);
+    const detected = detectFormat(nextFile, mode);
+    const currentFormats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
+    const source = currentFormats.find(item => item.id === detected);
+    if (!source || !source.input) {
+      setFile(null);
+      setMessage("This file format is listed for future support and cannot be decoded by the current converter yet.", "error");
+      return;
+    }
+    if (nextFile.size > fileLimitBytes) {
+      setFile(null);
+      setMessage("This file is larger than your " + limits.maxFileMB + " MB plan file limit.", "error");
+      return;
+    }
+    setFile(nextFile);
+    setFromId(source.id);
+    const nextTarget = currentFormats.find(item => item.output && item.id !== source.id &&
+      (mode !== "image" || item.id !== "avif" || avifSupported));
+    if (nextTarget) setToId(nextTarget.id);
+    setMessage(nextFile.name + " is ready. Choose an output format and convert.", "success");
+  };
+
+  const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const next = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (next) chooseFile(next);
+  };
+
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    const next = event.dataTransfer.files?.[0];
+    if (next && !busy) chooseFile(next);
+  };
+
+  const openPicker = (side: PickerSide) => {
+    setPickerSide(current => current === side ? null : side);
+    setPickerCategory(mode);
+    setFormatSearch("");
+  };
+
+  const changePickerCategory = (nextMode: MediaMode) => {
+    setPickerCategory(nextMode);
+    if (nextMode !== mode) changeMode(nextMode);
+  };
+
+  const selectFormat = (format: FormatOption) => {
+    if (pickerSide === "from") {
+      setFromId(format.id);
+      if (file) setFile(null);
+      setOutput(null);
+      if (toId === format.id) {
+        const replacement = (pickerCategory === "image" ? IMAGE_FORMATS : VIDEO_FORMATS)
+          .find(item => item.output && item.id !== format.id &&
+            (pickerCategory !== "image" || item.id !== "avif" || avifSupported));
+        if (replacement) setToId(replacement.id);
+      }
+    } else if (pickerSide === "to") {
+      setToId(format.id);
+      setOutput(null);
+    }
+    setPickerSide(null);
+    setFormatSearch("");
+  };
+
+  const swapFormats = () => {
+    const currentFrom = selectedFrom.id;
+    const currentTo = selectedTo.id;
+    if (selectedFrom.output && selectedTo.input) {
+      setFromId(currentTo);
+      setToId(currentFrom);
+      setFile(null);
+      setOutput(null);
+    } else {
+      setMessage("The current source format cannot be used as an output. Choose a supported output first.", "info");
+    }
+  };
+
+  const ensureVideoEngine = async () => {
+    if (engineRef.current && utilitiesRef.current) return {
+      engine: engineRef.current,
+      utilities: utilitiesRef.current
+    };
+    if (engineLoading) throw new Error("The video engine is already loading. Please wait.");
+    setEngineLoading(true);
+    setStage("Loading the video conversion engine (~31 MB)");
+    try {
+      const result = await createVideoEngine();
+      engineRef.current = result.engine;
+      utilitiesRef.current = result.utilities;
+      setEngineReady(true);
+      return { engine: result.engine, utilities: result.utilities };
+    } finally {
+      setEngineLoading(false);
+    }
+  };
+
+  const runConversion = async () => {
+    if (!file) return;
+    if (!email) {
+      setMessage("Please sign in from Account before converting. Your selected file remains in this browser tab.", "error");
+      return;
+    }
+    if (planLoading) {
+      setMessage("Checking your daily conversion allowance. Please try again in a moment.", "info");
+      return;
+    }
+    if (isLocked) {
+      setMessage("Daily conversion limit reached. Your allowance resets in " + resetCountdown + ".", "error");
+      return;
+    }
+    if (file.size > fileLimitBytes) {
+      setMessage("This file is larger than your " + limits.maxFileMB + " MB plan file limit.", "error");
+      return;
+    }
+    setBusy(true);
+    setOutput(null);
+    setStage(mode === "video" ? "Preparing video conversion" : "Decoding image");
+    setMessage("Processing locally in your browser.", "info");
+    try {
+      let result: Blob;
+      if (mode === "image") {
+        result = await convertImage(file, selectedTo, quality);
+      } else {
+        const { engine, utilities } = await ensureVideoEngine();
+        setStage("Converting video in WebAssembly");
+        result = await convertVideo(engine, utilities.fetchFile, file, selectedTo, quality);
+      }
+      setStage("Checking daily conversion allowance");
+      await consumeImage();
+      setOutput(result);
+      setMessage("Conversion complete. Download your new " + selectedTo.label + " file.", "success");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Conversion failed. Please try another file.", "error");
+    } finally {
+      setBusy(false);
+      setStage("");
+    }
+  };
+
+  const downloadOutput = () => {
+    if (!output || !file) return;
+    saveBlob(output, fileStem(file.name) + "." + selectedTo.ext);
+  };
+
+  const clearFile = () => {
+    setFile(null);
+    setOutput(null);
+    setNotice("");
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const formatsForPicker = pickerCategory === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
+  const visibleFormats = formatsForPicker.filter(item =>
+    item.label.toLowerCase().includes(formatSearch.toLowerCase()) ||
+    item.ext.toLowerCase().includes(formatSearch.toLowerCase()) ||
+    (item.note ?? "").toLowerCase().includes(formatSearch.toLowerCase())
+  );
+  const isFormatAvailable = (format: FormatOption) => {
+    if (pickerSide === "to") return format.output && (format.id !== "avif" || avifSupported);
+    return format.input;
+  };
+
+  return <div className="app-shell converter-page">
+    <SiteHeader />
+    <main>
+      <section className="converter-hero">
+        <div className="container">
+          <div className="converter-intro">
+            <span className="eyebrow"><ShieldCheck size={15}/> PRIVATE MEDIA WORKSPACE</span>
+            <h1>Image &amp; Video <span>Converter</span></h1>
+            <p>Convert your media between supported formats. Your selected files are processed on your device and are not uploaded to CleanExif.</p>
+          </div>
+
+          <div className="converter-mode-switch" role="tablist" aria-label="Media type">
+            <button type="button" role="tab" aria-selected={mode === "image"} className={mode === "image" ? "active" : ""} onClick={() => changeMode("image")}><ImageIcon size={17}/> Images</button>
+            <button type="button" role="tab" aria-selected={mode === "video"} className={mode === "video" ? "active" : ""} onClick={() => changeMode("video")}><Video size={17}/> Video</button>
+          </div>
+
+          <div className="converter-format-area">
+            <div className="converter-format-row">
+              <div className="converter-format-side">
+                <span className="converter-format-label">FROM</span>
+                <button type="button" className="converter-format-card" aria-expanded={pickerSide === "from"} onClick={() => openPicker("from")}>
+                  <span className="converter-filetype-icon"><FileImage size={27}/></span>
+                  <b>{selectedFrom.label}</b><ChevronDown size={16}/>
+                </button>
+              </div>
+              <button type="button" className="converter-swap" onClick={swapFormats} aria-label="Swap source and target formats"><ArrowDownUp size={21}/></button>
+              <div className="converter-format-side">
+                <span className="converter-format-label">TO</span>
+                <button type="button" className="converter-format-card is-target" aria-expanded={pickerSide === "to"} onClick={() => openPicker("to")}>
+                  <span className="converter-filetype-icon"><FileImage size={27}/></span>
+                  <b>{selectedTo.label}</b><ChevronDown size={16}/>
+                </button>
+              </div>
+            </div>
+
+            {pickerSide && <div className="converter-format-picker" role="dialog" aria-label={"Choose " + (pickerSide === "from" ? "source" : "output") + " format"}>
+              <label className="converter-format-search"><Search size={17}/><input value={formatSearch} onChange={event => setFormatSearch(event.target.value)} placeholder="Search format" autoFocus/><button type="button" aria-label="Close format picker" onClick={() => setPickerSide(null)}><X size={16}/></button></label>
+              <div className="converter-picker-body">
+                <div className="converter-picker-categories" aria-label="Format categories">
+                  <button type="button" className={pickerCategory === "image" ? "active" : ""} onClick={() => changePickerCategory("image")}><ImageIcon size={16}/> Images <ArrowRight size={14}/></button>
+                  <button type="button" className={pickerCategory === "video" ? "active" : ""} onClick={() => changePickerCategory("video")}><Video size={16}/> Video <ArrowRight size={14}/></button>
+                </div>
+                <div className="converter-picker-formats">
+                  {visibleFormats.map(format => {
+                    const allowed = isFormatAvailable(format);
+                    const selected = (pickerSide === "from" ? fromId : toId) === format.id;
+                    return <button key={format.id} type="button" disabled={!allowed}
+                      className={"converter-format-option" + (selected ? " selected" : "") + (!allowed ? " unavailable" : "")}
+                      onClick={() => selectFormat(format)}>
+                      <b>{format.label}</b>
+                      <small>{selected ? "Selected" : allowed ? (pickerSide === "from" ? "Input" : "Output") : format.note ?? "Coming soon"}</small>
+                    </button>;
+                  })}
+                  {!visibleFormats.length && <p className="converter-no-formats">No matching formats.</p>}
+                </div>
+              </div>
+              <p className="converter-picker-footnote">Only browser-supported formats are enabled. Additional codecs will be added in future updates.</p>
+            </div>}
+          </div>
+
+          <div className={"converter-upload-card" + (dragging ? " is-dragging" : "")}
+            onDragOver={event => { event.preventDefault(); setDragging(true); }}
+            onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+            onDrop={onDrop}>
+            {!file ? <>
+              <span className="converter-upload-icon">{mode === "image" ? <ImageIcon size={32}/> : <FileVideo size={32}/>}</span>
+              <h2>Select a {mode === "image" ? "photo" : "video"} to convert</h2>
+              <p>Drag and drop your file here, or choose it from your device.</p>
+              <button className="button button-primary converter-select-button" type="button" onClick={() => inputRef.current?.click()}><UploadCloud size={18}/> Select file</button>
+              <input ref={inputRef} className="converter-hidden-input" type="file" accept={mode === "image" ? "image/*," + imageInputAccept : "video/*," + videoInputAccept} onChange={onFileChange}/>
+              <small className="converter-format-note">{mode === "image" ? "JPG · JPEG · PNG · WEBP · AVIF · GIF · SVG · HEIC · BMP" : "MP4 · MOV · WEBM · MKV · AVI · MPEG · MTS · WMV and more"} · Up to {limits.maxFileMB} MB per file</small>
+            </> : <div className="converter-file-summary">
+              <div className="converter-file-summary-icon">{mode === "image" ? <ImageIcon size={25}/> : <FileVideo size={25}/>}</div>
+              <div className="converter-file-summary-copy"><b>{file.name}</b><span>{bytesLabel(file.size)} · {selectedFrom.label} · {mode === "image" ? "Image file" : "Video file"}</span></div>
+              <button type="button" aria-label="Remove selected file" className="converter-remove-file" onClick={clearFile} disabled={busy}><X size={17}/></button>
+              {output && <span className="converter-output-ready"><CheckCircle2 size={15}/> Converted</span>}
+              <input ref={inputRef} className="converter-hidden-input" type="file" accept={mode === "image" ? "image/*," + imageInputAccept : "video/*," + videoInputAccept} onChange={onFileChange}/>
+            </div>}
+            {notice && <p className={"converter-notice is-" + noticeType} role={noticeType === "error" ? "alert" : "status"} aria-live="polite">{notice}</p>}
+            {busy && <div className="converter-progress-message" role="status"><LoaderCircle className="converter-spin" size={16}/><span>{stage || "Processing your file…"}</span></div>}
+            <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Files stay on this device</span><span><ShieldCheck size={14}/> No media uploads</span></div>
+          </div>
+
+          <div className="converter-controls">
+            <div className="converter-quality-control">
+              <div><b>Quality</b><span>{mode === "video" && selectedTo.id === "gif" ? "Optimized GIF output" : quality + "%"}</span></div>
+              <input type="range" min="45" max="100" step="1" value={quality} onChange={event => setQuality(Number(event.target.value))} disabled={mode === "video" && selectedTo.id === "gif"}/>
+              <small>Higher quality may create larger files. PNG export ignores this setting.</small>
+            </div>
+            <div className="converter-action-area">
+              <button type="button" className="button button-primary converter-action-button" disabled={!canConvert}
+                onClick={() => void runConversion()}>
+                {busy ? <><LoaderCircle className="converter-spin" size={17}/> Converting…</> : <><ArrowRight size={17}/> Convert {selectedFrom.label} to {selectedTo.label}</>}
+              </button>
+              {output && <button type="button" className="button button-outline converter-download-button" onClick={downloadOutput}><Download size={17}/> Download {selectedTo.label}</button>}
+              <small>{!email ? "Sign in is required for daily conversion credits." : planLoading ? "Checking your allowance…" : dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " conversions left today" : "Daily allowance unavailable"}</small>
+              {isLocked && <a href="/plans">Daily limit reached · View plans</a>}
+            </div>
+          </div>
+
+          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> Video conversion loads a one-time WebAssembly engine (~31 MB) from jsDelivr. The video itself stays in your browser. Processing speed depends on your device.</p>}
+          {mode === "image" && <p className="converter-engine-note"><CircleAlert size={15}/> Image files are decoded and re-encoded by your browser. Animated GIF/APNG inputs are converted as a still first frame; animation is not preserved.</p>}
+        </div>
+      </section>
+
+      <section className="converter-benefits section-pad">
+        <div className="container">
+          <div className="converter-benefit-heading"><span className="eyebrow">ONE CONVERTER, TWO MEDIA TYPES</span><h2>Convert without handing over your files</h2><p>Choose a format, add your media, and save a new copy after conversion.</p></div>
+          <div className="converter-benefit-grid">
+            <article><span><ShieldCheck size={20}/></span><b>Local processing</b><p>Images are processed on your device. Video conversion runs in a browser WebAssembly worker.</p></article>
+            <article><span><ArrowDownUp size={20}/></span><b>Simple format selection</b><p>Search supported image and video formats from one workspace.</p></article>
+            <article><span><Download size={20}/></span><b>Separate output copy</b><p>Your selected original file is not overwritten. Download the converted file separately.</p></article>
+          </div>
+          <div className="converter-limit-note"><b>Format availability</b><p>Some formats are shown in the selector but remain marked as coming soon because the browser or current codec engine cannot reliably decode or export them yet. More formats will be enabled after codec testing.</p></div>
+        </div>
+      </section>
+    </main>
+    <SiteFooter/>
+  </div>;
+}
