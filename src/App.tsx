@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useEffect, type ChangeEvent } from "react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
+import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
 
@@ -689,6 +690,7 @@ function WatermarkPage() {
       </div>
       {notice && <p className="wm-notice" role="status">{notice}</p>}
       <p className="wm-privacy"><ShieldCheck size={17}/> Images are processed locally in your browser. Watermarks are permanently drawn into exported pixels; keep your original photos unchanged.</p>
+      <ToolPageDetails tool="watermark" />
     </main><Footer/>
   </div>;
 }

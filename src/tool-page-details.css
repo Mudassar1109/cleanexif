@@ -1,0 +1,25 @@
+.ce-tool-details{margin:44px 0 12px;color:#14223a}
+.ce-tool-details__heading{max-width:780px;margin:0 auto 25px;text-align:center}
+.ce-tool-details__eyebrow{display:inline-flex;align-items:center;gap:7px;color:#1769d1;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.ce-tool-details__heading h2,.ce-tool-details__section-title h2{margin:10px 0 9px;color:#142747;font:800 clamp(25px,3.4vw,34px)/1.15 Inter,sans-serif;letter-spacing:-.7px}
+.ce-tool-details__heading>p{max-width:720px;margin:0 auto;color:#64748b;font-size:14px;line-height:1.75}
+.ce-tool-details__feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ce-tool-details__feature,.ce-tool-details__info-card{min-width:0;padding:20px;border:1px solid #e1eaf6;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,54,103,.045)}
+.ce-tool-details__icon{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:12px;background:#eaf4ff;color:#1769d1}
+.ce-tool-details__feature h3{margin:13px 0 7px;color:#193456;font:750 15px/1.35 Inter,sans-serif}
+.ce-tool-details__feature p,.ce-tool-details__info-card p{margin:0;color:#687991;font-size:12px;line-height:1.7}
+.ce-tool-details__workflow{margin-top:24px;padding:24px;border:1px solid #e1eaf6;border-radius:18px;background:linear-gradient(120deg,#f1f8ff,#fff)}
+.ce-tool-details__section-title h2{font-size:23px;margin:7px 0 15px}
+.ce-tool-details__workflow ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.ce-tool-details__workflow li{display:flex;align-items:flex-start;gap:11px;padding:14px;border:1px solid #e1eaf6;border-radius:13px;background:#fff}
+.ce-tool-details__workflow li>span{display:inline-flex;flex:none;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px;background:#e8f3ff;color:#1769d1;font-size:10px;font-weight:850}
+.ce-tool-details__workflow li p{margin:3px 0 0;color:#334861;font-size:12px;line-height:1.55;font-weight:650}
+.ce-tool-details__info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.ce-tool-details__info-card h3{display:flex;align-items:center;gap:9px;margin:0 0 9px;color:#193456;font:750 14px/1.4 Inter,sans-serif}
+.ce-tool-details__info-card h3 svg{flex:none;color:#1769d1}
+.ce-tool-details__faqs{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);gap:25px;margin-top:34px;padding-top:28px;border-top:1px solid #e3ebf6}
+.ce-tool-details__faq-list{display:grid;gap:8px}
+.ce-tool-details__faq-list details{padding:13px 15px;border:1px solid #e1eaf6;border-radius:12px;background:#fff}
+.ce-tool-details__faq-list summary{color:#263d5a;font-size:12px;font-weight:750;cursor:pointer}
+.ce-tool-details__faq-list details p{margin:10px 0 0;color:#687991;font-size:12px;line-height:1.65}
+@media(max-width:760px){.ce-tool-details{margin-top:32px}.ce-tool-details__feature-grid{grid-template-columns:1fr}.ce-tool-details__workflow ol{grid-template-columns:1fr}.ce-tool-details__info-grid{grid-template-columns:1fr}.ce-tool-details__faqs{grid-template-columns:1fr;gap:8px}.ce-tool-details__heading{text-align:left}.ce-tool-details__heading h2{font-size:27px}.ce-tool-details__heading>p{font-size:13px}}
