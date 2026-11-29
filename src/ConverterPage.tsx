@@ -214,7 +214,9 @@ async function convertVideo(
     if (!(data instanceof Uint8Array) || data.length === 0) {
       throw new Error("The conversion finished without a readable output file.");
     }
-    return new Blob([data.slice().buffer], { type: outputMime[target.id] ?? "application/octet-stream" });
+    const outputBuffer = new ArrayBuffer(data.byteLength);
+    new Uint8Array(outputBuffer).set(data);
+    return new Blob([outputBuffer], { type: outputMime[target.id] ?? "application/octet-stream" });
   } finally {
     await engine.deleteFile(inputName).catch(() => undefined);
     await engine.deleteFile(outputName).catch(() => undefined);
@@ -242,7 +244,6 @@ export default function ConverterPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const engineRef = useRef<FFmpegClient | null>(null);
   const utilitiesRef = useRef<FFmpegUtilities | null>(null);
-  const fileUrl = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
   const outputUrl = useMemo(() => output ? URL.createObjectURL(output) : "", [output]);
   const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
@@ -271,10 +272,6 @@ export default function ConverterPage() {
     const timeout = window.setTimeout(() => setNotice(""), 7000);
     return () => window.clearTimeout(timeout);
   }, [notice, busy]);
-
-  useEffect(() => () => {
-    if (fileUrl) URL.revokeObjectURL(fileUrl);
-  }, [fileUrl]);
 
   useEffect(() => () => {
     if (outputUrl) URL.revokeObjectURL(outputUrl);
@@ -545,6 +542,15 @@ export default function ConverterPage() {
             {busy && <div className="converter-progress-message" role="status"><LoaderCircle className="converter-spin" size={16}/><span>{stage || "Processing your file…"}</span></div>}
             <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Files stay on this device</span><span><ShieldCheck size={14}/> No media uploads</span></div>
           </div>
+
+          {output && outputUrl && <div className="converter-output-preview">
+            <div className="converter-output-preview-media">
+              {mode === "image" || selectedTo.id === "gif"
+                ? <img src={outputUrl} alt="Converted file preview"/>
+                : <video src={outputUrl} controls playsInline aria-label="Converted video preview"/>}
+            </div>
+            <div><b>Converted preview</b><span>{fileStem(file?.name ?? "file") + "." + selectedTo.ext} · {bytesLabel(output.size)}</span></div>
+          </div>}
 
           <div className="converter-controls">
             <div className="converter-quality-control">
