@@ -14,6 +14,8 @@ export type PlanLimits = {
   maxImages: number;
   totalMB: number;
   maxFileMB: number;
+  maxImageFileMB: number;
+  maxVideoFileMB: number;
   dailyImages: number;
   expiresAt: string | null;
 };
@@ -24,6 +26,8 @@ const FREE: PlanLimits = {
   maxImages: 10,
   totalMB: 100,
   maxFileMB: 25,
+  maxImageFileMB: 25,
+  maxVideoFileMB: 100,
   dailyImages: 10,
   expiresAt: null,
 };
@@ -68,6 +72,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
           code: row.plan_code, name: row.plan_name,
           maxImages: row.watermark_images_per_batch,
           totalMB: row.watermark_total_mb, maxFileMB: row.max_file_mb,
+          maxImageFileMB: Number(row.max_image_file_mb ?? row.max_file_mb ?? 25),
+          maxVideoFileMB: Number(row.max_video_file_mb ?? 100),
           dailyImages: row.daily_images_limit ?? 10, expiresAt: row.expires_at,
         } : FREE);
         if (!usage.error && Array.isArray(usage.data) && usage.data[0]) {
@@ -84,6 +90,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
           code: row.plan_code, name: row.plan_name,
           maxImages: row.watermark_images_per_batch,
           totalMB: row.watermark_total_mb, maxFileMB: row.max_file_mb,
+          maxImageFileMB: Number(row.max_image_file_mb ?? row.max_file_mb ?? 25),
+          maxVideoFileMB: Number(row.max_video_file_mb ?? 100),
           dailyImages: row.daily_images_limit ?? 10, expiresAt: row.expires_at,
         } : FREE);
         setDailyUsage(null);
