@@ -183,3 +183,52 @@
     font-size: 11px;
   }
 }
+
+/* Homepage hero heading — Option 05: modern outlined first line + blue label. */
+.hero-copy h1 .hero-outline-line {
+  color: transparent;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.8px #102a46;
+  padding: 0 .025em;
+  paint-order: stroke fill;
+}
+
+.hero-copy h1 .hero-outline-line::after {
+  display: none;
+}
+
+.hero-copy h1 .hero-highlight {
+  display: inline-block;
+  position: relative;
+  color: #fff;
+  background: linear-gradient(112deg, #0756c9 0%, #1478f5 100%);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #fff;
+  padding: .015em .13em .055em;
+  border-radius: .13em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hero-copy h1 .hero-highlight::after {
+  display: block;
+  left: 2px;
+  right: 2px;
+  bottom: -.105em;
+  height: 3px;
+  background: linear-gradient(90deg, #1478f5, #9bd5ff);
+}
+
+@media (max-width: 760px) {
+  .hero-copy h1 .hero-outline-line {
+    -webkit-text-stroke-width: 1.35px;
+  }
+
+  .hero-copy h1 .hero-highlight {
+    padding: .02em .11em .065em;
+  }
+}
