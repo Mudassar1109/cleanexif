@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowRight, ChevronDown, Download, FileImage, Fingerprint,
   Gauge, Globe2, Image as ImageIcon, LockKeyhole, MapPin, ScanSearch,
-  Search, ShieldCheck, UploadCloud, Video, Eye, FileText
+  Search, ShieldCheck, UploadCloud, Video, Eye, FileText, Monitor
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import "./info-pages.css";
