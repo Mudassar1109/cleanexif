@@ -921,7 +921,7 @@ function App() {
       <section className="hero-section"><div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
         <div className="container hero-grid">
           <div className="hero-copy"><span className="eyebrow"><span className="eyebrow-icon"><ShieldCheck size={15} /></span> PHOTO PRIVACY, MADE SIMPLE</span>
-            <h1 className="hero-brush-heading"><span className="hero-brush-line">Share the photo.</span><br /><span className="hero-brush-line">Not the <span className="hero-brush-highlight">metadata.</span></span></h1>
+            <h1 className="hero-syne-heading"><span className="hero-syne-line">Share the photo.</span><br /><span className="hero-syne-line">Not the <span className="hero-syne-highlight">metadata.</span></span></h1>
             <p className="hero-description">Review GPS location, camera details and hidden EXIF data before sharing. CleanExif creates a fresh copy locally in your browser—your photo is never uploaded.</p>
             <div className="trust-pills"><span><LockKeyhole size={15} /> No image uploads</span><span><ScanSearch size={16} /> Review before export</span><span><Monitor size={16} /> Processed locally</span></div>
             <div className="hero-footnote"><ShieldCheck size={15} /> Your original photo is never overwritten.</div>
