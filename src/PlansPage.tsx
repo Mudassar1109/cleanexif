@@ -30,7 +30,14 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
    .then(({data,error:queryError})=>{
     if(cancelled)return;
     if(queryError){setPlansError("Could not refresh plan details. Showing the last built-in defaults.");setPlans(DEFAULT_PLANS);}
-    else setPlans((data||[]).map((row:any)=>({...row,max_image_file_mb:Number(row.max_image_file_mb??row.max_file_mb??25),max_video_file_mb:Number(row.max_video_file_mb??(row.code==="business"?1024:row.code==="pro"?500:100))})) as PricingPlan[]);
+    else setPlans((data||[]).map((row:any)=>{
+      const defaults=DEFAULT_PLANS.find(plan=>plan.code===row.code);
+      const mediaLimitsReady=row.max_image_file_mb!=null&&row.max_video_file_mb!=null;
+      if(!mediaLimitsReady&&defaults){
+       return {...row,watermark_images_per_batch:defaults.watermark_images_per_batch,watermark_total_mb:defaults.watermark_total_mb,max_file_mb:defaults.max_file_mb,max_image_file_mb:defaults.max_image_file_mb,max_video_file_mb:defaults.max_video_file_mb,daily_images_limit:defaults.daily_images_limit,description:defaults.description};
+      }
+      return {...row,max_image_file_mb:Number(row.max_image_file_mb??row.max_file_mb??25),max_video_file_mb:Number(row.max_video_file_mb??(row.code==="business"?1024:row.code==="pro"?500:100))};
+     }) as PricingPlan[]);
     setPlansLoaded(true);
    });
   return()=>{cancelled=true;};
