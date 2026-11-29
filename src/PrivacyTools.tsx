@@ -68,7 +68,7 @@ const downloadBlob = (blob:Blob,name:string) => {
 };
 
 export default function PrivacyTools({mode}:{mode:ToolMode}){
- const {limits,email,loading:planLoading,dailyUsage,consumeImage,isLocked,resetCountdown}=usePlanAccess("metadata");
+ const {limits,email,loading:planLoading,dailyUsage,consumeImage,isLocked,resetCountdown}=usePlanAccess(mode);
  const maxFileBytes=limits.maxFileMB*1024*1024;
  const helperText=modeInfo[mode].helper.replaceAll("50 MB",limits.maxFileMB+" MB");
  const [file,setFile]=useState<File|null>(null);
