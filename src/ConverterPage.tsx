@@ -20,15 +20,13 @@ type FormatOption = {
 };
 
 const IMAGE_FORMATS: FormatOption[] = [
-  { id: "jpg", label: "JPG", ext: "jpg", input: true, output: true },
-  { id: "jpeg", label: "JPEG", ext: "jpeg", input: true, output: true },
+  { id: "jpg", label: "JPG / JPEG", ext: "jpg", input: true, output: true },
   { id: "png", label: "PNG", ext: "png", input: true, output: true },
   { id: "webp", label: "WEBP", ext: "webp", input: true, output: true },
   { id: "avif", label: "AVIF", ext: "avif", input: true, output: true, note: "Browser-dependent export" },
   { id: "gif", label: "GIF", ext: "gif", input: true, output: false, note: "First frame only" },
   { id: "svg", label: "SVG", ext: "svg", input: true, output: false, note: "Raster export only" },
-  { id: "heic", label: "HEIC", ext: "heic", input: true, output: false, note: "Browser-dependent input" },
-  { id: "heif", label: "HEIF", ext: "heif", input: true, output: false, note: "Browser-dependent input" },
+  { id: "heic", label: "HEIC / HEIF", ext: "heic", input: true, output: false, note: "Browser-dependent input" },
   { id: "tiff", label: "TIFF", ext: "tiff", input: false, output: false },
   { id: "bmp", label: "BMP", ext: "bmp", input: true, output: false },
   { id: "ico", label: "ICO", ext: "ico", input: true, output: false },
@@ -64,8 +62,8 @@ const videoDefaultTarget = "mp4";
 const imageInputAccept = ".jpg,.jpeg,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
 const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.3gp,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
 const extensionToImageId: Record<string, string> = {
-  jpg: "jpg", jpeg: "jpeg", png: "png", webp: "webp", avif: "avif", gif: "gif",
-  svg: "svg", heic: "heic", heif: "heif", bmp: "bmp", ico: "ico", apng: "apng"
+  jpg: "jpg", jpeg: "jpg", png: "png", webp: "webp", avif: "avif", gif: "gif",
+  svg: "svg", heic: "heic", heif: "heic", bmp: "bmp", ico: "ico", apng: "apng"
 };
 const extensionToVideoId: Record<string, string> = {
   mp4: "mp4", mov: "mov", webm: "webm", mkv: "mkv", ogv: "ogv", avi: "avi",
@@ -201,7 +199,7 @@ async function convertVideo(
         "-crf", String(Math.max(18, 56 - Math.round(quality * 0.36))), "-b:v", "0",
         "-c:a", "libopus", "-b:a", "96k", outputName);
     } else if (target.id === "ogv") {
-      args.push("-map", "0:a?", "-c:v", "libtheora", "-q:v", String(Math.max(2, Math.min(10, Math.round(quality / 10))),
+      args.push("-map", "0:a?", "-c:v", "libtheora", "-q:v", String(Math.max(2, Math.min(10, Math.round(quality / 10)))),
         "-c:a", "libvorbis", "-q:a", "4", outputName);
     } else {
       args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-crf", crf,
