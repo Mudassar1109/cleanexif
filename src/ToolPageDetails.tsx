@@ -1,0 +1,131 @@
+import { CheckCircle2, FileImage, ShieldCheck, Sparkles } from "lucide-react";
+import "./tool-page-details.css";
+
+type ToolDetailsKey = "gps" | "scanner" | "editor" | "watermark";
+type ToolDetails = {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  features: { title: string; text: string }[];
+  steps: string[];
+  formats: string;
+  privacy: string;
+  faqs: { q: string; a: string }[];
+};
+
+const details: Record<ToolDetailsKey, ToolDetails> = {
+  gps: {
+    eyebrow: "UNDERSTAND THE LOCATION DATA",
+    title: "Remove GPS Location from Photos",
+    intro: "Some image files contain location tags that can reveal where a photo was taken. Inspect the readable location fields, then create a separate, re-encoded copy without common embedded metadata.",
+    features: [
+      { title: "Review location tags", text: "Check readable GPS coordinates and related location fields before exporting." },
+      { title: "Create a cleaner copy", text: "Re-encode the image to remove common embedded metadata, including readable GPS tags." },
+      { title: "Keep the original", text: "The selected source file is not overwritten. Download the newly created copy separately." },
+    ],
+    steps: ["Choose a JPEG, PNG or WebP image", "Review readable GPS and metadata fields", "Create and download a separate clean copy"],
+    formats: "JPEG, PNG and WebP. Per-file and batch limits depend on the plan and are shown in the tool before processing.",
+    privacy: "Inspection and re-encoding run locally in your browser. Re-encoding may remove other metadata as well as GPS fields; it is not a forensic guarantee that every possible hidden-data format has been removed.",
+    faqs: [
+      { q: "Does every photo contain GPS location?", a: "No. GPS data is only present when the device or app records it and keeps it in the image file. The tool shows readable GPS fields when the parser finds them." },
+      { q: "Does this remove only GPS data?", a: "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too." },
+      { q: "Will my original photo be changed?", a: "No. CleanExif creates a separate output file; your selected original remains unchanged." },
+    ],
+  },
+  scanner: {
+    eyebrow: "KNOW WHAT YOUR IMAGE CONTAINS",
+    title: "Scan Images for Privacy-Related Metadata",
+    intro: "Review metadata that an image parser can read, including possible location, camera, date and identity details. The scanner is read-only and helps you decide what to check before sharing.",
+    features: [
+      { title: "Readable metadata overview", text: "See how many metadata fields were read from the selected image." },
+      { title: "Privacy-related findings", text: "Highlight fields associated with GPS, camera, dates, author, device or other identifying details." },
+      { title: "Export a text report", text: "Download a TXT report of the scan findings for your own review." },
+    ],
+    steps: ["Select a JPEG, PNG or WebP image", "Review readable metadata and privacy findings", "Export the scan report if needed"],
+    formats: "JPEG, PNG and WebP. Per-file and batch limits depend on the plan and are shown in the tool before scanning.",
+    privacy: "The scanner reads metadata in your browser and does not modify the selected image. Results are limited to fields readable by the parser; an empty result is not proof that a file contains no hidden data.",
+    faqs: [
+      { q: "What information can the scanner find?", a: "It can display readable metadata such as GPS, camera, date/time, author, copyright and other fields returned by the image parser." },
+      { q: "Does scanning change my image?", a: "No. The scanner is read-only. It does not edit or re-export the source image." },
+      { q: "Does an empty scan guarantee my image is private?", a: "No. The scanner reports metadata readable by its parser and is not a forensic inspection of every possible data structure." },
+    ],
+  },
+  editor: {
+    eyebrow: "UPDATE SUPPORTED JPEG FIELDS",
+    title: "Edit EXIF Metadata in JPEG Images",
+    intro: "Update a small set of common EXIF fields in a JPEG, then save a separate edited copy. CleanExif keeps the source file unchanged so you can compare the original and exported image.",
+    features: [
+      { title: "Edit the description", text: "Update the image description stored in the supported EXIF field." },
+      { title: "Set author and copyright", text: "Edit the Artist / Author and Copyright fields." },
+      { title: "Update capture date and time", text: "Set Date & Time using the required EXIF date format. GPS tags can optionally be removed when saving." },
+    ],
+    steps: ["Choose a JPEG image", "Edit Description, Artist / Author, Copyright or Date & Time", "Optionally remove GPS tags, then save the edited JPEG"],
+    formats: "JPEG only. The editor supports the listed common EXIF fields; it does not offer full editing of every camera-specific or advanced metadata tag.",
+    privacy: "Editing runs locally in your browser and exports a separate JPEG. Your original file is not overwritten. Always review the exported copy before using it for sensitive purposes.",
+    faqs: [
+      { q: "Can I edit PNG or WebP files?", a: "No. The EXIF Metadata Editor currently accepts JPEG files only." },
+      { q: "Which fields can I change?", a: "The supported fields are Description, Artist / Author, Copyright and Date & Time. You can also choose to remove GPS tags when saving." },
+      { q: "Will the original JPEG be overwritten?", a: "No. CleanExif creates a separate edited JPEG for you to download." },
+    ],
+  },
+  watermark: {
+    eyebrow: "MAKE YOUR IMAGE CREDIT VISIBLE",
+    title: "Add a Repeating Watermark to Your Photos",
+    intro: "Place a customizable text watermark across your image. Adjust the pattern in the live preview, then export watermarked copies from your browser.",
+    features: [
+      { title: "Customize the text", text: "Use a name, brand or copyright notice as your watermark." },
+      { title: "Control the pattern", text: "Adjust opacity, text size, spacing, rotation and watermark color." },
+      { title: "Process a batch", text: "Add multiple supported images, preview each one and export a ZIP of the watermarked files." },
+    ],
+    steps: ["Add JPEG, PNG or WebP images", "Set your watermark text and appearance", "Preview, apply and download the watermarked copies"],
+    formats: "JPEG, PNG and WebP. Per-file, batch-size and daily limits depend on the plan and are shown in the editor.",
+    privacy: "Images are processed locally in your browser. The watermark is drawn into the exported image pixels, so it is a visible mark rather than a removable metadata label. Keep your unwatermarked originals separately.",
+    faqs: [
+      { q: "Can I change how the watermark looks?", a: "Yes. You can change the text, opacity, size, spacing, rotation and choose white or dark charcoal." },
+      { q: "Can I watermark multiple images?", a: "Yes. Add multiple images within your plan limits, preview them and export the batch as a ZIP." },
+      { q: "Can I remove the watermark after export?", a: "The watermark is drawn into the exported pixels. Keep the original image if you may need an unwatermarked version later." },
+    ],
+  },
+};
+
+export default function ToolPageDetails({ tool }: { tool: ToolDetailsKey }) {
+  const item = details[tool];
+  return (
+    <section className="ce-tool-details" aria-labelledby={`ce-tool-details-${tool}`}>
+      <header className="ce-tool-details__heading">
+        <span className="ce-tool-details__eyebrow"><Sparkles size={14} /> {item.eyebrow}</span>
+        <h2 id={`ce-tool-details-${tool}`}>{item.title}</h2>
+        <p>{item.intro}</p>
+      </header>
+      <div className="ce-tool-details__feature-grid">
+        {item.features.map((feature, index) => (
+          <article className="ce-tool-details__feature" key={feature.title}>
+            <span className="ce-tool-details__icon">{index === 0 ? <FileImage size={19} /> : index === 1 ? <CheckCircle2 size={19} /> : <ShieldCheck size={19} />}</span>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </article>
+        ))}
+      </div>
+      <section className="ce-tool-details__workflow" aria-label="How this tool works">
+        <div className="ce-tool-details__section-title"><span className="ce-tool-details__eyebrow">SIMPLE BY DESIGN</span><h2>How it works</h2></div>
+        <ol>{item.steps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol>
+      </section>
+      <div className="ce-tool-details__info-grid">
+        <article className="ce-tool-details__info-card">
+          <h3><FileImage size={18} /> Supported formats &amp; limits</h3>
+          <p>{item.formats}</p>
+        </article>
+        <article className="ce-tool-details__info-card">
+          <h3><ShieldCheck size={18} /> Privacy &amp; file handling</h3>
+          <p>{item.privacy}</p>
+        </article>
+      </div>
+      <section className="ce-tool-details__faqs" aria-label="Frequently asked questions">
+        <div className="ce-tool-details__section-title"><span className="ce-tool-details__eyebrow">GOOD TO KNOW</span><h2>Frequently asked questions</h2></div>
+        <div className="ce-tool-details__faq-list">
+          {item.faqs.map((faq) => <details key={faq.q}><summary>{faq.q}</summary><p>{faq.a}</p></details>)}
+        </div>
+      </section>
+    </section>
+  );
+}

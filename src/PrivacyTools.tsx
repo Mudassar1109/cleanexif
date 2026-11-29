@@ -6,6 +6,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import piexif from "piexifjs";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
+import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 
 type ToolMode = "gps" | "scanner" | "editor";
@@ -285,6 +286,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     {busy&&<p className="privacy-tool-busy" role="status"><span className="privacy-tool-spinner"/> Working locally in your browser…</p>}
     {file&&<div className="privacy-tool-bottom-actions"><button className="button button-outline" type="button" onClick={clearFile} disabled={busy}><RotateCcw size={15}/> Start over</button><button className="button button-outline" type="button" onClick={()=>void inspect(file)} disabled={busy}><ScanSearch size={15}/> Re-scan image</button></div>}
    </section>
+   <ToolPageDetails tool={mode} />
    <section className="privacy-tool-disclaimer"><ShieldCheck size={18}/><p>Processing runs in your browser. The scanner reports metadata readable by the parser; the GPS remover re-encodes pixels and may remove other metadata too. The EXIF editor supports common JPEG fields only. Always independently verify files intended for sensitive use.</p></section>
    <section className="privacy-tool-switch"><h2>More CleanExif tools</h2><div>
     <a href="/#tool"><FileImage/> Image Metadata Cleaner</a><a href="/watermark"><ImageIcon/> Watermark Maker</a><a href="/gps-remover"><MapPin/> GPS Location Remover</a><a href="/privacy-scanner"><ScanSearch/> Image Privacy Scanner</a><a href="/metadata-editor"><Fingerprint/> EXIF Metadata Editor</a>
