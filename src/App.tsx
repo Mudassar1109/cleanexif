@@ -168,16 +168,16 @@ function LegalPage({ type }: { type: string }) {
   }, [type, title]);
   const content: Record<string, string[]> = {
     "privacy-policy": [
-      "CleanExif is designed to process image files locally in your web browser. Image and video conversion runs locally in your browser. Your selected media files are not uploaded to CleanExif application servers.",
+      "CleanExif is designed to process image and video files locally in your web browser. Image and video conversion runs locally in your browser. Your selected media files are not uploaded to CleanExif application servers.",
       "When you visit this website, your hosting provider or network infrastructure may process standard connection information such as IP address, request time and browser details in routine server logs.",
       "Selected media files and generated copies remain in your browser session. They are not saved to a CleanExif account or database. Clearing the page or closing the tab may remove access to temporary results.",
       "CleanExif does not currently display advertisements or use analytics trackers. The website requests the Inter typeface from Google Fonts. When you use video conversion, the WebAssembly conversion engine is loaded from jsDelivr. These third-party requests may receive standard connection data needed to deliver those resources.",
       "The tool is provided as-is. Metadata formats vary, so users should verify cleaned files before sharing sensitive images."
     ],
     terms: [
-      "CleanExif is provided free of charge for personal and professional use. You are responsible for ensuring you have the rights to process each image you select.",
+      "CleanExif is provided free of charge for personal and professional use. You are responsible for ensuring you have the rights to process each media file you select.",
       "The privacy tools re-encode supported image formats, while the converter processes supported image and video formats locally. Video conversion may load a WebAssembly engine from jsDelivr. It is not a forensic sanitization guarantee and may not remove every proprietary or non-standard data structure in every file.",
-      "You are responsible for checking the output, retaining your original files and deciding whether the cleaned image is suitable for your intended use.",
+      "You are responsible for checking the output, retaining your original files and deciding whether the converted image or video is suitable for your intended use.",
       "The service is provided without warranties to the extent permitted by applicable law. We may update or discontinue features as the product evolves."
     ],
     disclaimer: [
@@ -187,13 +187,13 @@ function LegalPage({ type }: { type: string }) {
     ],
     "cookie-policy": [
       "CleanExif does not currently display advertisements or use analytics trackers or advertising cookies.",
-      "The application uses browser memory and temporary object URLs to preview and process images. These are not cookies and are not sent as image uploads to CleanExif.",
-      "The website requests the Inter typeface from Google Fonts. Browser or hosting infrastructure may also use technically necessary mechanisms to deliver the website."
+      "The application uses browser memory and temporary object URLs to preview and process images and videos. These are not cookies and media files are not sent as uploads to CleanExif.",
+      "The website requests the Inter typeface from Google Fonts. When you use video conversion, its WebAssembly engine is loaded from jsDelivr. These third-party resource requests may receive standard connection information; your selected video file is not sent to the CDN."
     ]
   };
   return <div className="legal-page"><SiteHeader />
     <main className="container legal-content"><span className="eyebrow"><ShieldCheck size={15} /> CLEANEXIF POLICIES</span><h1>{title}</h1>
-      <p className="legal-date">Last updated: November 25, 2026</p>
+      <p className="legal-date">Last updated: November 29, 2026</p>
       {(content[type] ?? []).map((p, i) => <p key={i}>{p}</p>)}
     </main><Footer /></div>;
 }
