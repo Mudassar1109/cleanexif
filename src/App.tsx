@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
+const ConverterPage = lazy(() => import("./ConverterPage"));
 
 // Keep account, plan and admin screens out of the initial homepage bundle.
 const AdminPage = lazy(() => import("./AdminPage"));
@@ -12,7 +13,7 @@ import {
   AlertCircle, ArrowRight, Camera, Check, CheckCircle2, ChevronDown,
   Download, Eye, FilePlus2, Fingerprint, Globe2, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
-  Trash2, UploadCloud, X, Zap
+  Trash2, UploadCloud, Video, X, Zap
 } from "lucide-react";
 
 type Meta = Record<string, unknown>;
@@ -703,6 +704,7 @@ function App() {
   if (["account","login","signup"].includes(legalPath)) return <Suspense fallback={<div className="container" role="status">Loading account…</div>}><AccountPage initialMode={legalPath === "login" ? "signin" : legalPath === "signup" ? "signup" : undefined} /></Suspense>;
   if (legalPath === "demo") return <DemoPage />;
   if (legalPath === "watermark") return <WatermarkPage />;
+  if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
   if (legalPath === "metadata-editor") return <Suspense fallback={<div className="container" role="status">Loading EXIF editor…</div>}><PrivacyTools mode="editor" /></Suspense>;
@@ -986,6 +988,7 @@ function App() {
 <a className="tool-directory-card" href="/gps-remover"><span className="tool-directory-icon"><MapPin/></span><b>GPS Location Remover</b><small>Review location tags and export a re-encoded copy without common metadata.</small><span className="tool-directory-link">Open GPS remover <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/privacy-scanner"><span className="tool-directory-icon"><ScanSearch/></span><b>Image Privacy Scanner</b><small>Review readable location, device, identity and capture metadata.</small><span className="tool-directory-link">Scan an image <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/metadata-editor"><span className="tool-directory-icon"><Fingerprint/></span><b>EXIF Metadata Editor</b><small>Edit common description, author, copyright and date fields in JPEG files.</small><span className="tool-directory-link">Open EXIF editor <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/converter"><span className="tool-directory-icon"><Video/></span><b>Image &amp; Video Converter</b><small>Convert supported image and video formats in one private workspace.</small><span className="tool-directory-link">Open converter <ArrowRight size={15}/></span></a>
 </div></div></section>
 
       <section className="how-section section-pad" id="how-it-works"><div className="container how-grid"><div className="how-left"><span className="eyebrow">SIMPLE BY DESIGN</span><h2>How <span>CleanExif</span> works</h2><p>Clean your photos and remove supported metadata locally in your browser.</p>
