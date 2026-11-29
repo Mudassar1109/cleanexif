@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ArrowRight, CheckCircle2, ChevronDown, Download, FileImage, Fingerprint,
+  ArrowRight, ChevronDown, Download, FileImage, Fingerprint,
   Gauge, Globe2, Image as ImageIcon, LockKeyhole, MapPin, ScanSearch,
-  Search, ShieldCheck, UploadCloud, Video, Eye, ClipboardList, FileText
+  Search, ShieldCheck, UploadCloud, Video, Eye, FileText
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import "./info-pages.css";
@@ -142,7 +142,7 @@ const FAQ_GROUPS = [
   }
 ] as const;
 
-function PageShell({children}:{children:React.ReactNode}) {
+function PageShell({children}:{children:ReactNode}) {
   return <div className="info-page-shell"><SiteHeader/><main className="info-page-main">{children}</main><SiteFooter/></div>;
 }
 
