@@ -4,6 +4,9 @@ import { pathToFileURL } from "node:url";
 
 export const SITE_URL = "https://cleanexif.vercel.app";
 export const routeMetadata = [
+  { path: "how-it-works", title: "How CleanExif Works | Six Image and Video Tools", description: "Learn how to use CleanExif's six image and video tools, from selecting media to downloading your result." },
+  { path: "privacy", title: "Your Privacy at CleanExif | Local Browser Processing", description: "Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources." },
+  { path: "faq", title: "CleanExif FAQ | Tools, Formats, Credits and Privacy", description: "Find answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor and Converter." },
   { path: "plans", title: "CleanExif Pricing | Free, Pro and Business Plans", description: "Compare CleanExif Free, Pro and Business plans, including daily image credits, batch sizes and file limits." },
   { path: "converter", title: "Image & Video Converter | CleanExif", description: "Convert supported image and video formats locally in your browser. No media uploads to CleanExif." },
   { path: "watermark", title: "Free Online Image Watermark Maker | CleanExif", description: "Add repeating text watermarks to supported images in your browser. Keep your original photo unchanged." },
