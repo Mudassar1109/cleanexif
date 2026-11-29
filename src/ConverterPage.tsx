@@ -248,7 +248,7 @@ export default function ConverterPage() {
   const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
   const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
-  const canConvert = Boolean(file && selectedTo.output && (!isLocked) && !planLoading && !busy);
+  const canConvert = Boolean(file && selectedTo.output && !isLocked && !planLoading && !busy && email && dailyUsage);
   const fileLimitBytes = limits.maxFileMB * 1024 * 1024;
 
   useEffect(() => {
@@ -410,6 +410,10 @@ export default function ConverterPage() {
       setMessage("Daily conversion limit reached. Your allowance resets in " + resetCountdown + ".", "error");
       return;
     }
+    if (!dailyUsage) {
+      setMessage("The converter credit service is not ready yet. The CleanExif admin must apply the converter daily-credit SQL migration first.", "error");
+      return;
+    }
     if (file.size > fileLimitBytes) {
       setMessage("This file is larger than your " + limits.maxFileMB + " MB plan file limit.", "error");
       return;
@@ -566,7 +570,7 @@ export default function ConverterPage() {
                 {busy ? <><LoaderCircle className="converter-spin" size={17}/> Converting…</> : <><ArrowRight size={17}/> Convert {selectedFrom.label} to {selectedTo.label}</>}
               </button>
               {output && <button type="button" className="button button-outline converter-download-button" onClick={downloadOutput}><Download size={17}/> Download {selectedTo.label}</button>}
-              <small>{!email ? "Sign in is required for daily conversion credits." : planLoading ? "Checking your allowance…" : dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " conversions left today" : "Daily allowance unavailable"}</small>
+              {!email ? <a href="/account">Sign in to use daily conversions</a> : planLoading ? <small>Checking your allowance…</small> : dailyUsage ? <small>{dailyUsage.remaining + " / " + dailyUsage.limit + " conversions left today"}</small> : <small>Converter credits are not configured yet.</small>}
               {isLocked && <a href="/plans">Daily limit reached · View plans</a>}
             </div>
           </div>
