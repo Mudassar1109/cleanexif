@@ -159,7 +159,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
       <section className="account-auth-story">
         <span className="account-kicker"><ShieldCheck size={15}/> YOUR PRIVATE WORKSPACE</span>
         <h1>One account.<br/><span>More control.</span></h1>
-        <p>Manage your CleanExif profile, check your plan and keep track of your daily image allowance in one secure place.</p>
+        <p>Manage your CleanExif profile, check your plan and keep track of each tool's independent daily allowance in one secure place.</p>
         <div className="account-story-points">
           <div><ShieldCheck/><span><b>Privacy-first</b><small>Your images stay in your browser during processing.</small></span></div>
           <div><Gauge/><span><b>Usage at a glance</b><small>See your current plan and daily limits.</small></span></div>
@@ -233,7 +233,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
               ["Can I remove GPS location from an image?","Re-encoding a supported image removes embedded metadata commonly used for GPS and camera details. Always inspect the exported file if location privacy is critical."],
               ["Which image formats are supported?","CleanExif supports JPEG, PNG and WebP. HEIC, animated GIF and SVG are not supported."],
               ["Does removing EXIF data affect image quality?","PNG is re-encoded losslessly. JPEG and WebP are exported at a high quality setting, but re-encoding can cause a small quality or file-size difference."],
-              ["How do daily image limits work?","Your plan has five independent daily allowances: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner and EXIF Metadata Editor. Using one tool never deducts credits from another. Each allowance resets daily at midnight Pakistan time."],
+              ["How do daily image limits work?","Your plan has six independent daily allowances: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor and Image & Video Converter. The converter has its own daily allowance for supported image and video conversions. Using one tool never deducts credits from another. Each allowance resets daily at midnight Pakistan time."],
               ["How can I change my subscription?","Open the Subscription tab to review your current plan and daily usage. Paid plan activation and changes are managed by CleanExif support."],
               ["I need more help. What should I do?","Use the WhatsApp support button on CleanExif to contact the team. Include the email address associated with your account and a short description of the issue."]
             ].map(([question,answer],index)=><section className={"account-help-item"+(openHelp===index?" open":"")} key={question}><button type="button" onClick={()=>setOpenHelp(openHelp===index?null:index)} aria-expanded={openHelp===index}><span>{question}</span><ChevronRight size={17}/></button>{openHelp===index&&<p>{answer}</p>}</section>)}</div>
