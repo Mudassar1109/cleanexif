@@ -11,6 +11,7 @@ export type PlanPresentationInput = {
 export function getPlanPresentation(plan: PlanPresentationInput) {
   const code = String(plan.code || "").toLowerCase();
   const title = plan.name || (code ? code[0].toUpperCase() + code.slice(1) : "Plan");
+  const dailyLimit = Number(plan.daily_images_limit ?? 0);
 
   return {
     code,
@@ -21,21 +22,22 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     cornerBadge: code === "free" ? "START HERE" : code === "pro" ? "BEST VALUE" : null,
     featureHighlight:
       code === "free"
-        ? "All five tools included"
+        ? "All six tools included"
         : code === "pro"
-          ? "Larger batches and ZIP export"
+          ? "Separate daily allowances and larger batches"
           : "Higher daily and batch limits",
     bullets: [
-      `${plan.daily_images_limit ?? 0} metadata-cleaning images per day`,
-      `${plan.watermark_images_per_batch ?? 0} images per batch`,
+      `${dailyLimit} images per day in each image tool`,
+      `${dailyLimit} supported image/video conversions per day (separate converter allowance)`,
+      `${plan.watermark_images_per_batch ?? 0} watermark images per batch`,
       `${plan.watermark_total_mb ?? 0} MB total batch size`,
       `${plan.max_file_mb ?? 0} MB maximum per file`,
       code === "free"
         ? "Core cleaner and watermark workflow"
         : code === "business"
-          ? "High-volume batch workflows"
-          : "Higher daily and batch limits",
-      "All five image tools",
+          ? "High-volume image and media workflows"
+          : "Higher daily allowances and larger batches",
+      "All six image and video tools",
     ],
   };
 }
