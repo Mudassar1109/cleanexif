@@ -184,51 +184,74 @@
   }
 }
 
-/* Homepage hero heading — Option 05: modern outlined first line + blue label. */
-.hero-copy h1 .hero-outline-line {
-  color: transparent;
+/* Homepage hero heading — Option 07: expressive brush script. */
+.hero-copy h1.hero-brush-heading {
+  max-width: 620px;
+  font-family: "Kaushan Script", cursive;
+  font-size: clamp(48px, 5.2vw, 66px);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: 0;
+  color: #102a46;
+  text-wrap: balance;
+}
+
+.hero-copy h1.hero-brush-heading .hero-brush-line {
+  display: inline;
+  position: static;
+  color: #102a46;
   background: none;
   -webkit-background-clip: initial;
   background-clip: initial;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.8px #102a46;
-  padding: 0 .025em;
-  paint-order: stroke fill;
+  -webkit-text-fill-color: currentColor;
+  font-family: "Kaushan Script", cursive;
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
-.hero-copy h1 .hero-outline-line::after {
-  display: none;
-}
-
-.hero-copy h1 .hero-highlight {
+.hero-copy h1.hero-brush-heading .hero-brush-highlight {
   display: inline-block;
   position: relative;
-  color: #fff;
-  background: linear-gradient(112deg, #0756c9 0%, #1478f5 100%);
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  -webkit-text-fill-color: #fff;
-  padding: .015em .13em .055em;
-  border-radius: .13em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  color: #176fa5;
+  background: linear-gradient(112deg, #0756c9 0%, #3083b9 52%, #53a6d8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: "Kaushan Script", cursive;
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: 0;
+  padding: 0 .015em;
 }
 
-.hero-copy h1 .hero-highlight::after {
+.hero-copy h1.hero-brush-heading .hero-brush-highlight::after {
   display: block;
-  left: 2px;
-  right: 2px;
-  bottom: -.105em;
-  height: 3px;
+  left: 0;
+  right: 0;
+  bottom: -.075em;
+  height: 2px;
+  border-radius: 99px;
   background: linear-gradient(90deg, #1478f5, #9bd5ff);
 }
 
-@media (max-width: 760px) {
-  .hero-copy h1 .hero-outline-line {
-    -webkit-text-stroke-width: 1.35px;
+@media (max-width: 1000px) and (min-width: 761px) {
+  .hero-copy h1.hero-brush-heading {
+    font-size: clamp(43px, 4.8vw, 57px);
   }
+}
 
-  .hero-copy h1 .hero-highlight {
-    padding: .02em .11em .065em;
+@media (max-width: 760px) {
+  .hero-copy h1.hero-brush-heading {
+    max-width: 100%;
+    font-size: clamp(40px, 9.7vw, 53px);
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .hero-copy h1.hero-brush-heading {
+    font-size: clamp(35px, 8.6vw, 40px);
   }
 }
