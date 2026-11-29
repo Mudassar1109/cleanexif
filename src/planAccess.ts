@@ -14,6 +14,8 @@ export type PlanLimits = {
   maxImages: number;
   totalMB: number;
   maxFileMB: number;
+  maxImageFileMB: number;
+  maxVideoFileMB: number;
   dailyImages: number;
   expiresAt: string | null;
 };
@@ -24,9 +26,34 @@ const FREE: PlanLimits = {
   maxImages: 10,
   totalMB: 100,
   maxFileMB: 25,
+  maxImageFileMB: 25,
+  maxVideoFileMB: 100,
   dailyImages: 10,
   expiresAt: null,
 };
+
+const PLAN_LIMIT_DEFAULTS: Record<string, Omit<PlanLimits, "expiresAt" | "code" | "name" | "dailyImages"> & { dailyImages:number }> = {
+  free: { maxImages:10,totalMB:100,maxFileMB:25,maxImageFileMB:25,maxVideoFileMB:100,dailyImages:10 },
+  pro: { maxImages:50,totalMB:500,maxFileMB:50,maxImageFileMB:50,maxVideoFileMB:500,dailyImages:50 },
+  business: { maxImages:100,totalMB:1000,maxFileMB:100,maxImageFileMB:100,maxVideoFileMB:1024,dailyImages:200 },
+};
+
+function mapAccessLimits(row:any):PlanLimits {
+  const code=String(row.plan_code||"free");
+  const fallback=PLAN_LIMIT_DEFAULTS[code]??PLAN_LIMIT_DEFAULTS.free;
+  const mediaColumnsReady=row.max_image_file_mb!=null&&row.max_video_file_mb!=null;
+  return {
+    code,
+    name:String(row.plan_name||"Free"),
+    maxImages:mediaColumnsReady?Number(row.watermark_images_per_batch??fallback.maxImages):fallback.maxImages,
+    totalMB:mediaColumnsReady?Number(row.watermark_total_mb??fallback.totalMB):fallback.totalMB,
+    maxFileMB:Number(row.max_file_mb??fallback.maxFileMB),
+    maxImageFileMB:Number(row.max_image_file_mb??row.max_file_mb??fallback.maxImageFileMB),
+    maxVideoFileMB:Number(row.max_video_file_mb??fallback.maxVideoFileMB),
+    dailyImages:Number(row.daily_images_limit??fallback.dailyImages),
+    expiresAt:row.expires_at??null,
+  };
+}
 
 type DailyUsage = { used: number; limit: number; remaining: number; resetsAt: string };
 export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter";
@@ -64,12 +91,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
           cleanexifSupabase.rpc("cleanexif_get_my_daily_usage", { p_tool: tool }),
         ]);
         const row = !access.error && Array.isArray(access.data) ? access.data[0] : null;
-        setLimits(row ? {
-          code: row.plan_code, name: row.plan_name,
-          maxImages: row.watermark_images_per_batch,
-          totalMB: row.watermark_total_mb, maxFileMB: row.max_file_mb,
-          dailyImages: row.daily_images_limit ?? 10, expiresAt: row.expires_at,
-        } : FREE);
+        setLimits(row ? mapAccessLimits(row) : FREE);
         if (!usage.error && Array.isArray(usage.data) && usage.data[0]) {
           const item = usage.data[0];
           setDailyUsage({
@@ -80,12 +102,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
       } else {
         const access = await accessRequest;
         const row = !access.error && Array.isArray(access.data) ? access.data[0] : null;
-        setLimits(row ? {
-          code: row.plan_code, name: row.plan_name,
-          maxImages: row.watermark_images_per_batch,
-          totalMB: row.watermark_total_mb, maxFileMB: row.max_file_mb,
-          dailyImages: row.daily_images_limit ?? 10, expiresAt: row.expires_at,
-        } : FREE);
+        setLimits(row ? mapAccessLimits(row) : FREE);
         setDailyUsage(null);
       }
     } catch {
