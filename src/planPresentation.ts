@@ -17,37 +17,59 @@ export const sizeLabel = (mb: number) => {
     : value + " MB";
 };
 
+const getMarketBenchmark = (code: string, price: number) => {
+  const benchmark = code === "pro"
+    ? { name: "Convertio Lite", price: 11.99, url: "https://convertio.co/pricing/" }
+    : code === "business"
+      ? { name: "FreeConvert Standard", price: 24.99, url: "https://www.freeconvert.com/pricing/" }
+      : null;
+
+  if (!benchmark || benchmark.price <= price) return null;
+  const lowerBy = Math.round((1 - price / benchmark.price) * 100);
+  return {
+    ...benchmark,
+    formattedPrice: "$" + benchmark.price.toFixed(2),
+    lowerBy,
+    label: lowerBy + "% lower",
+  };
+};
+
 export function getPlanPresentation(plan: PlanPresentationInput) {
   const code = String(plan.code || "").toLowerCase();
   const title = plan.name || (code ? code[0].toUpperCase() + code.slice(1) : "Plan");
   const dailyLimit = Number(plan.daily_images_limit ?? 0);
   const videoLimitMB = Number(plan.max_video_file_mb ?? (code === "business" ? 1024 : code === "pro" ? 500 : 100));
+  const imageLimit = sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb);
+  const batchImages = Number(plan.watermark_images_per_batch ?? 0);
+  const batchTotal = sizeLabel(plan.watermark_total_mb ?? 0);
+  const priceValue = Number(plan.price_monthly ?? 0);
 
   return {
     code,
     title,
-    price: "$" + Number(plan.price_monthly ?? 0).toFixed(2),
+    price: "$" + priceValue.toFixed(2),
     pricePeriod: code === "free" ? " forever" : "/ month",
     dailyCredits: dailyLimit,
-    imageLimit: sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb),
+    imageLimit,
     videoLimit: sizeLabel(videoLimitMB),
-    batchImages: Number(plan.watermark_images_per_batch ?? 0),
-    batchTotal: sizeLabel(plan.watermark_total_mb ?? 0),
+    batchImages,
+    batchTotal,
+    marketBenchmark: getMarketBenchmark(code, priceValue),
     popularBadge: code === "pro" ? "MOST POPULAR" : null,
-    cornerBadge: code === "free" ? "FREE FOREVER" : code === "pro" ? "BEST VALUE" : "HIGHER CAPACITY",
+    cornerBadge: code === "free" ? "FREE FOREVER" : code === "pro" ? "BEST VALUE" : "VIP · HIGHER CAPACITY",
     featureHighlight:
       code === "free"
-        ? "Try every working CleanExif tool"
+        ? "Start free · No payment required"
         : code === "pro"
-          ? "More daily credits and larger media files"
-          : "Highest daily allowance and largest file limits",
+          ? "A balanced plan for regular creators"
+          : "Maximum daily credits and larger files",
     bullets: [
       `${dailyLimit} daily credits for each working tool`,
-      `Image uploads up to ${sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb)} each`,
-      `Video uploads up to ${sizeLabel(videoLimitMB)} each`,
-      `Cleaner & watermark batches: ${plan.watermark_images_per_batch} images`,
-      `Combined image batch size: ${sizeLabel(plan.watermark_total_mb)}`,
-      "Private browser-based processing",
+      `Images up to ${imageLimit} per file`,
+      `Videos up to ${sizeLabel(videoLimitMB)} per file`,
+      `${batchImages} images per cleaner / watermark batch`,
+      `${batchTotal} combined batch size`,
+      "Private processing in your browser",
     ],
   };
 }
@@ -82,35 +104,5 @@ export const WORKING_TOOLS = [
     name: "Image & Video Converter",
     description: "Export images as JPG/JPEG, PNG and WebP, with AVIF where the browser supports it. Video outputs include MP4, MOV, WebM, MKV, OGV and GIF.",
     formats: "Browser-supported image & video outputs",
-  },
-] as const;
-
-export const COMPETITOR_REFERENCES = [
-  {
-    name: "Convertio Lite",
-    provider: "Convertio",
-    price: "$11.99 / month",
-    allowance: "1,000 conversion credits per month",
-    fileLimit: "1 GB maximum file size",
-    concurrency: "50 concurrent conversions · High priority",
-    url: "https://convertio.co/pricing/m_1/",
-  },
-  {
-    name: "FreeConvert Basic",
-    provider: "FreeConvert",
-    price: "$12.99 / month",
-    allowance: "1,500 conversion minutes per month",
-    fileLimit: "1.5 GB maximum file size",
-    concurrency: "Unlimited operations per day · High priority",
-    url: "https://www.freeconvert.com/pricing/",
-  },
-  {
-    name: "FreeConvert Standard",
-    provider: "FreeConvert",
-    price: "$24.99 / month",
-    allowance: "2,000 conversion minutes per month",
-    fileLimit: "2 GB maximum file size",
-    concurrency: "Unlimited operations per day · Highest priority",
-    url: "https://www.freeconvert.com/pricing/",
   },
 ] as const;
