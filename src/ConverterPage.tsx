@@ -315,9 +315,9 @@ export default function ConverterPage() {
     setFile(nextFile);
     setFromId(source.id);
     const preferredTargetId = mode === "video" ? "webm" : "png";
-    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output && item.id !== source.id &&
-      (mode !== "image" || item.id !== "avif" || avifSupported)) ?? currentFormats.find(item => item.output && item.id !== source.id &&
-      (mode !== "image" || item.id !== "avif" || avifSupported));
+    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output && item.id !== source.id)
+      ?? currentFormats.find(item => item.output && item.id !== source.id &&
+        (mode !== "image" || item.id !== "avif" || avifSupported));
     if (nextTarget) setToId(nextTarget.id);
     setMessage(nextFile.name + " is ready. Choose an output format and convert.", "success");
   };
