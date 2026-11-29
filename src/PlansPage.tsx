@@ -1,7 +1,7 @@
 import { useEffect,useState,type FormEvent } from "react";
 import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole } from "lucide-react";
 import {cleanexifSupabase,usePlanAccess} from "./planAccess";
-import { getPlanPresentation, WORKING_TOOLS, COMPETITOR_REFERENCES } from "./planPresentation";
+import { getPlanPresentation, WORKING_TOOLS } from "./planPresentation";
 import "./plans.css";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 
@@ -134,7 +134,13 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
   return <article className={"pricing-card "+(code==="pro"?"pricing-featured":"")} key={plan.id||plan.code}>
    {presentation.popularBadge&&<span className="pricing-tag">{presentation.popularBadge}</span>}
    <div className="pricing-topline"><span className="pricing-name">{title}</span>{presentation.cornerBadge&&<span className="pricing-current">{presentation.cornerBadge}</span>}</div>
-      <h2>{presentation.price}<small>{presentation.pricePeriod}</small></h2>
+      <div className="pricing-price-row">
+       <div className="pricing-price-current"><h2>{presentation.price}</h2><small>{presentation.pricePeriod}</small></div>
+       {presentation.marketBenchmark&&<div className="pricing-market-inline">
+        <span className="pricing-market-discount">{presentation.marketBenchmark.label}</span>
+        <span className="pricing-market-was"><s>{presentation.marketBenchmark.formattedPrice}</s><small>vs {presentation.marketBenchmark.name}</small></span>
+       </div>}
+      </div>
    <p>{plan.description||"Clean images privately in your browser with plan-specific allowances."}</p>
    <div className="pricing-fit">{presentation.featureHighlight}</div>
    <ul>{bullets.map(item=><li key={item}><Check size={16}/>{item}</li>)}</ul>
@@ -155,16 +161,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
    </article>)}</div>
   </section>
   <section className="plans-tool-access"><div><span className="eyebrow">DAILY CREDIT RULES</span><h2>One successful file action uses one credit</h2><p>Each working tool has its own daily credit balance. Cleaner and watermark batches use one credit for every successfully processed image. A successful scan, GPS export, EXIF save or conversion uses one credit. Failed operations do not consume credits. Unused credits do not roll over and each allowance resets at midnight Pakistan time.</p></div><a href="/account">View your usage <span>→</span></a></section>
-  <section className="plans-comparison">
-   <div className="plans-section-heading"><span className="eyebrow">MARKET REFERENCE</span><h2>Compare published converter pricing</h2><p>Reference prices from official competitor pricing pages, checked 29 November 2026.</p></div>
-   <div className="plans-comparison-grid">{COMPETITOR_REFERENCES.map(item=><article className="plans-comparison-card" key={item.name}>
-    <div><span>{item.provider}</span><h3>{item.name}</h3></div>
-    <strong>{item.price}</strong>
-    <ul><li>{item.allowance}</li><li>{item.fileLimit}</li><li>{item.concurrency}</li></ul>
-    <a href={item.url} target="_blank" rel="noopener noreferrer">View official pricing <span>↗</span></a>
-   </article>)}</div>
-   <p className="plans-comparison-note">These are separate providers' published plans, not previous CleanExif prices or direct feature equivalents. Conversion credits and conversion minutes are different billing units, and each service has its own processing model and conditions.</p>
-  </section>
+  <p className="plans-market-disclosure">Competitor prices are published monthly plan benchmarks, not previous CleanExif prices or a like-for-like feature guarantee. Conversion credit and minute systems differ by provider. <a href="https://convertio.co/pricing/" target="_blank" rel="noopener noreferrer">Convertio pricing</a> · <a href="https://www.freeconvert.com/pricing/" target="_blank" rel="noopener noreferrer">FreeConvert pricing</a></p>
  </>}{accountOnly&&<section className="plans-account"><div><span className="eyebrow">CUSTOMER ACCOUNT</span><h2>{email?"Your CleanExif account":"Create an account before activation"}</h2><p>Create your account first, then message us on WhatsApp using the same email. After payment verification, an admin activates your plan and your limits update automatically.</p><div className="activation-steps"><span><b>01</b> Create your account</span><span><b>02</b> Contact us on WhatsApp</span><span><b>03</b> Admin verifies payment and activates access</span></div>{email&&<p className="plans-account-state">Signed in: {email}</p>}</div>{email?<button className="button button-secondary" onClick={()=>void cleanexifSupabase?.auth.signOut()}><LogOut size={16}/> Sign out</button>:<form onSubmit={submit}><div className="plans-auth-toggle"><button type="button" className={mode==="signup"?"active":""} onClick={()=>setMode("signup")}>Create account</button><button type="button" className={mode==="signin"?"active":""} onClick={()=>setMode("signin")}>Sign in</button></div><button type="button" className="google-auth-button" onClick={()=>void signInWithGoogle()} disabled={busy}><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.28 5.64c4.25-3.92 7.49-9.72 7.49-17.29z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.28-5.64c-2.02 1.35-4.6 2.15-8.62 2.15-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48z"/></svg>Continue with Google</button><div className="auth-divider"><span>or continue with email</span></div><label>Email address<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required autoComplete="email"/></label><label>Password<input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={mode==="signup"?"new-password":"current-password"}/></label><button className="button button-primary" disabled={busy}><LogIn size={16}/>{busy?"Please wait…":mode==="signup"?"Create account":"Sign in"}</button>{error&&<p className="plans-error">{error}</p>}{mode==="signin"&&<button type="button" className="plans-forgot" onClick={()=>void resetPassword()} disabled={busy}>Forgot password?</button>}{notice&&<p className="plans-notice">{notice}</p>}</form>}</section>}
  {!accountOnly&&<p className="plans-note">File-size limits apply to each file. Image batch limits apply to the Metadata Cleaner and Watermark Maker. Very large browser-based videos can require several times the source size in device memory; the 1 GB Business limit does not guarantee every device can complete a 1 GB conversion. Paid plans are activated manually through WhatsApp after payment verification. Access expires on the date recorded by the admin.</p>}</main>
  <SiteFooter /></div>;
