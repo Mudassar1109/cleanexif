@@ -550,18 +550,6 @@
   background:linear-gradient(100deg,#0864a8,#168bd0);
   box-shadow:0 9px 20px rgba(12,105,180,.2);
 }
-.plans-market-disclosure{
-  max-width:900px;
-  margin:14px auto 0;
-  color:#8798ac;
-  font-size:9px;
-  line-height:1.65;
-  text-align:center;
-}
-.plans-market-disclosure a{
-  color:#176db8;font-weight:750;text-decoration:none;
-}
-.plans-market-disclosure a:hover{text-decoration:underline}
 @media(max-width:980px){
  .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pricing-card:last-child{grid-column:1/-1;width:min(100%,560px);justify-self:center}
@@ -574,8 +562,7 @@
  .pricing-price-current h2{font-size:39px!important}
  .pricing-card>p{min-height:0}
  .pricing-card:hover{transform:none}
- .plans-market-disclosure{padding:0 8px}
-}
+ }
 @media(max-width:370px){
  .pricing-price-row{align-items:flex-start;flex-direction:column;gap:8px}
  .pricing-market-inline{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
