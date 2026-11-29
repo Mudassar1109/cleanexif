@@ -68,7 +68,7 @@ const downloadBlob = (blob:Blob,name:string) => {
 };
 
 export default function PrivacyTools({mode}:{mode:ToolMode}){
- const {limits,loading:planLoading}=usePlanAccess("metadata",{trackUsage:false});
+ const {limits,email,loading:planLoading,dailyUsage,consumeImage,isLocked,resetCountdown}=usePlanAccess("metadata");
  const maxFileBytes=limits.maxFileMB*1024*1024;
  const helperText=modeInfo[mode].helper.replaceAll("50 MB",limits.maxFileMB+" MB");
  const [file,setFile]=useState<File|null>(null);
@@ -100,18 +100,31 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
 
  const setMessage=(message:string,type:"info"|"success"|"error"="info")=>{setNotice(message);setNoticeType(type);};
  const inspect=async(next:File)=>{
+  if(mode==="scanner"){
+   if(!email){setMessage("Please sign in from Account to scan images. Your selected image will remain in this tab.","error");return;}
+   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
+  }
   setBusy(true);setMessage("Reading image metadata in this browser…");
+  let readSucceeded=false;
   try{
    const data=await read(next);
+   readSucceeded=true;
+   if(mode==="scanner")await consumeImage();
    setMeta(data);
    setDescription(String(data.ImageDescription??""));
    setArtist(String(data.Artist??data.Creator??""));
    setCopyright(String(data.Copyright??""));
    setDateTime(exifDate(data.DateTime??data.DateTimeOriginal??data.CreateDate));
    setMessage(Object.keys(data).length?"Inspection complete. Review the findings below.":"No readable metadata fields were found. This does not guarantee the file contains no hidden data.","success");
-  }catch{
-   setMeta({});
-   setMessage("The image was selected, but its metadata could not be read. You can still create a re-encoded copy with the GPS remover.","error");
+  }catch(error){
+   if(mode==="scanner"){
+    setMeta(null);
+    setMessage(readSucceeded?(error instanceof Error?error.message:"Daily allowance could not be verified. Please try again."):"The image could not be scanned. Please choose another supported image.","error");
+   }else{
+    setMeta({});
+    setMessage("The image was selected, but its metadata could not be read. You can still create a re-encoded copy with the GPS remover.","error");
+   }
   }finally{setBusy(false);}
  };
  const pick=async(next:File)=>{
@@ -141,6 +154,9 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  };
  const removeMetadata=async()=>{
   if(!file)return;
+  if(!email){setMessage("Please sign in from Account before removing metadata. Your selected image will remain in this tab.","error");return;}
+  if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   setBusy(true);setMessage("Removing embedded image metadata and verifying the exported copy…");
   try{
    const mime=mimeFor(file);
@@ -149,7 +165,8 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
    try{
     if(bitmap.width*bitmap.height>MAX_IMAGE_PIXELS)throw new Error("This image exceeds the 40-megapixel browser processing limit.");
     const canvas=document.createElement("canvas");
-    canvas.width=bitmap.width;canvas.height=bitmap.height;
+    canvas.width=bitmap.width;
+    canvas.height=bitmap.height;
     const ctx=canvas.getContext("2d",{alpha:mime!=="image/jpeg"});
     if(!ctx)throw new Error("Canvas is unavailable in this browser.");
     if(mime==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}
@@ -159,6 +176,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     bitmap.close();
    }
    const verified=await read(new File([blob],file.name,{type:blob.type||mime}));
+   await consumeImage();
    const remaining=Object.keys(verified).filter(key=>sensitiveKeys.test(key));
    setOutput(blob);
    setMessage(remaining.length?"A clean copy was created, but readable fields remain: "+remaining.slice(0,6).join(", ")+". Review the result before sharing.":"Clean copy created and re-read. No common privacy-sensitive metadata was detected.",remaining.length?"info":"success");
@@ -168,6 +186,9 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  };
  const saveEdited=async()=>{
   if(!file)return;
+  if(!email){setMessage("Please sign in from Account before editing and exporting. Your selected image will remain in this tab.","error");return;}
+  if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   if(!validExifDate(dateTime)){setMessage("Date & time must use YYYY:MM:DD HH:MM:SS and be a valid date.", "error");return;}
   setBusy(true);setMessage("Updating JPEG EXIF fields and verifying the new file…");
   try{
@@ -182,6 +203,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
    const updated=piexif.insert(piexif.dump(exif),dataUrl);
    const blob=asBlob(updated,"image/jpeg");
    const verified=await read(new File([blob],file.name,{type:"image/jpeg"}));
+   await consumeImage();
    setMeta(verified);setOutput(blob);
    setMessage("Edited JPEG created and metadata re-read. Download the separate copy to keep your original unchanged.","success");
   }catch(error){
@@ -220,6 +242,12 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     <small>{helperText}</small>
    </div>
    <section className="privacy-tool-card">
+    <div className={"daily-quota-card"+(isLocked?" is-locked":"")} role="status" aria-live="polite">
+     <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Sign in to view your allowance":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
+     <div className="daily-quota-track"><span style={{width:(dailyUsage?Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100):0)+"%"}}/></div>
+     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 10 · Pro 50 · Business 200 images per day"}</small>
+     <a href="/plans">{isLocked?"Upgrade your plan":"View plans"}</a>
+    </div>
     <label className={"privacy-tool-upload"+(dragging?" is-dragging":"")+(busy?" is-disabled":"")} htmlFor="privacy-tool-file-input"
       onDragOver={event=>{event.preventDefault();if(!busy)setDragging(true);}}
       onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDragging(false);}}
@@ -229,6 +257,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
       <span>{file?bytes(file.size)+" · "+(mimeFor(file)||"Unknown image type"):(mode==="editor"?"JPEG files only · Up to "+limits.maxFileMB+" MB":"Select a JPEG, PNG or WebP image · Up to "+limits.maxFileMB+" MB")}</span>
     </label>
     <input ref={fileInputRef} key={inputKey} id="privacy-tool-file-input" className="privacy-tool-file-input" type="file" accept={mode==="editor"?"image/jpeg,.jpg,.jpeg":"image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"} onChange={onFileChange} disabled={busy||planLoading}/>
+    {notice&&!hasResult&&<p className={"privacy-tool-notice is-"+noticeType} role="status" aria-live="polite">{notice}</p>}
     {!file&&<div className="privacy-tool-start-card">
       <div className="privacy-tool-start-copy"><b>{mode==="gps"?"Remove location before you share":mode==="scanner"?"See what your image reveals":"Edit the details stored in your JPEG"}</b><p>{mode==="gps"?"CleanExif re-encodes the image and creates a separate copy without common embedded metadata.":mode==="scanner"?"Review readable GPS, camera, author and date fields. The scan does not change your original image.":"Update common description, author, copyright and date fields, then export a separate JPEG."}</p></div>
       <button className="button button-primary privacy-tool-start-button" type="button" onClick={()=>fileInputRef.current?.click()} disabled={busy||planLoading}><UploadCloud size={16}/>{modeInfo[mode].action}</button>
@@ -266,7 +295,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
         </div>
         <h2><MapPin size={19}/> Location metadata</h2>
         {gps.length?gps.map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b><em className="risk-high">Location</em></div>):<div className="privacy-tool-empty"><CheckCircle2 size={20}/><b>No readable GPS fields found</b><span>You can still re-encode the image to remove common embedded metadata.</span></div>}
-        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void removeMetadata()} disabled={busy}><ShieldCheck size={16}/> Remove GPS / metadata & export</button>
+        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void removeMetadata()} disabled={busy||planLoading||isLocked}><ShieldCheck size={16}/> {busy?"Processing…":isLocked?"Daily limit reached":!email?"Sign in to export":"Remove GPS / metadata & export"}</button>
        </div>}
        {mode==="editor"&&<div className="privacy-tool-results">
         <h2><Fingerprint size={19}/> Editable JPEG fields</h2>
@@ -278,7 +307,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
          <label>Date & time (YYYY:MM:DD HH:MM:SS)<input value={dateTime} onChange={e=>setDateTime(e.target.value)} maxLength={19} placeholder="2026:11:28 10:30:00" disabled={busy}/></label>
         </div>
         <label className="privacy-tool-check"><input type="checkbox" checked={removeGps} onChange={e=>setRemoveGps(e.target.checked)} disabled={busy}/> Remove GPS tags when saving</label>
-        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void saveEdited()} disabled={busy}><CheckCircle2 size={16}/> Save edited JPEG & export</button>
+        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void saveEdited()} disabled={busy||planLoading||isLocked}><CheckCircle2 size={16}/> {busy?"Saving…":isLocked?"Daily limit reached":!email?"Sign in to export":"Save edited JPEG & export"}</button>
        </div>}
       </div>
     </div>}
