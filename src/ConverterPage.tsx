@@ -27,14 +27,30 @@ const IMAGE_FORMATS: FormatOption[] = [
   { id: "gif", label: "GIF", ext: "gif", input: true, output: false, note: "First frame only" },
   { id: "svg", label: "SVG", ext: "svg", input: true, output: false, note: "Raster export only" },
   { id: "heic", label: "HEIC / HEIF", ext: "heic", input: true, output: false, note: "Browser-dependent input" },
-  { id: "tiff", label: "TIFF", ext: "tiff", input: false, output: false },
+  { id: "tiff", label: "TIFF / TIF", ext: "tiff", input: false, output: false },
   { id: "bmp", label: "BMP", ext: "bmp", input: true, output: false },
   { id: "ico", label: "ICO", ext: "ico", input: true, output: false },
   { id: "apng", label: "APNG", ext: "apng", input: true, output: false, note: "First frame only" },
-  { id: "jxl", label: "JPEG XL", ext: "jxl", input: false, output: false },
-  { id: "jp2", label: "JPEG 2000", ext: "jp2", input: false, output: false },
+  { id: "jxl", label: "JPEG XL (JXL)", ext: "jxl", input: false, output: false },
+  { id: "jp2", label: "JPEG 2000 (JP2)", ext: "jp2", input: false, output: false },
+  { id: "j2k", label: "JPEG 2000 (J2K)", ext: "j2k", input: false, output: false },
+  { id: "jpf", label: "JPEG 2000 (JPF)", ext: "jpf", input: false, output: false },
+  { id: "jpx", label: "JPEG 2000 (JPX)", ext: "jpx", input: false, output: false },
   { id: "psd", label: "PSD", ext: "psd", input: false, output: false },
-  { id: "raw", label: "RAW", ext: "dng", input: false, output: false, note: "DNG, CR2, CR3, NEF, ARW" }
+  { id: "psb", label: "PSB", ext: "psb", input: false, output: false },
+  { id: "eps", label: "EPS", ext: "eps", input: false, output: false },
+  { id: "ps", label: "PostScript (PS)", ext: "ps", input: false, output: false },
+  { id: "tga", label: "TGA", ext: "tga", input: false, output: false },
+  { id: "dds", label: "DDS", ext: "dds", input: false, output: false },
+  { id: "pcx", label: "PCX", ext: "pcx", input: false, output: false },
+  { id: "pnm", label: "PNM", ext: "pnm", input: false, output: false },
+  { id: "ppm", label: "PPM", ext: "ppm", input: false, output: false },
+  { id: "pgm", label: "PGM", ext: "pgm", input: false, output: false },
+  { id: "pbm", label: "PBM", ext: "pbm", input: false, output: false },
+  { id: "wbmp", label: "WBMP", ext: "wbmp", input: false, output: false },
+  { id: "xbm", label: "XBM", ext: "xbm", input: false, output: false },
+  { id: "xpm", label: "XPM", ext: "xpm", input: false, output: false },
+  { id: "raw", label: "Camera RAW", ext: "dng", input: false, output: false, note: "DNG, 3FR, ARW, CR2, CR3, CRW, DCR, ERF, IIQ, K25, KDC, MEF, MOS, MRW, NRW, ORF, PEF, RAF, RAW, RW2, SR2, SRF, X3F" }
 ];
 
 const VIDEO_FORMATS: FormatOption[] = [
@@ -48,21 +64,39 @@ const VIDEO_FORMATS: FormatOption[] = [
   { id: "mpeg", label: "MPEG", ext: "mpeg", input: true, output: false },
   { id: "3gp", label: "3GP", ext: "3gp", input: true, output: false },
   { id: "mts", label: "MTS", ext: "mts", input: true, output: false },
-  { id: "ts", label: "TS", ext: "ts", input: true, output: false },
+  { id: "ts", label: "MPEG-TS", ext: "ts", input: true, output: false },
   { id: "m2ts", label: "M2TS", ext: "m2ts", input: true, output: false },
   { id: "flv", label: "FLV", ext: "flv", input: true, output: false },
   { id: "wmv", label: "WMV", ext: "wmv", input: true, output: false },
   { id: "vob", label: "VOB", ext: "vob", input: true, output: false },
   { id: "mxf", label: "MXF", ext: "mxf", input: true, output: false },
-  { id: "gif", label: "GIF", ext: "gif", input: false, output: true, note: "Animated image · no audio" }
+  { id: "gif", label: "GIF", ext: "gif", input: false, output: true, note: "Animated image · no audio" },
+  { id: "3g2", label: "3G2", ext: "3g2", input: false, output: false },
+  { id: "asf", label: "ASF", ext: "asf", input: false, output: false },
+  { id: "dv", label: "DV", ext: "dv", input: false, output: false },
+  { id: "f4v", label: "F4V", ext: "f4v", input: false, output: false },
+  { id: "m2v", label: "M2V", ext: "m2v", input: false, output: false },
+  { id: "mpg", label: "MPG", ext: "mpg", input: false, output: false },
+  { id: "mpe", label: "MPE", ext: "mpe", input: false, output: false },
+  { id: "mpeg1", label: "MPEG-1", ext: "mpeg", input: false, output: false },
+  { id: "mpeg2", label: "MPEG-2", ext: "mpeg", input: false, output: false },
+  { id: "rm", label: "RealMedia (RM)", ext: "rm", input: false, output: false },
+  { id: "rmvb", label: "RealMedia (RMVB)", ext: "rmvb", input: false, output: false },
+  { id: "swf", label: "SWF", ext: "swf", input: false, output: false },
+  { id: "vro", label: "VRO", ext: "vro", input: false, output: false },
+  { id: "yuv", label: "YUV", ext: "yuv", input: false, output: false },
+  { id: "nut", label: "NUT", ext: "nut", input: false, output: false },
+  { id: "ogm", label: "OGM", ext: "ogm", input: false, output: false },
+  { id: "wtv", label: "WTV", ext: "wtv", input: false, output: false },
+  { id: "amv", label: "AMV", ext: "amv", input: false, output: false }
 ];
 
 const imageDefaultTarget = "png";
 const videoDefaultTarget = "webm";
-const imageInputAccept = ".jpg,.jpeg,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
+const imageInputAccept = ".jpg,.jpeg,.jfif,.jpe,.jif,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
 const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.3gp,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
 const extensionToImageId: Record<string, string> = {
-  jpg: "jpg", jpeg: "jpg", png: "png", webp: "webp", avif: "avif", gif: "gif",
+  jpg: "jpg", jpeg: "jpg", jfif: "jpg", jpe: "jpg", jif: "jpg", png: "png", webp: "webp", avif: "avif", gif: "gif",
   svg: "svg", heic: "heic", heif: "heic", bmp: "bmp", ico: "ico", apng: "apng"
 };
 const extensionToVideoId: Record<string, string> = {
@@ -516,7 +550,10 @@ export default function ConverterPage() {
                       className={"converter-format-option" + (selected ? " selected" : "") + (!allowed ? " unavailable" : "")}
                       onClick={() => selectFormat(format)}>
                       <b>{format.label}</b>
-                      <small>{selected ? "Selected" : allowed ? (pickerSide === "from" ? "Input" : "Output") : format.note ?? "Coming soon"}</small>
+                      <small className={allowed ? "converter-format-status" : "converter-format-status coming-soon"}>
+                        {selected ? "Selected" : allowed ? (pickerSide === "from" ? "Input" : "Output") : "Coming soon"}
+                      </small>
+                      {format.note && <span className="converter-format-note-mini">{format.note}</span>}
                     </button>;
                   })}
                   {!visibleFormats.length && <p className="converter-no-formats">No matching formats.</p>}
