@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
+const ConverterPage = lazy(() => import("./ConverterPage"));
 
 // Keep account, plan and admin screens out of the initial homepage bundle.
 const AdminPage = lazy(() => import("./AdminPage"));
@@ -12,7 +13,7 @@ import {
   AlertCircle, ArrowRight, Camera, Check, CheckCircle2, ChevronDown,
   Download, Eye, FilePlus2, Fingerprint, Globe2, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
-  Trash2, UploadCloud, X, Zap
+  Trash2, UploadCloud, Video, X, Zap
 } from "lucide-react";
 
 type Meta = Record<string, unknown>;
@@ -167,16 +168,16 @@ function LegalPage({ type }: { type: string }) {
   }, [type, title]);
   const content: Record<string, string[]> = {
     "privacy-policy": [
-      "CleanExif is designed to process image files locally in your web browser. The image-processing feature does not upload your selected photos to CleanExif application servers.",
+      "CleanExif is designed to process image and video files locally in your web browser. Image and video conversion runs locally in your browser. Your selected media files are not uploaded to CleanExif application servers.",
       "When you visit this website, your hosting provider or network infrastructure may process standard connection information such as IP address, request time and browser details in routine server logs.",
-      "Selected image files and generated clean copies remain in your browser session. They are not saved to a CleanExif account or database. Clearing the page or closing the tab may remove access to temporary results.",
-      "CleanExif does not currently display advertisements or use analytics trackers. The website requests the Inter typeface from Google Fonts, which may receive standard connection data needed to return the font files.",
+      "Selected media files and generated copies remain in your browser session. They are not saved to a CleanExif account or database. Clearing the page or closing the tab may remove access to temporary results.",
+      "CleanExif does not currently display advertisements or use analytics trackers. The website requests the Inter typeface from Google Fonts. When you use video conversion, the WebAssembly conversion engine is loaded from jsDelivr. These third-party requests may receive standard connection data needed to deliver those resources.",
       "The tool is provided as-is. Metadata formats vary, so users should verify cleaned files before sharing sensitive images."
     ],
     terms: [
-      "CleanExif is provided free of charge for personal and professional use. You are responsible for ensuring you have the rights to process each image you select.",
-      "The tool re-encodes supported image formats to remove embedded metadata. It is not a forensic sanitization guarantee and may not remove every proprietary or non-standard data structure in every file.",
-      "You are responsible for checking the output, retaining your original files and deciding whether the cleaned image is suitable for your intended use.",
+      "CleanExif is provided free of charge for personal and professional use. You are responsible for ensuring you have the rights to process each media file you select.",
+      "The privacy tools re-encode supported image formats, while the converter processes supported image and video formats locally. Video conversion may load a WebAssembly engine from jsDelivr. It is not a forensic sanitization guarantee and may not remove every proprietary or non-standard data structure in every file.",
+      "You are responsible for checking the output, retaining your original files and deciding whether the converted image or video is suitable for your intended use.",
       "The service is provided without warranties to the extent permitted by applicable law. We may update or discontinue features as the product evolves."
     ],
     disclaimer: [
@@ -186,13 +187,13 @@ function LegalPage({ type }: { type: string }) {
     ],
     "cookie-policy": [
       "CleanExif does not currently display advertisements or use analytics trackers or advertising cookies.",
-      "The application uses browser memory and temporary object URLs to preview and process images. These are not cookies and are not sent as image uploads to CleanExif.",
-      "The website requests the Inter typeface from Google Fonts. Browser or hosting infrastructure may also use technically necessary mechanisms to deliver the website."
+      "The application uses browser memory and temporary object URLs to preview and process images and videos. These are not cookies and media files are not sent as uploads to CleanExif.",
+      "The website requests the Inter typeface from Google Fonts. When you use video conversion, its WebAssembly engine is loaded from jsDelivr. These third-party resource requests may receive standard connection information; your selected video file is not sent to the CDN."
     ]
   };
   return <div className="legal-page"><SiteHeader />
     <main className="container legal-content"><span className="eyebrow"><ShieldCheck size={15} /> CLEANEXIF POLICIES</span><h1>{title}</h1>
-      <p className="legal-date">Last updated: November 25, 2026</p>
+      <p className="legal-date">Last updated: November 29, 2026</p>
       {(content[type] ?? []).map((p, i) => <p key={i}>{p}</p>)}
     </main><Footer /></div>;
 }
@@ -703,6 +704,7 @@ function App() {
   if (["account","login","signup"].includes(legalPath)) return <Suspense fallback={<div className="container" role="status">Loading account…</div>}><AccountPage initialMode={legalPath === "login" ? "signin" : legalPath === "signup" ? "signup" : undefined} /></Suspense>;
   if (legalPath === "demo") return <DemoPage />;
   if (legalPath === "watermark") return <WatermarkPage />;
+  if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
   if (legalPath === "metadata-editor") return <Suspense fallback={<div className="container" role="status">Loading EXIF editor…</div>}><PrivacyTools mode="editor" /></Suspense>;
@@ -986,6 +988,7 @@ function App() {
 <a className="tool-directory-card" href="/gps-remover"><span className="tool-directory-icon"><MapPin/></span><b>GPS Location Remover</b><small>Review location tags and export a re-encoded copy without common metadata.</small><span className="tool-directory-link">Open GPS remover <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/privacy-scanner"><span className="tool-directory-icon"><ScanSearch/></span><b>Image Privacy Scanner</b><small>Review readable location, device, identity and capture metadata.</small><span className="tool-directory-link">Scan an image <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/metadata-editor"><span className="tool-directory-icon"><Fingerprint/></span><b>EXIF Metadata Editor</b><small>Edit common description, author, copyright and date fields in JPEG files.</small><span className="tool-directory-link">Open EXIF editor <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/converter"><span className="tool-directory-icon"><Video/></span><b>Image &amp; Video Converter</b><small>Convert supported image and video formats in one private workspace.</small><span className="tool-directory-link">Open converter <ArrowRight size={15}/></span></a>
 </div></div></section>
 
       <section className="how-section section-pad" id="how-it-works"><div className="container how-grid"><div className="how-left"><span className="eyebrow">SIMPLE BY DESIGN</span><h2>How <span>CleanExif</span> works</h2><p>Clean your photos and remove supported metadata locally in your browser.</p>

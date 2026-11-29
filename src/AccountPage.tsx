@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Camera, ChevronRight, CreditCard, HelpCircle, Image,
   LockKeyhole, LogOut, Mail, Menu, Settings, ShieldCheck, UserRound, X,
-  Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint
+  Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint, Video
 } from "lucide-react";
 import { cleanexifSupabase, usePlanAccess } from "./planAccess";
 import { SiteHeader } from "./SiteChrome";
@@ -56,6 +56,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const gps = usePlanAccess("gps");
   const scanner = usePlanAccess("scanner");
   const editor = usePlanAccess("editor");
+  const converter = usePlanAccess("converter");
 
   useEffect(() => {
     if (!cleanexifSupabase) { setAuthLoading(false); return; }
@@ -188,7 +189,8 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     { label: "Watermark Maker", value: watermark.dailyUsage, loading: watermark.loading, email: watermark.email, icon: <Camera size={18}/> },
     { label: "GPS Location Remover", value: gps.dailyUsage, loading: gps.loading, email: gps.email, icon: <MapPin size={18}/> },
     { label: "Image Privacy Scanner", value: scanner.dailyUsage, loading: scanner.loading, email: scanner.email, icon: <ScanSearch size={18}/> },
-    { label: "EXIF Metadata Editor", value: editor.dailyUsage, loading: editor.loading, email: editor.email, icon: <Fingerprint size={18}/> }
+    { label: "EXIF Metadata Editor", value: editor.dailyUsage, loading: editor.loading, email: editor.email, icon: <Fingerprint size={18}/> },
+    { label: "Image & Video Converter", value: converter.dailyUsage, loading: converter.loading, email: converter.email, icon: <Video size={18}/> }
   ];
   const menuItems: { id: View; label: string; icon: JSX.Element }[] = [
     { id: "profile", label: "Profile", icon: <UserRound size={19}/> },

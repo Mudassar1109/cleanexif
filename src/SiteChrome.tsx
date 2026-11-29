@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Image as ImageIcon, MapPin,
-  Menu, ScanSearch, X
+  Menu, ScanSearch, Video, X
 } from "lucide-react";
 import { cleanexifSupabase } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
@@ -11,7 +11,8 @@ const appLinks = [
   { label: "Watermark Maker", description: "Add a visible watermark to your image", href: "/watermark", icon: ImageIcon },
   { label: "GPS Location Remover", description: "Remove embedded location and metadata", href: "/gps-remover", icon: MapPin },
   { label: "Image Privacy Scanner", description: "Find location, device and identity details", href: "/privacy-scanner", icon: ScanSearch },
-  { label: "EXIF Metadata Editor", description: "Edit common EXIF fields in JPEG images", href: "/metadata-editor", icon: Fingerprint }
+  { label: "EXIF Metadata Editor", description: "Edit common EXIF fields in JPEG images", href: "/metadata-editor", icon: Fingerprint },
+  { label: "Image & Video Converter", description: "Convert supported image and video formats", href: "/converter", icon: Video }
 ];
 
 export function SiteHeader(){
