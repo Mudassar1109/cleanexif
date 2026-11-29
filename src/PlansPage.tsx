@@ -127,7 +127,8 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
   return <article className={"pricing-card "+(code==="pro"?"pricing-featured":"")} key={plan.id||plan.code}>
    {presentation.popularBadge&&<span className="pricing-tag">{presentation.popularBadge}</span>}
    <div className="pricing-topline"><span className="pricing-name">{title}</span>{presentation.cornerBadge&&<span className="pricing-current">{presentation.cornerBadge}</span>}</div>
-   {presentation.marketReference&&<div className="pricing-market-reference"><span>Competitor reference · {presentation.marketReference.label}</span><a href={presentation.marketReference.url} target="_blank" rel="noopener noreferrer"><s>{presentation.marketReference.price}/month</s><small>Official competitor pricing</small></a></div>}\n   <h2>{presentation.price}<small>{presentation.pricePeriod}</small></h2>
+   {presentation.marketReference&&<div className="pricing-market-reference"><span>Competitor reference · {presentation.marketReference.label}</span><a href={presentation.marketReference.url} target="_blank" rel="noopener noreferrer"><s>{presentation.marketReference.price}/month</s><small>Official competitor pricing</small></a></div>}
+   <h2>{presentation.price}<small>{presentation.pricePeriod}</small></h2>
    <p>{plan.description||"Clean images privately in your browser with plan-specific allowances."}</p>
    <div className="pricing-fit">{presentation.featureHighlight}</div>
    <ul>{bullets.map(item=><li key={item}><Check size={16}/>{item}</li>)}</ul>
