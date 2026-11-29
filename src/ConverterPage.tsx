@@ -108,6 +108,7 @@ const extensionToVideoId: Record<string, string> = {
 const bytesLabel = (bytes: number) => bytes < 1024 * 1024
   ? (bytes / 1024).toFixed(0) + " KB"
   : (bytes / (1024 * 1024)).toFixed(2) + " MB";
+const fileLimitLabel = (mb: number) => mb >= 1024 && mb % 1024 === 0 ? (mb / 1024) + " GB" : mb + " MB";
 
 const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || "converted-file";
 
@@ -283,7 +284,8 @@ export default function ConverterPage() {
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
   const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
   const canConvert = Boolean(file && selectedTo.output && !isLocked && !planLoading && !busy && email && dailyUsage && dailyUsage.remaining > 0);
-  const fileLimitBytes = limits.maxFileMB * 1024 * 1024;
+  const activeFileLimitMB = mode === "image" ? limits.maxImageFileMB : limits.maxVideoFileMB;
+  const fileLimitBytes = activeFileLimitMB * 1024 * 1024;
   const allowanceUsedPercent = dailyUsage && dailyUsage.limit > 0
     ? Math.min(100, Math.max(0, dailyUsage.used / dailyUsage.limit * 100))
     : 0;
@@ -346,7 +348,7 @@ export default function ConverterPage() {
     }
     if (nextFile.size > fileLimitBytes) {
       setFile(null);
-      setMessage("This file is larger than your " + limits.maxFileMB + " MB plan file limit.", "error");
+      setMessage("This file is larger than your " + fileLimitLabel(activeFileLimitMB) + " " + mode + " file limit on the " + limits.name + " plan.", "error");
       return;
     }
     setFile(nextFile);
@@ -356,7 +358,11 @@ export default function ConverterPage() {
       ?? currentFormats.find(item => item.output && item.id !== source.id &&
         (mode !== "image" || item.id !== "avif" || avifSupported));
     if (nextTarget) setToId(nextTarget.id);
-    setMessage(nextFile.name + " is ready. Choose an output format and convert.", "success");
+    if (mode === "video" && nextFile.size > 100 * 1024 * 1024) {
+      setMessage(nextFile.name + " is within your plan limit. Large browser-based video conversions can use several times the file size in temporary memory and may fail on some devices.", "info");
+    } else {
+      setMessage(nextFile.name + " is ready. Choose an output format and convert.", "success");
+    }
   };
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -452,7 +458,7 @@ export default function ConverterPage() {
       return;
     }
     if (file.size > fileLimitBytes) {
-      setMessage("This file is larger than your " + limits.maxFileMB + " MB plan file limit.", "error");
+      setMessage("This file is larger than your " + fileLimitLabel(activeFileLimitMB) + " " + mode + " file limit on the " + limits.name + " plan.", "error");
       return;
     }
     setBusy(true);
@@ -576,7 +582,7 @@ export default function ConverterPage() {
               <p>Drag and drop your file here, or choose it from your device.</p>
               <button className="button button-primary converter-select-button" type="button" onClick={() => inputRef.current?.click()}><UploadCloud size={18}/> Select file</button>
               <input ref={inputRef} className="converter-hidden-input" type="file" accept={mode === "image" ? "image/*," + imageInputAccept : "video/*," + videoInputAccept} onChange={onFileChange}/>
-              <small className="converter-format-note">{mode === "image" ? "JPG · JPEG · PNG · WEBP · AVIF · GIF · SVG · HEIC · BMP" : "MP4 · MOV · WEBM · MKV · AVI · MPEG · MTS · WMV and more"} · Up to {limits.maxFileMB} MB per file</small>
+              <small className="converter-format-note">{mode === "image" ? "JPG · JPEG · PNG · WEBP · AVIF · GIF · SVG · HEIC · BMP" : "MP4 · MOV · WEBM · MKV · AVI · MPEG · MTS · WMV and more"} · Up to {fileLimitLabel(activeFileLimitMB)} per {mode === "image" ? "image" : "video"}</small>
             </> : <div className="converter-file-summary">
               <div className="converter-file-summary-icon">{mode === "image" ? <ImageIcon size={25}/> : <FileVideo size={25}/>}</div>
               <div className="converter-file-summary-copy"><b>{file.name}</b><span>{bytesLabel(file.size)} · {selectedFrom.label} · {mode === "image" ? "Image file" : "Video file"}</span></div>
@@ -592,7 +598,7 @@ export default function ConverterPage() {
           <section className={"converter-allowance-card" + (isLocked ? " is-locked" : "")} aria-label="Daily converter credits">
             <div className="converter-allowance-heading">
               <span><Gauge size={16}/> CONVERTER DAILY CREDITS</span>
-              <small>{planLoading ? "Loading plan…" : limits.name + " plan · " + limits.maxFileMB + " MB max file"}</small>
+              <small>{planLoading ? "Loading plan…" : limits.name + " plan · " + (mode === "image" ? fileLimitLabel(limits.maxImageFileMB) + " max image" : fileLimitLabel(limits.maxVideoFileMB) + " max video")}</small>
             </div>
             {dailyUsage ? <>
               <div className="converter-allowance-count">
@@ -648,7 +654,7 @@ export default function ConverterPage() {
             </div>
           </div>
 
-          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> Video conversion loads a one-time WebAssembly engine (~31 MB) from jsDelivr. The video itself stays in your browser. Processing speed depends on your device.</p>}
+          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> Video conversion loads a one-time WebAssembly engine (~31 MB) from jsDelivr. Files stay in your browser. Large videos can require several times their source size in temporary memory, so a 1 GB plan cap does not guarantee every browser/device can complete a 1 GB conversion.</p>}
           {mode === "image" && <p className="converter-engine-note"><CircleAlert size={15}/> Image files are decoded and re-encoded by your browser. Animated GIF/APNG inputs are converted as a still first frame; animation is not preserved.</p>}
         </div>
       </section>
