@@ -2,6 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://cleanexif.vercel.app/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://cleanexif.vercel.app/plans</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://cleanexif.vercel.app/how-it-works</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://cleanexif.vercel.app/privacy</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://cleanexif.vercel.app/faq</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://cleanexif.vercel.app/converter</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://cleanexif.vercel.app/watermark</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://cleanexif.vercel.app/gps-remover</loc><lastmod>2026-11-28</lastmod></url>
