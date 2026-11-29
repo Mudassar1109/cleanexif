@@ -320,3 +320,47 @@
   .pricing-card h2 { font-size: 31px; }
   .plans-account form .button, .pricing-card .button { min-height: 46px; white-space: normal; }
 }
+
+
+/* Approved plan presentation: concise pricing, verified tools and separate market references */
+.pricing-card{min-height:0}
+.pricing-card>p{min-height:0;margin-bottom:12px}
+.pricing-card ul{gap:10px;margin:17px 0 22px}
+.pricing-card li{font-size:11px;line-height:1.5}
+.plans-section-heading{max-width:720px;margin:0 auto 22px;text-align:center}
+.plans-section-heading h2{margin:9px 0 7px;color:#193654;font-size:clamp(22px,3vw,29px);letter-spacing:-.7px}
+.plans-section-heading p{margin:0;color:#7b8da4;font-size:11px;line-height:1.7}
+.plans-working-tools{max-width:1000px;margin:38px auto 0}
+.plans-working-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.plans-working-card{min-width:0;padding:18px 17px;border:1px solid #e0e9f4;border-radius:13px;background:#fff;box-shadow:0 6px 18px rgba(31,65,112,.035)}
+.plans-working-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.plans-working-card-top>span{width:29px;height:29px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf5ff;color:#1670c8}
+.plans-working-card-top small{color:#8294aa;font-size:8px;font-weight:750;text-align:right}
+.plans-working-card h3{margin:0 0 7px;color:#294564;font-size:12px;font-weight:800}
+.plans-working-card p{margin:0;color:#788ba2;font-size:10px;line-height:1.7}
+.plans-tool-access{max-width:1000px;margin:18px auto 0;padding:20px 23px;border:1px solid #dfe9f6;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.plans-tool-access h2{margin:8px 0;color:#193654;font-size:18px;letter-spacing:-.35px}
+.plans-tool-access p{max-width:760px;margin:0;color:#71849a;font-size:10px;line-height:1.75}
+.plans-tool-access>a{flex:none;color:#1469c5;font-size:10px;font-weight:800;text-decoration:none}
+.plans-comparison{max-width:1000px;margin:40px auto 0;padding:25px 22px;border:1px solid #e0e9f4;border-radius:16px;background:linear-gradient(180deg,#fff 0%,#f9fbff 100%)}
+.plans-comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plans-comparison-card{min-width:0;padding:17px 16px;border:1px solid #e3ebf5;border-radius:12px;background:#fff}
+.plans-comparison-card>div>span{color:#8999ad;font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.plans-comparison-card h3{margin:5px 0 10px;color:#294564;font-size:12px}
+.plans-comparison-card>strong{display:block;margin-bottom:12px;color:#173b67;font-size:22px;letter-spacing:-.5px}
+.plans-comparison-card ul{display:grid;gap:7px;min-height:81px;margin:0;padding:0 0 13px 15px;color:#75889f;font-size:9px;line-height:1.55}
+.plans-comparison-card>a{display:inline-flex;align-items:center;gap:5px;color:#1267bd;font-size:9px;font-weight:800;text-decoration:none}
+.plans-comparison-card>a:hover{text-decoration:underline}
+.plans-comparison-note{max-width:850px;margin:15px auto 0;color:#8a99ab;font-size:9px;line-height:1.7;text-align:center}
+@media(max-width:900px){
+ .plans-working-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plans-comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .plans-working-grid,.plans-comparison-grid{grid-template-columns:1fr}
+ .plans-working-card{padding:16px}
+ .plans-tool-access{display:block;padding:18px 17px}
+ .plans-tool-access>a{display:inline-block;margin-top:11px}
+ .plans-comparison{padding:20px 15px}
+ .plans-comparison-card ul{min-height:0}
+}
