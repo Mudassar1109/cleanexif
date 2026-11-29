@@ -7,7 +7,7 @@ export type PlanPresentationInput = {
   watermark_total_mb: number;
   max_file_mb: number;
   max_image_file_mb: number;
-  max_video_file_mb: number;
+  max_video_file_mb?: number;
 };
 
 export const sizeLabel = (mb: number) => {
@@ -21,6 +21,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
   const code = String(plan.code || "").toLowerCase();
   const title = plan.name || (code ? code[0].toUpperCase() + code.slice(1) : "Plan");
   const dailyLimit = Number(plan.daily_images_limit ?? 0);
+  const videoLimitMB = Number(plan.max_video_file_mb ?? (code === "business" ? 1024 : code === "pro" ? 500 : 100));
 
   return {
     code,
@@ -29,7 +30,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     pricePeriod: code === "free" ? " forever" : "/ month",
     dailyCredits: dailyLimit,
     imageLimit: sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb),
-    videoLimit: sizeLabel(plan.max_video_file_mb),
+    videoLimit: sizeLabel(videoLimitMB),
     batchImages: Number(plan.watermark_images_per_batch ?? 0),
     batchTotal: sizeLabel(plan.watermark_total_mb ?? 0),
     popularBadge: code === "pro" ? "MOST POPULAR" : null,
@@ -43,7 +44,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     bullets: [
       `${dailyLimit} daily credits for each working tool`,
       `Image uploads up to ${sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb)} each`,
-      `Video uploads up to ${sizeLabel(plan.max_video_file_mb)} each`,
+      `Video uploads up to ${sizeLabel(videoLimitMB)} each`,
       `Cleaner & watermark batches: ${plan.watermark_images_per_batch} images`,
       `Combined image batch size: ${sizeLabel(plan.watermark_total_mb)}`,
       "Private browser-based processing",
