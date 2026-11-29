@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import {
   ArrowDownUp, ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
-  FileImage, FileVideo, Image as ImageIcon, LoaderCircle, LockKeyhole,
+  FileImage, FileVideo, Gauge, Image as ImageIcon, LoaderCircle, LockKeyhole,
   Search, ShieldCheck, UploadCloud, Video, X
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
@@ -282,8 +282,11 @@ export default function ConverterPage() {
   const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
   const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
-  const canConvert = Boolean(file && selectedTo.output && !isLocked && !planLoading && !busy && email && dailyUsage);
+  const canConvert = Boolean(file && selectedTo.output && !isLocked && !planLoading && !busy && email && dailyUsage && dailyUsage.remaining > 0);
   const fileLimitBytes = limits.maxFileMB * 1024 * 1024;
+  const allowanceUsedPercent = dailyUsage && dailyUsage.limit > 0
+    ? Math.min(100, Math.max(0, dailyUsage.used / dailyUsage.limit * 100))
+    : 0;
 
   useEffect(() => {
     void canvasSupportsAvif().then(setAvifSupported).catch(() => setAvifSupported(false));
@@ -586,6 +589,40 @@ export default function ConverterPage() {
             <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Files stay on this device</span><span><ShieldCheck size={14}/> No media uploads</span></div>
           </div>
 
+          <section className={"converter-allowance-card" + (isLocked ? " is-locked" : "")} aria-label="Daily converter credits">
+            <div className="converter-allowance-heading">
+              <span><Gauge size={16}/> CONVERTER DAILY CREDITS</span>
+              <small>{planLoading ? "Loading plan…" : limits.name + " plan · " + limits.maxFileMB + " MB max file"}</small>
+            </div>
+            {dailyUsage ? <>
+              <div className="converter-allowance-count">
+                <strong>{dailyUsage.remaining}</strong>
+                <span>of {dailyUsage.limit} conversions remaining today</span>
+              </div>
+              <div className="converter-allowance-track" role="progressbar" aria-label="Daily converter credits used"
+                aria-valuemin={0} aria-valuemax={dailyUsage.limit} aria-valuenow={dailyUsage.used}>
+                <span style={{ width: allowanceUsedPercent + "%" }}/>
+              </div>
+              <div className="converter-allowance-foot">
+                <span>{dailyUsage.used} used today</span>
+                <span>{isLocked ? "Allowance resets in " : "Resets in "}{resetCountdown}</span>
+              </div>
+              {isLocked && <a className="converter-allowance-upgrade" href="/plans">Daily limit reached · Compare plans <ArrowRight size={14}/></a>}
+            </> : email ? <>
+              <div className="converter-allowance-unavailable">
+                <span>{planLoading ? "Checking your daily conversion allowance…" : "Your converter allowance is currently unavailable."}</span>
+                <small>{planLoading ? "Your plan and remaining credits will appear here." : "Refresh the page or contact support if this continues."}</small>
+              </div>
+            </> : <>
+              <div className="converter-allowance-unavailable">
+                <span>Sign in to view your remaining conversions</span>
+                <small>Free, Pro and Business plans have separate daily converter allowances.</small>
+              </div>
+              <a className="converter-allowance-upgrade" href="/account">Sign in to view credits <ArrowRight size={14}/></a>
+            </>}
+            <div className="converter-allowance-file-note"><LockKeyhole size={13}/> Your files stay on this device. Converter credits are separate from other tools.</div>
+          </section>
+
           {output && outputUrl && <div className="converter-output-preview">
             <div className="converter-output-preview-media">
               {mode === "image" || selectedTo.id === "gif"
@@ -607,8 +644,7 @@ export default function ConverterPage() {
                 {busy ? <><LoaderCircle className="converter-spin" size={17}/> Converting…</> : <><ArrowRight size={17}/> Convert {selectedFrom.label} to {selectedTo.label}</>}
               </button>
               {output && <button type="button" className="button button-outline converter-download-button" onClick={downloadOutput}><Download size={17}/> Download {selectedTo.label}</button>}
-              {!email ? <a href="/account">Sign in to use daily conversions</a> : planLoading ? <small>Checking your allowance…</small> : dailyUsage ? <small>{dailyUsage.remaining + " / " + dailyUsage.limit + " conversions left today"}</small> : <small>Converter credits are not configured yet.</small>}
-              {isLocked && <a href="/plans">Daily limit reached · View plans</a>}
+              {!email ? <a href="/account">Sign in to use daily conversions</a> : planLoading ? <small>Checking your allowance…</small> : !dailyUsage ? <small>Daily allowance unavailable · Conversion is disabled</small> : isLocked ? <a href="/plans">Daily limit reached · View plans</a> : <small>{dailyUsage.remaining + " conversions available today"}</small>}
             </div>
           </div>
 
