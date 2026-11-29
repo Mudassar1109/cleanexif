@@ -238,7 +238,6 @@ export default function ConverterPage() {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
-  const [engineReady, setEngineReady] = useState(false);
   const [stage, setStage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const engineRef = useRef<FFmpegClient | null>(null);
@@ -392,7 +391,6 @@ export default function ConverterPage() {
       const result = await createVideoEngine();
       engineRef.current = result.engine;
       utilitiesRef.current = result.utilities;
-      setEngineReady(true);
       return { engine: result.engine, utilities: result.utilities };
     } finally {
       setEngineLoading(false);
