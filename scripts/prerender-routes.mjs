@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 export const SITE_URL = "https://cleanexif.vercel.app";
 export const routeMetadata = [
   { path: "plans", title: "CleanExif Pricing | Free, Pro and Business Plans", description: "Compare CleanExif Free, Pro and Business plans, including daily image credits, batch sizes and file limits." },
+  { path: "converter", title: "Image & Video Converter | CleanExif", description: "Convert supported image and video formats locally in your browser. No media uploads to CleanExif." },
   { path: "watermark", title: "Free Online Image Watermark Maker | CleanExif", description: "Add repeating text watermarks to supported images in your browser. Keep your original photo unchanged." },
   { path: "gps-remover", title: "Remove GPS Location from Photos Online | CleanExif", description: "Inspect and remove common GPS and EXIF metadata from JPEG, PNG and WebP images locally in your browser." },
   { path: "privacy-scanner", title: "Image Privacy Scanner | Inspect EXIF and GPS Metadata | CleanExif", description: "Scan supported images for readable GPS, camera, author and capture details before sharing." },
