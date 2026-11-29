@@ -679,7 +679,7 @@ function WatermarkPage() {
           <button className="button button-primary wm-upload" onClick={()=>inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={17}/> {addingFiles ? "Adding images…" : "Choose images"}</button>
           {addingFiles && <div className="wm-progress" role="status" aria-live="polite"><span>Preparing images · {addProgress.done}/{addProgress.total}</span><div><i style={{width:(addProgress.total ? addProgress.done/addProgress.total*100 : 0)+"%"}}/></div></div>}
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={event=>{if(event.target.files)void addFiles(event.target.files);event.target.value="";}}/>
-          <p className="watermark-hint">JPEG, PNG and WebP · Up to 25 MB per image · Processing stays on your device.</p>
+          <p className="watermark-hint">JPEG, PNG and WebP · Up to {limits.maxFileMB} MB per image · Processing stays on your device.</p>
         </section>
         <section className="wm-preview-panel">
           <div className="wm-panel-title"><b>Full-image preview</b><span>{active ? active.width+" × "+active.height : "UPLOAD AN IMAGE"}</span></div>
