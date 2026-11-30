@@ -187,7 +187,7 @@ grant execute on function public.cleanexif_expire_due_customer_access() to servi
 -- Enable pg_cron when the database package is available and the migration
 -- owner has permission. A missing package or restricted project leaves the
 -- Admin-list lazy-expiry path as the fallback; entitlement checks still expire on time.
-do $
+do $do$
 begin
   if not exists (select 1 from pg_extension where extname='pg_cron') then
     begin
@@ -198,10 +198,10 @@ begin
     end;
   end if;
 end;
-$;
+$do$;
 
 -- Schedule synchronization every five minutes when pg_cron is available.
-do $
+do $do$
 declare
   v_job_id bigint;
 begin
@@ -221,4 +221,4 @@ exception
   when undefined_table or undefined_function or insufficient_privilege then
     raise notice 'CleanExif expiry cron was not scheduled; pg_cron or scheduling permission is unavailable.';
 end;
-$$;
+$do$;
