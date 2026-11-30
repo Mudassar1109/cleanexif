@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [migration, app, infoPages, readme, indexHtml] = await Promise.all([
+const [migration, app, infoPages, readme, indexHtml, prerender] = await Promise.all([
   readFile(new URL("../supabase/migrations/202611300001_identity_expiry_privacy_hardening.sql", import.meta.url), "utf8"),
   readFile(new URL("../src/App.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/InfoPages.tsx", import.meta.url), "utf8"),
   readFile(new URL("../README.md", import.meta.url), "utf8"),
   readFile(new URL("../index.html", import.meta.url), "utf8"),
+  readFile(new URL("../scripts/prerender-routes.mjs", import.meta.url), "utf8"),
 ]);
 
 test("paid entitlements and all daily tool quotas use Supabase Auth user IDs", () => {
