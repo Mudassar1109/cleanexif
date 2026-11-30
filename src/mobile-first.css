@@ -474,3 +474,76 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   }
   .brand-wordmark { font-size: 18px; letter-spacing: -.7px; }
 }
+
+
+/* Official CleanExif lockup: the original 3D C emblem with a stacked wordmark. */
+.brand {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+}
+.brand-logo-image {
+  display: block !important;
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  flex: 0 0 48px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.brand-wordmark {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  min-width: 0;
+  color: #142b4c !important;
+  font: 800 21px/.92 Inter, sans-serif !important;
+  letter-spacing: -.85px !important;
+  white-space: nowrap !important;
+}
+.brand-wordmark > span {
+  display: block;
+  font: inherit;
+  line-height: .92;
+}
+.brand-wordmark-accent { color: #0756c9 !important; }
+.brand--compact { gap: 7px !important; }
+.brand--compact .brand-logo-image {
+  width: 34px !important;
+  height: 34px !important;
+  max-width: 34px !important;
+  flex-basis: 34px !important;
+}
+.brand--compact .brand-wordmark { font-size: 16px !important; }
+.ce-nav-inner > .brand { flex: 0 0 auto !important; }
+
+@media (max-width: 760px) {
+  .brand { gap: 7px !important; }
+  .brand-logo-image {
+    width: 40px !important;
+    height: 40px !important;
+    max-width: 40px !important;
+    flex-basis: 40px !important;
+  }
+  .brand-wordmark { font-size: 19px !important; }
+}
+@media (max-width: 390px) {
+  .brand { gap: 6px !important; }
+  .brand-logo-image {
+    width: 36px !important;
+    height: 36px !important;
+    max-width: 36px !important;
+    flex-basis: 36px !important;
+  }
+  .brand-wordmark { font-size: 17px !important; letter-spacing: -.65px !important; }
+}
