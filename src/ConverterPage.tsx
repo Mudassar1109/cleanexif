@@ -329,7 +329,11 @@ async function createVideoEngine(
     ];
     const assetUrls: string[] = [];
     const downloadController = new AbortController();
-    const downloadTimeout = window.setTimeout(() => downloadController.abort(), 60_000);
+    let downloadTimedOut = false;
+    const downloadTimeout = window.setTimeout(() => {
+      downloadTimedOut = true;
+      downloadController.abort();
+    }, 90_000);
 
     try {
       const transfers = new Map<string, { loaded: number; total: number | null }>();
@@ -393,8 +397,8 @@ async function createVideoEngine(
       downloadController.abort();
       engine.terminate();
       assetUrls.forEach(url => URL.revokeObjectURL(url));
-      if (downloadController.signal.aborted && error instanceof Error && !/timed out/i.test(error.message)) {
-        throw new Error("The video engine download was interrupted. Check your connection and try again.");
+      if (downloadTimedOut) {
+        throw new Error("FFmpeg engine files did not finish downloading within 90 seconds. Check your connection and try again.");
       }
       throw error;
     }
@@ -407,6 +411,7 @@ async function createVideoEngine(
       return await loadCore(true);
     } catch (error) {
       const reason = error instanceof Error ? error.message : "The accelerated worker could not start.";
+      if (/download|fetch|HTTP \d{3}/i.test(reason)) throw error;
       onStage?.("Accelerated engine unavailable; switching to compatibility mode");
       onEngineProgress?.(null, "Fallback: " + reason);
     }
