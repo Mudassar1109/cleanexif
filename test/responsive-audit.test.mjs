@@ -27,6 +27,20 @@ test("admin customer and history tables expose mobile labels", () => {
   }
 });
 
+test("compact tablets keep pricing and admin plan cards in one readable column", () => {
+  const css = read("../src/mobile-first.css");
+  assert.match(css, /@media \(max-width: 760px\)\s*\{\s*\.plans-grid,\s*\.admin-plan-grid\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+});
+
+test("larger desktop controls do not inherit the mobile touch-target height", () => {
+  const css = read("../src/mobile-first.css");
+  const tabletBreakpoint = css.indexOf("@media (max-width: 1024px)");
+  assert.ok(tabletBreakpoint > 0);
+  const baseLayer = css.slice(0, tabletBreakpoint);
+  assert.doesNotMatch(baseLayer, /button, \.button, \.account-submit[^}]*min-height/);
+  assert.match(css.slice(tabletBreakpoint), /button, \.button, \.account-submit, \.account-google, \.google-auth-button \{ min-height: var\(--ce-tap\); \}/);
+});
+
 test("phone layout prevents the new vertical logo from taking the old wordmark width", () => {
   const css = read("../src/mobile-first.css");
   assert.match(css, /width: 78px !important/);
