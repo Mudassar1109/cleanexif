@@ -237,6 +237,13 @@ type FFmpegUtilities = {
 type EngineAssetTransfer = (label: string, loadedBytes: number, totalBytes: number | null) => void;
 type EngineLoadProgress = (progress: number | null, detail: string) => void;
 
+class EngineAssetDownloadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EngineAssetDownloadError";
+  }
+}
+
 type VideoEngineMode = "multi-threaded" | "single-threaded";
 type VideoEngineResult = {
   engine: FFmpegClient;
@@ -252,9 +259,16 @@ async function fetchEngineAsset(
   onProgress: EngineAssetTransfer,
   signal: AbortSignal
 ): Promise<string> {
-  const response = await fetch(url, { mode: "cors", cache: "force-cache", signal });
+  let response: Response;
+  try {
+    response = await fetch(url, { mode: "cors", cache: "force-cache", signal });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new EngineAssetDownloadError("Could not download " + label + ": " + reason);
+  }
   if (!response.ok) {
-    throw new Error("Could not download " + label + " (HTTP " + response.status + ").");
+    throw new EngineAssetDownloadError("Could not download " + label + " (HTTP " + response.status + ").");
   }
 
   const lengthHeader = Number(response.headers.get("content-length"));
@@ -411,7 +425,7 @@ async function createVideoEngine(
       return await loadCore(true);
     } catch (error) {
       const reason = error instanceof Error ? error.message : "The accelerated worker could not start.";
-      if (/download|fetch|HTTP \d{3}/i.test(reason)) throw error;
+      if (error instanceof EngineAssetDownloadError) throw error;
       onStage?.("Accelerated engine unavailable; switching to compatibility mode");
       onEngineProgress?.(null, "Fallback: " + reason);
     }
