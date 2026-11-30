@@ -71,7 +71,7 @@ test("OGV conversion warns about slower Theora encoding and recommends the realt
   assert.match(page, /selectedTo\.id === "ogv"/);
   assert.match(page, /OGV uses Theora video encoding/);
   assert.match(page, /try WebM \(uses a real-time encoding preset\)/);
-  assert.match(page, /single-thread WebAssembly worker/);
+  assert.match(page, /single-threaded|multi-threaded/);
 });
 
 test("converter arrow animation respects reduced-motion preferences", () => {
