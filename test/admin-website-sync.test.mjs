@@ -9,7 +9,7 @@ test("admin plan cards use the same shared website plan presentation", () => {
   const helper = read("../src/planPresentation.ts");
   assert.match(admin, /getPlanPresentation, sizeLabel, WORKING_TOOLS/);
   assert.match(admin, /presentation\.marketBenchmark/);
-  assert.match(admin, /presentation\.dailyCredits/);
+  assert.match(admin, /selectedPlanPresentation\.dailyCredits/);
   assert.match(admin, /presentation\.imageLimit/);
   assert.match(admin, /presentation\.videoLimit/);
   assert.match(helper, /export function getPlanPresentation/);
