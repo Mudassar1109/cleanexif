@@ -53,3 +53,9 @@ test("README no longer claims that AdSense is part of the site shell", () => {
   assert.match(readme, /202611300001_identity_expiry_privacy_hardening\.sql/);
   assert.doesNotMatch(indexHtml, /pagead2\.googlesyndication\.com|adsbygoogle\.js/i);
 });
+
+test("prerendered legal metadata matches the current policy pages", () => {
+  assert.doesNotMatch(prerender, /Google AdSense|Advertising Choices|advertising resources/i);
+  assert.match(prerender, /Cookie Policy \\| CleanExif/);
+  assert.match(prerender, /optional paid plans/i);
+});
