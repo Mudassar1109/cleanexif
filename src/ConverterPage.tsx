@@ -828,8 +828,7 @@ export default function ConverterPage() {
             </div>
           </div>
 
-          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which can be slow on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset).</p>}
-          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV/Theora is a slower browser-side codec. WebM and MP4 use faster encoding presets and are recommended for quicker conversions.</p>}
+          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which is slower in browsers, especially on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset) or MP4.</p>}
           {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> {videoEngineMode === "multi-threaded" ? "Multi-thread acceleration is active on this device." : videoEngineMode === "single-threaded" ? "This device is using compatibility mode; multi-thread acceleration is not available." : "CleanExif enables multi-thread acceleration when the browser supports it, otherwise it uses compatibility mode."} Conversion speed also depends on video duration, resolution, frame rate and device CPU. The ~31 MB engine loads once per page session. Processing stays in your browser; large videos need several times their source size in temporary memory.</p>}
           {mode === "image" && <p className="converter-engine-note"><CircleAlert size={15}/> Image files are decoded and re-encoded by your browser. Animated GIF/APNG inputs are converted as a still first frame; animation is not preserved.</p>}
         </div>
