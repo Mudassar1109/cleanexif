@@ -61,7 +61,7 @@ test("video conversion shows a real elapsed timer and an indeterminate fallback 
   const css = read("../src/converter.css");
   assert.match(page, /elapsedLabel\(elapsedSeconds\)/);
   assert.match(page, /videoProgress !== null \? "Approx\. "/);
-  assert.match(page, /converter-video-progress-track is-indeterminate/);
+  assert.match(page, /videoProgress === null \? " is-indeterminate"/);
   assert.match(page, /window\.setInterval\(updateElapsed, 1000\)/);
   assert.match(css, /\.converter-video-progress-track\.is-indeterminate > span/);
 });
