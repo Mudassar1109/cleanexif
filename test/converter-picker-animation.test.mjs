@@ -17,6 +17,7 @@ test("image and video format options remain inside a scrollable picker list", ()
   const mobile = read("../src/mobile-first.css");
   assert.match(css, /\.converter-picker-formats\s*\{[^}]*overflow-y:\s*auto/);
   assert.match(mobile, /\.converter-format-picker\s*\{[^}]*position:\s*fixed/);
+  assert.match(mobile, /\.converter-picker-formats\s*\{[^}]*flex:\s*1 1 auto/);
   assert.match(mobile, /\.converter-picker-formats\s*\{[^}]*overflow-y:\s*auto/);
 });
 
