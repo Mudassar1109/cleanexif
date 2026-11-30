@@ -233,13 +233,79 @@ async function convertImage(file: File, target: FormatOption, quality: number): 
 type FFmpegClient = import("@ffmpeg/ffmpeg").FFmpeg;
 type FFmpegUtilities = {
   fetchFile: (input: File | Blob) => Promise<Uint8Array>;
-  toBlobURL: (url: string, mimeType: string) => Promise<string>;
 };
+type EngineAssetTransfer = (label: string, loadedBytes: number, totalBytes: number | null) => void;
+type EngineLoadProgress = (progress: number | null, detail: string) => void;
 
 type VideoEngineMode = "multi-threaded" | "single-threaded";
-type VideoEngineResult = { engine: FFmpegClient; utilities: FFmpegUtilities; mode: VideoEngineMode };
+type VideoEngineResult = {
+  engine: FFmpegClient;
+  utilities: FFmpegUtilities;
+  mode: VideoEngineMode;
+  assetUrls: string[];
+};
 
-async function createVideoEngine(onStage?: (stage: string) => void): Promise<VideoEngineResult> {
+async function fetchEngineAsset(
+  url: string,
+  mimeType: string,
+  label: string,
+  onProgress: EngineAssetTransfer,
+  signal: AbortSignal
+): Promise<string> {
+  const response = await fetch(url, { mode: "cors", cache: "force-cache", signal });
+  if (!response.ok) {
+    throw new Error("Could not download " + label + " (HTTP " + response.status + ").");
+  }
+
+  const lengthHeader = Number(response.headers.get("content-length"));
+  const totalBytes = Number.isFinite(lengthHeader) && lengthHeader > 0 ? lengthHeader : null;
+  if (!response.body) {
+    const buffer = await response.arrayBuffer();
+    onProgress(label, buffer.byteLength, totalBytes ?? buffer.byteLength);
+    return URL.createObjectURL(new Blob([buffer], { type: mimeType }));
+  }
+
+  const reader = response.body.getReader();
+  const chunks: ArrayBuffer[] = [];
+  let loadedBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = new Uint8Array(value.byteLength);
+      chunk.set(value);
+      chunks.push(chunk.buffer);
+      loadedBytes += value.byteLength;
+      onProgress(label, loadedBytes, totalBytes);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  return URL.createObjectURL(new Blob(chunks, { type: mimeType }));
+}
+
+async function withTimeout<T>(task: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timeoutId: number | undefined;
+  try {
+    return await Promise.race([
+      task,
+      new Promise<T>((_resolve, reject) => {
+        timeoutId = window.setTimeout(
+          () => reject(new Error(label + " timed out after " + Math.round(timeoutMs / 1000) + " seconds.")),
+          timeoutMs
+        );
+      })
+    ]);
+  } finally {
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+  }
+}
+
+async function createVideoEngine(
+  onStage?: (stage: string) => void,
+  onEngineProgress?: EngineLoadProgress
+): Promise<VideoEngineResult> {
   const [{ FFmpeg }, utilities] = await Promise.all([
     import("@ffmpeg/ffmpeg"),
     import("@ffmpeg/util")
@@ -250,35 +316,105 @@ async function createVideoEngine(onStage?: (stage: string) => void): Promise<Vid
     navigator.hardwareConcurrency >= 4 &&
     (deviceMemory === undefined || deviceMemory >= 4);
 
-  const loadCore = async (multiThreaded: boolean): Promise<FFmpegClient> => {
+  const loadCore = async (multiThreaded: boolean): Promise<VideoEngineResult> => {
     const engine = new FFmpeg();
     const packageName = multiThreaded ? "@ffmpeg/core-mt" : "@ffmpeg/core";
     const baseURL = "https://cdn.jsdelivr.net/npm/" + packageName + "@0.12.10/dist/esm";
+    const assets = [
+      { file: "ffmpeg-core.js", mimeType: "text/javascript", label: "FFmpeg loader" },
+      { file: "ffmpeg-core.wasm", mimeType: "application/wasm", label: "WebAssembly core" },
+      ...(multiThreaded
+        ? [{ file: "ffmpeg-core.worker.js", mimeType: "text/javascript", label: "Thread worker" }]
+        : [])
+    ];
+    const assetUrls: string[] = [];
+    const downloadController = new AbortController();
+    const downloadTimeout = window.setTimeout(() => downloadController.abort(), 60_000);
+
     try {
-      const coreURL = await utilities.toBlobURL(baseURL + "/ffmpeg-core.js", "text/javascript");
-      const wasmURL = await utilities.toBlobURL(baseURL + "/ffmpeg-core.wasm", "application/wasm");
-      const workerURL = multiThreaded
-        ? await utilities.toBlobURL(baseURL + "/ffmpeg-core.worker.js", "text/javascript")
-        : undefined;
-      await engine.load({ coreURL, wasmURL, ...(workerURL ? { workerURL } : {}) });
-      return engine;
+      const transfers = new Map<string, { loaded: number; total: number | null }>();
+      const downloads = assets.map(async asset => {
+        const objectUrl = await fetchEngineAsset(
+          baseURL + "/" + asset.file,
+          asset.mimeType,
+          asset.label,
+          (label, loaded, total) => {
+            transfers.set(label, { loaded, total });
+            const values = [...transfers.values()];
+            const totalsKnown = values.length === assets.length && values.every(item => item.total !== null);
+            const totalLoaded = values.reduce((sum, item) => sum + item.loaded, 0);
+            const totalSize = totalsKnown
+              ? values.reduce((sum, item) => sum + (item.total ?? 0), 0)
+              : 0;
+            const percentage = totalsKnown && totalSize > 0
+              ? Math.min(1, totalLoaded / totalSize)
+              : null;
+            const detail = label + " · " + bytesLabel(loaded) +
+              (total === null ? " downloaded" : " / " + bytesLabel(total));
+            onEngineProgress?.(percentage, detail);
+          },
+          downloadController.signal
+        );
+        assetUrls.push(objectUrl);
+        return objectUrl;
+      });
+
+      let downloadedUrls: string[];
+      try {
+        downloadedUrls = await Promise.all(downloads);
+      } catch (error) {
+        downloadController.abort();
+        await Promise.allSettled(downloads);
+        throw error;
+      } finally {
+        window.clearTimeout(downloadTimeout);
+      }
+
+      const [coreURL, wasmURL, workerURL] = downloadedUrls;
+      onStage?.(multiThreaded
+        ? "Initializing accelerated multi-thread video engine"
+        : "Initializing compatibility video engine");
+      onEngineProgress?.(null, "Starting the FFmpeg worker and WebAssembly runtime");
+
+      await withTimeout(
+        engine.load({ coreURL, wasmURL, ...(workerURL ? { workerURL } : {}) }),
+        multiThreaded ? 35_000 : 45_000,
+        multiThreaded ? "Accelerated engine startup" : "Compatibility engine startup"
+      );
+
+      return {
+        engine,
+        utilities,
+        mode: multiThreaded ? "multi-threaded" : "single-threaded",
+        assetUrls
+      };
     } catch (error) {
+      window.clearTimeout(downloadTimeout);
+      downloadController.abort();
       engine.terminate();
+      assetUrls.forEach(url => URL.revokeObjectURL(url));
+      if (downloadController.signal.aborted && error instanceof Error && !/timed out/i.test(error.message)) {
+        throw new Error("The video engine download was interrupted. Check your connection and try again.");
+      }
       throw error;
     }
   };
 
   if (canUseMultiThread) {
-    onStage?.("Loading accelerated multi-thread video engine");
+    onStage?.("Downloading accelerated multi-thread video engine");
+    onEngineProgress?.(null, "Downloading the accelerated engine files");
     try {
-      return { engine: await loadCore(true), utilities, mode: "multi-threaded" };
-    } catch {
+      return await loadCore(true);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "The accelerated worker could not start.";
       onStage?.("Accelerated engine unavailable; switching to compatibility mode");
+      onEngineProgress?.(null, "Fallback: " + reason);
     }
   }
 
-  onStage?.("Loading compatibility video engine (~31 MB)");
-  return { engine: await loadCore(false), utilities, mode: "single-threaded" };
+  onStage?.("Downloading compatibility video engine");
+  onEngineProgress?.(null, "Loading the single-thread fallback for this browser");
+  return loadCore(false);
 }
 
 async function convertVideo(
@@ -366,10 +502,13 @@ export default function ConverterPage() {
   const [stage, setStage] = useState("");
   const [videoEngineMode, setVideoEngineMode] = useState<VideoEngineMode | null>(null);
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
+  const [engineLoadProgress, setEngineLoadProgress] = useState<number | null>(null);
+  const [engineLoadDetail, setEngineLoadDetail] = useState("");
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const videoStartedAtRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const engineRef = useRef<FFmpegClient | null>(null);
+  const engineAssetUrlsRef = useRef<string[]>([]);
   const utilitiesRef = useRef<FFmpegUtilities | null>(null);
   const engineModeRef = useRef<VideoEngineMode>("single-threaded");
   const lastFFmpegLogsRef = useRef<string[]>([]);
@@ -383,6 +522,16 @@ export default function ConverterPage() {
   const allowanceUsedPercent = dailyUsage && dailyUsage.limit > 0
     ? Math.min(100, Math.max(0, dailyUsage.used / dailyUsage.limit * 100))
     : 0;
+  const normalizedVideoStage = stage.toLowerCase();
+  const currentVideoStep = /engine|download|initializ/.test(normalizedVideoStage) ? 0
+    : /prepar|data/.test(normalizedVideoStage) ? 1
+    : /encod/.test(normalizedVideoStage) ? 2
+    : /finaliz|checking/.test(normalizedVideoStage) ? 3 : 1;
+  const isDownloadingEngine = mode === "video" && normalizedVideoStage.includes("downloading");
+  const displayedVideoProgress = isDownloadingEngine ? engineLoadProgress : videoProgress;
+  const displayedVideoProgressLabel = isDownloadingEngine
+    ? engineLoadProgress === null ? "Working" : Math.round(engineLoadProgress * 100) + "% loaded"
+    : videoProgress === null ? "Working" : "Approx. " + Math.round(videoProgress * 100) + "%";
 
   useEffect(() => {
     void canvasSupportsAvif().then(setAvifSupported).catch(() => setAvifSupported(false));
@@ -397,6 +546,8 @@ export default function ConverterPage() {
     meta.content = description;
     return () => {
       if (engineRef.current) engineRef.current.terminate();
+      engineAssetUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+      engineAssetUrlsRef.current = [];
     };
   }, []);
 
@@ -548,12 +699,23 @@ export default function ConverterPage() {
     };
     if (engineLoading) throw new Error("The video engine is already loading. Please wait.");
     setEngineLoading(true);
+    setEngineLoadProgress(null);
+    setEngineLoadDetail("");
     try {
-      const result = await createVideoEngine(setStage);
+      const result = await createVideoEngine(
+        setStage,
+        (progress, detail) => {
+          setEngineLoadProgress(progress);
+          setEngineLoadDetail(detail);
+        }
+      );
       engineRef.current = result.engine;
+      engineAssetUrlsRef.current = result.assetUrls;
       utilitiesRef.current = result.utilities;
       engineModeRef.current = result.mode;
       setVideoEngineMode(result.mode);
+      setEngineLoadProgress(null);
+      setEngineLoadDetail("");
       return result;
     } finally {
       setEngineLoading(false);
@@ -586,6 +748,8 @@ export default function ConverterPage() {
     setOutput(null);
     setStage(mode === "video" ? "Preparing video conversion" : "Decoding image");
     setVideoProgress(null);
+    setEngineLoadProgress(null);
+    setEngineLoadDetail("");
     setElapsedSeconds(0);
     videoStartedAtRef.current = mode === "video" ? Date.now() : null;
     setMessage("Processing locally in your browser.", "info");
@@ -636,6 +800,8 @@ export default function ConverterPage() {
     } finally {
       setBusy(false);
       setStage("");
+      setEngineLoadProgress(null);
+      setEngineLoadDetail("");
       videoStartedAtRef.current = null;
     }
   };
@@ -754,17 +920,36 @@ export default function ConverterPage() {
             {busy && <div className={"converter-progress-message" + (mode === "video" ? " is-video" : "")} role="status" aria-live="polite">
               <div className="converter-progress-heading">
                 <span><LoaderCircle className="converter-spin" size={16}/>{stage || "Processing your file…"}</span>
-                {mode === "video" && <strong>{videoProgress !== null ? "Approx. " + Math.round(videoProgress * 100) + "%" : "Working"} · {elapsedLabel(elapsedSeconds)}</strong>}
+                {mode === "video" && <strong>{displayedVideoProgressLabel} · {elapsedLabel(elapsedSeconds)}</strong>}
               </div>
-              {mode === "video" && <div className={"converter-video-progress-track" + (videoProgress === null ? " is-indeterminate" : "")}
-                role={videoProgress === null ? "status" : "progressbar"}
-                aria-label="Approximate video conversion progress"
-                aria-valuemin={videoProgress === null ? undefined : 0}
-                aria-valuemax={videoProgress === null ? undefined : 100}
-                aria-valuenow={videoProgress === null ? undefined : Math.round(videoProgress * 100)}>
-                <span style={videoProgress === null ? undefined : { width: Math.round(videoProgress * 100) + "%" }}/>
-              </div>}
-              {mode === "video" && <small className="converter-video-progress-note">Progress is an estimate; the timer shows total time elapsed.</small>}
+              {mode === "video" && <>
+                <div className="converter-video-steps" aria-label="Video conversion stages">
+                  {["Engine", "Prepare", "Convert", "Finish"].map((label, index) => {
+                    const stepClass = index < currentVideoStep ? " is-done" : index === currentVideoStep ? " is-active" : "";
+                    return <span key={label} className={"converter-video-step" + stepClass} aria-current={index === currentVideoStep ? "step" : undefined}>
+                      <i>{index < currentVideoStep ? "✓" : index + 1}</i>
+                      <b>{label}</b>
+                    </span>;
+                  })}
+                </div>
+                <div className={"converter-video-progress-track" + (displayedVideoProgress === null ? " is-indeterminate" : " is-determinate")}
+                  role={displayedVideoProgress === null ? "status" : "progressbar"}
+                  aria-label={isDownloadingEngine ? "Engine download progress" : "Approximate video conversion progress"}
+                  aria-valuemin={displayedVideoProgress === null ? undefined : 0}
+                  aria-valuemax={displayedVideoProgress === null ? undefined : 100}
+                  aria-valuenow={displayedVideoProgress === null ? undefined : Math.round(displayedVideoProgress * 100)}>
+                  <span style={displayedVideoProgress === null ? undefined : { width: Math.round(displayedVideoProgress * 100) + "%" }}/>
+                </div>
+                {engineLoadDetail && (isDownloadingEngine || normalizedVideoStage.includes("initializing") || normalizedVideoStage.includes("fallback")) &&
+                  <small className="converter-engine-download-detail">{engineLoadDetail}</small>}
+                <small className="converter-video-progress-note">
+                  {isDownloadingEngine
+                    ? "Preparing the video engine before encoding. If acceleration cannot start, CleanExif will switch to compatibility mode."
+                    : normalizedVideoStage.includes("encod")
+                      ? "Encoding runs locally in your browser. FFmpeg progress is approximate and depends on the source video."
+                      : "The timer shows total elapsed time. Your video stays on this device."}
+                </small>
+              </>}
             </div>}
             <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Files stay on this device</span><span><ShieldCheck size={14}/> No media uploads</span></div>
           </div>
