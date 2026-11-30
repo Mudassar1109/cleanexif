@@ -620,6 +620,7 @@ function WatermarkPage() {
     try {
       const { default: JSZip } = await import("jszip");
       const zip = new JSZip();
+      const usedZipNames = new Set<string>();
       const failedFiles: { name: string; reason: string }[] = [];
       let success = 0;
       let quotaReached = false;
@@ -638,7 +639,9 @@ function WatermarkPage() {
             continue;
           }
 
-          const entryName = "watermarked-" + item.file.name;
+          // Use a unique archive name so a rejected duplicate cannot remove an
+          // earlier image that has already consumed a credit.
+          const entryName = uniqueZipFilename("watermarked-" + item.file.name, usedZipNames).replace(/^clean-/, "");
           zip.file(entryName, output);
           try {
             // A file is kept in the ZIP only after its credit has been accepted.
