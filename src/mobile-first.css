@@ -547,3 +547,99 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   }
   .brand-wordmark { font-size: 17px !important; letter-spacing: -.65px !important; }
 }
+
+
+/* Admin panel follows the current CleanExif website branding and shared plan content. */
+.admin-brand-bar > .container { justify-content: space-between; gap: 14px; }
+.admin-brand-actions { display:flex; align-items:center; justify-content:flex-end; gap:13px; min-width:0; }
+.admin-brand-actions > span { color:#7a8da4; font-size:9px; font-weight:850; letter-spacing:.12em; }
+.admin-site-link { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:8px 11px; border:1px solid #d9ebf7; border-radius:9px; background:#f4faff; color:#035c96; font-size:10px; font-weight:800; text-decoration:none; }
+.admin-title-row .eyebrow,.admin-form-section .eyebrow,.admin-section-heading .eyebrow,.admin-selected-plan .eyebrow,.admin-credit-rules .eyebrow { color:#035c96; }
+.admin-title-row h1 { color:#142b4c; letter-spacing:-1.7px; }
+.admin-title-row p { color:#71849a; }
+.admin-form-card { padding:22px; }
+.admin-plan-form { display:grid; gap:18px; }
+.admin-form-section { padding:18px; border:1px solid #e2edf6; border-radius:13px; background:#fbfdff; }
+.admin-form-section-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:15px; }
+.admin-form-section-heading h3 { margin:6px 0 4px; color:#163958; font-size:16px; font-weight:850; }
+.admin-form-section-heading p { margin:0; color:#7890a5; font-size:11px; line-height:1.6; }
+.admin-form-section .admin-form-grid { margin:0; }
+.admin-field-help { color:#8496a9; font-size:10px; font-weight:450; line-height:1.55; }
+.admin-form-note { margin:0; padding:12px 14px; border-radius:10px; background:#edf7ff; color:#416682; font-size:10px; line-height:1.7; }
+.admin-selected-plan { padding:17px; border:1px solid #cfe7f7; border-radius:13px; background:linear-gradient(145deg,#f3faff,#fff 75%); }
+.admin-selected-plan-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.admin-selected-plan-head h3 { margin:5px 0; color:#142b4c; font-size:17px; font-weight:850; }
+.admin-selected-plan-head p { margin:0; color:#738ba2; font-size:10px; line-height:1.6; }
+.admin-selected-plan-head > strong { color:#035c96; font-size:22px; white-space:nowrap; }
+.admin-selected-plan-head > strong small { margin-left:3px; color:#8093a7; font-size:10px; font-weight:600; }
+.admin-selected-plan-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:15px; }
+.admin-selected-plan-grid > div { display:grid; gap:5px; min-width:0; padding:10px; border:1px solid #e0edf6; border-radius:9px; background:#fff; }
+.admin-selected-plan-grid span { color:#8195a9; font-size:9px; line-height:1.4; }
+.admin-selected-plan-grid b { color:#153a59; font-size:12px; overflow-wrap:anywhere; }
+.admin-selected-plan > p { margin:12px 0 0; color:#7890a5; font-size:10px; line-height:1.6; }
+.admin-pricing-grid .pricing-price-row { display:flex; align-items:flex-end; justify-content:space-between; gap:9px; min-height:67px; }
+.admin-pricing-grid .pricing-price-current h2 { margin:12px 0 0; }
+.admin-pricing-grid .pricing-price-current > small { color:#8291a5; font-size:11px; }
+.admin-pricing-grid .pricing-market-inline { display:grid; justify-items:end; gap:4px; padding-bottom:7px; }
+.admin-pricing-grid .pricing-market-discount { padding:4px 7px; border-radius:999px; background:#e8f6ff; color:#035c96; font-size:8px; font-weight:850; }
+.admin-pricing-grid .pricing-market-was { display:grid; justify-items:end; color:#8b9bad; font-size:9px; }
+.admin-pricing-grid .pricing-market-was small { color:#8b9bad; font-size:8px; }
+.admin-pricing-grid .pricing-card ul { margin-top:17px; }
+.admin-working-tools,.admin-credit-rules { max-width:1080px; margin:25px auto 0; }
+.admin-section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; margin-bottom:13px; }
+.admin-section-heading h2,.admin-credit-rules h2 { margin:6px 0 5px; color:#163958; font-size:19px; font-weight:850; letter-spacing:-.45px; }
+.admin-section-heading p,.admin-credit-rules p { max-width:760px; margin:0; color:#758ca2; font-size:11px; line-height:1.75; }
+.admin-tool-count { flex:none; padding:7px 10px; border:1px solid #dcebf6; border-radius:999px; background:#f1f9ff; color:#035c96; font-size:9px; font-weight:850; }
+.admin-working-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+.admin-working-card { min-width:0; padding:15px; border:1px solid #e0eaf3; border-radius:12px; background:#fff; box-shadow:0 6px 18px rgba(31,65,112,.035); }
+.admin-working-card > div { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.admin-working-card b { color:#294564; font-size:11px; font-weight:850; }
+.admin-working-card small { color:#8294aa; font-size:8px; font-weight:750; text-align:right; }
+.admin-working-card p { margin:9px 0 0; color:#788ba2; font-size:10px; line-height:1.7; }
+.admin-credit-rules { padding:20px 22px; border:1px solid #dfe9f6; border-radius:14px; background:#fff; }
+.admin-credit-rules h2 { font-size:17px; }
+.admin-credit-rules p { max-width:900px; }
+@media (min-width:761px) and (max-width:960px) {
+ .admin-selected-plan-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .admin-working-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+ .admin-brand-bar > .container { width:calc(100% - 28px); }
+ .admin-brand-actions { gap:8px; }
+ .admin-brand-actions > span { display:none; }
+ .admin-site-link { min-height:34px; padding:7px 9px; font-size:9px; }
+ .admin-form-card { padding:15px; }
+ .admin-form-section { padding:14px; }
+ .admin-plan-form .admin-form-grid { grid-template-columns:minmax(0,1fr); }
+ .admin-plan-form .admin-form-grid .span-two { grid-column:auto; }
+ .admin-selected-plan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .admin-selected-plan-head { flex-direction:column; }
+ .admin-selected-plan-head > strong { font-size:20px; }
+ .admin-section-heading { align-items:flex-start; flex-direction:column; }
+ .admin-working-grid { grid-template-columns:minmax(0,1fr); }
+ .admin-working-card > div { align-items:flex-start; flex-direction:column; }
+ .admin-pricing-grid .pricing-price-row { align-items:flex-start; flex-direction:column; }
+ .admin-pricing-grid .pricing-market-inline { justify-items:start; }
+ .admin-pricing-grid .pricing-market-was { justify-items:start; }
+ .admin-pricing-grid .pricing-card h2 { margin-top:12px; }
+ .admin-table-scroll { overflow:visible; }
+ .admin-table-scroll table { display:block; width:100%; min-width:0 !important; white-space:normal; }
+ .admin-table-scroll thead { display:none; }
+ .admin-table-scroll tbody { display:grid; gap:10px; }
+ .admin-table-scroll tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; padding:10px; border:1px solid #e3ebf5; border-radius:12px; background:#fff; }
+ .admin-table-scroll td { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:7px; border:0; white-space:normal; overflow-wrap:anywhere; }
+ .admin-table-scroll td::before { content:attr(data-label); color:#8496a9; font-size:8px; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+ .admin-table-scroll td[data-label="Customer"] { grid-column:1/-1; }
+ .admin-table-scroll td[data-label="Action"] { justify-content:flex-end; }
+ .admin-table-scroll td.admin-empty,.admin-table-scroll td[colspan] { grid-column:1/-1; text-align:center; }
+ .admin-table-scroll td b { max-width:100%; overflow-wrap:anywhere; }
+ .admin-table-head { padding:15px; }
+}
+@media (max-width:390px) {
+ .admin-brand-actions > span { display:none; }
+ .admin-main { width:calc(100% - 24px); }
+ .admin-selected-plan-grid { grid-template-columns:minmax(0,1fr); }
+ .admin-table-scroll tr { grid-template-columns:minmax(0,1fr); }
+ .admin-table-scroll td[data-label="Customer"] { grid-column:auto; }
+ .admin-pricing-grid .pricing-market-inline { max-width:100%; }
+}
