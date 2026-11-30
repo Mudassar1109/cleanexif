@@ -56,14 +56,16 @@ test("video conversion listens to FFmpeg progress and removes the listener after
   assert.match(page, /"Approx\. " \+ Math\.round\(videoProgress \* 100\)/);
 });
 
-test("video conversion shows a real elapsed timer and an indeterminate fallback instead of fake percentages", () => {
+test("video conversion shows engine download progress separately from encoding progress", () => {
   const page = read("../src/ConverterPage.tsx");
   const css = read("../src/converter.css");
   assert.match(page, /elapsedLabel\(elapsedSeconds\)/);
-  assert.match(page, /videoProgress !== null \? "Approx\. "/);
-  assert.match(page, /videoProgress === null \? " is-indeterminate"/);
+  assert.match(page, /displayedVideoProgressLabel/);
+  assert.match(page, /isDownloadingEngine \? engineLoadProgress : videoProgress/);
+  assert.match(page, /displayedVideoProgress === null \? " is-indeterminate"/);
   assert.match(page, /window\.setInterval\(updateElapsed, 1000\)/);
   assert.match(css, /\.converter-video-progress-track\.is-indeterminate > span/);
+  assert.match(css, /\.converter-video-step\.is-active/);
 });
 
 test("OGV conversion warns about slower Theora encoding and recommends the realtime WebM preset", () => {
