@@ -350,3 +350,127 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Final shared brand lockup: icon plus live text wordmark. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  color: #142b4c;
+  text-decoration: none;
+}
+.brand-logo-image {
+  display: block;
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+  object-position: center;
+  visibility: visible;
+  opacity: 1;
+}
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  color: #142b4c;
+  font: 800 22px/1 Inter, sans-serif;
+  letter-spacing: -0.9px;
+}
+.brand-wordmark-accent { color: #0756c9; }
+.brand--compact { gap: 8px; }
+.brand--compact .brand-logo-image {
+  width: 34px !important;
+  height: 34px !important;
+  max-width: 34px;
+  flex-basis: 34px;
+}
+.brand--compact .brand-wordmark { font-size: 18px; }
+.brand:hover .brand-logo-image {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 4px 7px rgba(7, 86, 201, .14));
+}
+.ce-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 18px;
+}
+.ce-nav-inner > .brand { flex: 0 0 auto; }
+.ce-nav-links { min-width: 0; }
+.ce-footer-inner { align-items: center; }
+.ce-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.ce-footer-brand > span {
+  color: #7c899b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.admin-brand-bar {
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5edf5;
+  background: #fff;
+}
+.admin-brand-bar > .container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: min(1160px, calc(100% - 40px));
+  margin: 0 auto;
+}
+.admin-brand-bar .brand { flex: 0 0 auto; }
+
+/* Reset the old six-column staggered layout; six tools form two clean rows. */
+.tool-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.tool-directory-card,
+.tool-directory-card:nth-child(4),
+.tool-directory-card:nth-child(5),
+.tool-directory-card:nth-child(6) {
+  grid-column: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+  .tool-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .brand { gap: 8px; }
+  .brand-logo-image {
+    width: 36px !important;
+    height: 36px !important;
+    max-width: 36px;
+    flex-basis: 36px;
+  }
+  .brand-wordmark { font-size: 19px; }
+  .ce-nav-inner { gap: 8px; }
+  .tool-directory-grid { grid-template-columns: minmax(0, 1fr); }
+  .ce-footer-inner { align-items: flex-start; }
+  .ce-footer-brand { flex-wrap: wrap; gap: 9px 12px; }
+  .admin-brand-bar > .container { width: calc(100% - 28px); }
+}
+@media (max-width: 390px) {
+  .brand { gap: 7px; }
+  .brand-logo-image {
+    width: 34px !important;
+    height: 34px !important;
+    max-width: 34px;
+    flex-basis: 34px;
+  }
+  .brand-wordmark { font-size: 18px; letter-spacing: -.7px; }
+}
