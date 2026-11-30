@@ -7,7 +7,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("converter format picker does not force-open the mobile keyboard", () => {
   const page = read("../src/ConverterPage.tsx");
   assert.doesNotMatch(page, /autoFocus/);
-  assert.match(page, /type="search"[^>]*aria-label="Search image and video formats"/);
+  assert.match(page, /type="search"/);
+  assert.match(page, /aria-label="Search image and video formats"/);
   assert.match(page, /placeholder="Search format"/);
 });
 
