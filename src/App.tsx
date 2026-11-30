@@ -11,7 +11,7 @@ const AdminPage = lazy(() => import("./AdminPage"));
 const PlansPage = lazy(() => import("./PlansPage"));
 const AccountPage = lazy(() => import("./AccountPage"));
 import {
-  AlertCircle, ArrowRight, Camera, Check, CheckCircle2,
+  AlertCircle, ArrowRight, Camera, CheckCircle2,
   Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
   Trash2, UploadCloud, Video, X, Zap
