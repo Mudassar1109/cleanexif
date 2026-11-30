@@ -169,17 +169,21 @@ function LegalPage({ type }: { type: string }) {
   }, [type, title]);
   const content: Record<string, string[]> = {
     "privacy-policy": [
-      "CleanExif is designed to process image and video files locally in your web browser. Image and video conversion runs locally in your browser. Your selected media files are not uploaded to CleanExif application servers.",
-      "When you visit this website, your hosting provider or network infrastructure may process standard connection information such as IP address, request time and browser details in routine server logs.",
-      "Selected media files and generated copies remain in your browser session. They are not saved to a CleanExif account or database. Clearing the page or closing the tab may remove access to temporary results.",
-      "CleanExif does not currently display advertisements or use analytics trackers. The website requests the Inter typeface from Google Fonts. When you use video conversion, the WebAssembly conversion engine is loaded from jsDelivr. These third-party requests may receive standard connection data needed to deliver those resources.",
-      "The tool is provided as-is. Metadata formats vary, so users should verify cleaned files before sharing sensitive images."
+      "CleanExif processes selected supported images and videos locally in your browser. The media files you choose and the generated copies are not uploaded to CleanExif application servers for processing. Files and previews are held temporarily in browser memory and object URLs, and are not saved to a CleanExif media library.",
+      "CleanExif uses Supabase Authentication and its database to operate customer accounts and plan features. This can include your account email and Auth user ID, optional profile name, sign-in/session state, plan and entitlement details, subscription status and dates, subscription history, and separate daily usage counters for each tool. Authentication is handled by Supabase; CleanExif does not need your raw password to check plan access.",
+      "For manually managed paid-plan activations, an administrator may record an optional WhatsApp number and private administrative notes such as activation or payment context. These details are used to administer customer access and support; they are separate from your selected image and video files.",
+      "CleanExif offers a free tier and optional paid plans, including Pro and Business. Plan access, prices, limits, activation status and any expiry date are shown on the Plans page or confirmed during the manual support/WhatsApp activation process. Account and subscription records may be retained for service administration, security, support and applicable legal or business obligations.",
+      "The website is hosted by Vercel and uses Supabase for authentication and account records. It also requests the Inter typeface from Google Fonts and may load the video conversion WebAssembly engine from jsDelivr. These providers may receive standard connection and request information under their own privacy policies. Your selected media file is not sent to Google Fonts or jsDelivr for processing.",
+      "CleanExif does not currently display advertisements or use analytics trackers. Routine hosting and network logs may still contain information such as IP address, request time and browser details. Browser authentication sessions are persisted in browser storage so you can remain signed in and may be refreshed automatically; signing out or clearing the relevant browser storage ends the locally stored session.",
+      "Selected files and generated copies are temporary browser data. Closing or refreshing the tab may clear access to them. For account, subscription or personal-data questions, use the CleanExif support channel linked from the website. CleanExif does not currently provide an automated self-service account deletion control.",
+      "Metadata formats and browser implementations vary. Users should independently inspect exported files before sharing sensitive images; CleanExif is not a forensic sanitization guarantee."
     ],
     terms: [
-      "CleanExif is provided free of charge for personal and professional use. You are responsible for ensuring you have the rights to process each media file you select.",
-      "The privacy tools re-encode supported image formats, while the converter processes supported image and video formats locally. Video conversion may load a WebAssembly engine from jsDelivr. It is not a forensic sanitization guarantee and may not remove every proprietary or non-standard data structure in every file.",
-      "You are responsible for checking the output, retaining your original files and deciding whether the converted image or video is suitable for your intended use.",
-      "The service is provided without warranties to the extent permitted by applicable law. We may update or discontinue features as the product evolves."
+      "CleanExif offers a free plan and optional paid plans, including Pro and Business, as described on the Plans page. Prices, available features, daily credits, batch limits and file-size limits are displayed on that page and may be updated for future purchases or activations.",
+      "Paid-plan requests are handled through the manual support/WhatsApp activation process. The applicable plan, activation status, start date and expiry date are confirmed during activation. Paid access is subject to the plan limits and expiry recorded for the customer account; an expired plan falls back to the free allowance.",
+      "You are responsible for ensuring that you have the rights and permissions required to inspect, edit, convert or watermark each media file you select. Keep original files and review every exported result before relying on it.",
+      "The privacy tools re-encode supported image formats, while the converter processes supported image and video formats locally. Video conversion may load a WebAssembly engine from jsDelivr. These workflows are not a forensic sanitization guarantee and may not remove or preserve every proprietary or non-standard data structure.",
+      "CleanExif is provided as-is and without warranties to the extent permitted by applicable law. Features, plan availability and limits may change. You are responsible for deciding whether an output is suitable for your intended purpose."
     ],
     disclaimer: [
       "CleanExif is a general-purpose utility. It does not provide legal, security or forensic advice.",
@@ -187,14 +191,15 @@ function LegalPage({ type }: { type: string }) {
       "Always inspect the resulting file and use appropriate specialist tools when handling highly sensitive, regulated or evidentiary material."
     ],
     "cookie-policy": [
-      "CleanExif does not currently display advertisements or use analytics trackers or advertising cookies.",
-      "The application uses browser memory and temporary object URLs to preview and process images and videos. These are not cookies and media files are not sent as uploads to CleanExif.",
-      "The website requests the Inter typeface from Google Fonts. When you use video conversion, its WebAssembly engine is loaded from jsDelivr. These third-party resource requests may receive standard connection information; your selected video file is not sent to the CDN."
+      "The current site does not load advertising scripts, analytics trackers or advertising cookies. This may change if additional services are introduced; the policy should be updated before they are enabled.",
+      "The application uses in-memory browser state and temporary object URLs to preview and process images and videos. These are not cookies and selected media files are not uploaded to CleanExif for processing.",
+      "Supabase Authentication is configured to persist the signed-in session in browser storage (the Supabase client uses persistent sessions and token refresh). This allows you to remain signed in between visits. Signing out removes the active session; clearing browser site data can also remove the locally stored session.",
+      "The site requests the Inter typeface from Google Fonts. Video conversion may load its WebAssembly engine from jsDelivr. Vercel hosts the website and Supabase provides authentication and account services. These providers may receive standard network information needed to deliver their services; selected media files are not sent to Google Fonts or jsDelivr."
     ]
   };
   return <div className="legal-page"><SiteHeader />
     <main className="container legal-content"><span className="eyebrow"><ShieldCheck size={15} /> CLEANEXIF POLICIES</span><h1>{title}</h1>
-      <p className="legal-date">Last updated: November 29, 2026</p>
+      <p className="legal-date">Last updated: November 30, 2026</p>
       {(content[type] ?? []).map((p, i) => <p key={i}>{p}</p>)}
     </main><Footer /></div>;
 }
@@ -462,6 +467,7 @@ function WatermarkPage() {
   const [addingFiles, setAddingFiles] = useState(false);
   const [addProgress, setAddProgress] = useState({ done: 0, total: 0 });
   const [exportProgress, setExportProgress] = useState({ done: 0, total: 0, stage: "" });
+  const [exportFailures, setExportFailures] = useState<{ name: string; reason: string }[]>([]);
   const [notice, setNotice] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -609,42 +615,93 @@ function WatermarkPage() {
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     if (!settings.text.trim()) { setNotice("Enter watermark text first."); return; }
     setBusy(true);
+    setExportFailures([]);
     setExportProgress({ done: 0, total: files.length, stage: "Applying watermark" });
     try {
       const { default: JSZip } = await import("jszip");
       const zip = new JSZip();
+      const usedZipNames = new Set<string>();
+      const failedFiles: { name: string; reason: string }[] = [];
       let success = 0;
       let quotaReached = false;
+      let stoppedReason = "";
+
       for (const item of files) {
         try {
-          const output = await renderWatermark(item);
-          await consumeImage();
-          zip.file("watermarked-" + item.file.name, output);
-          success++;
-        } catch (error) {
-          if (/daily limit reached/i.test(error instanceof Error ? error.message : "")) {
-            quotaReached = true;
-            setNotice("Daily limit reached. " + success + " image(s) are ready; remaining images are locked until " + resetCountdown + ".");
+          let output: Blob;
+          try {
+            output = await renderWatermark(item);
+          } catch (error) {
+            failedFiles.push({
+              name: item.file.name,
+              reason: error instanceof Error ? error.message : "Could not render this image.",
+            });
+            continue;
+          }
+
+          // Use a unique archive name so a rejected duplicate cannot remove an
+          // earlier image that has already consumed a credit.
+          const entryName = uniqueZipFilename("watermarked-" + item.file.name, usedZipNames).replace(/^clean-/, "");
+          zip.file(entryName, output);
+          try {
+            // A file is kept in the ZIP only after its credit has been accepted.
+            await consumeImage();
+          } catch (error) {
+            zip.remove(entryName);
+            const message = error instanceof Error ? error.message : "Could not verify the daily allowance.";
+            if (/daily limit reached/i.test(message)) quotaReached = true;
+            else stoppedReason = message;
             break;
           }
-          throw error;
+          success++;
         } finally {
-          setExportProgress(previous => ({ ...previous, done: Math.min(files.length, previous.done + 1) }));
+          setExportProgress(previous => ({
+            ...previous,
+            done: Math.min(files.length, previous.done + 1),
+          }));
         }
       }
+
+      setExportFailures(failedFiles);
       if (!success) {
-        if (quotaReached) return;
-        throw new Error("No images could be exported.");
+        const reason = failedFiles.length
+          ? "No images were exported. Review the failed-file report below."
+          : quotaReached
+            ? "Daily limit reached. Your allowance resets in " + resetCountdown + "."
+            : stoppedReason || "No images could be exported.";
+        setNotice(reason);
+        return;
       }
+
       setExportProgress(previous => ({ ...previous, stage: "Building ZIP archive" }));
-      const blob = await zip.generateAsync({ type: "blob" }, metadata => setExportProgress({ done: success, total: files.length, stage: "Building ZIP archive · " + Math.round(metadata.percent) + "%" }));
-      const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
-      anchor.href = url; anchor.download = "cleanexif-watermarked-images.zip";
-      document.body.appendChild(anchor); anchor.click(); anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url),30000);
-      setNotice("ZIP download started. " + success + " watermarked image(s) included." + (quotaReached ? " Daily limit reached; remaining images are locked until reset." : ""));
-    } catch (error) { setNotice(error instanceof Error ? error.message : "Could not export images."); }
-    finally { setBusy(false); setExportProgress({ done: 0, total: 0, stage: "" }); }
+      const blob = await zip.generateAsync(
+        { type: "blob" },
+        metadata => setExportProgress({
+          done: success,
+          total: files.length,
+          stage: "Building ZIP archive · " + Math.round(metadata.percent) + "%",
+        }),
+      );
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "cleanexif-watermarked-images.zip";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+
+      const messages = ["ZIP download started. " + success + " watermarked image(s) included."];
+      if (failedFiles.length) messages.push(failedFiles.length + " image(s) skipped; see the failed-file report below.");
+      if (quotaReached) messages.push("Daily limit reached; remaining images were not processed until your allowance resets.");
+      if (stoppedReason) messages.push("Processing stopped: " + stoppedReason);
+      setNotice(messages.join(" "));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not export images.");
+    } finally {
+      setBusy(false);
+      setExportProgress({ done: 0, total: 0, stage: "" });
+    }
   };
   return <div className="wm-page">
     <SiteHeader />
@@ -691,6 +748,10 @@ function WatermarkPage() {
         </section>
       </div>
       {notice && <p className="wm-notice" role="status">{notice}</p>}
+      {exportFailures.length > 0 && <section className="wm-export-failures" aria-label="Watermark export failures">
+        <b>Files skipped ({exportFailures.length})</b>
+        <ul>{exportFailures.map((item, index) => <li key={item.name + index}><b>{item.name}</b><span> — {item.reason}</span></li>)}</ul>
+      </section>}
       <p className="wm-privacy"><ShieldCheck size={17}/> Images are processed locally in your browser. Watermarks are permanently drawn into exported pixels; keep your original photos unchanged.</p>
       <ToolPageDetails tool="watermark" />
     </main><Footer/>

@@ -10,7 +10,7 @@ Privacy-conscious image metadata inspector, cleaner and watermark tool.
 - `exifr` for reading supported image metadata
 - Browser Canvas API for local image re-encoding
 - `jszip` for batch downloads
-- Google AdSense script is included in the site shell
+- The current frontend does not load a Google AdSense script or analytics tracker; verify the active shell and routes before adding advertising or analytics
 
 ## Run locally
 
@@ -37,7 +37,7 @@ npm run preview
 
 ## Privacy and processing model
 
-Selected image files are decoded, inspected, re-encoded and verified in the user's browser. The image-processing workflow does not intentionally upload selected photo files to CleanExif application servers. This does not mean the website has no backend: Supabase is used for authentication and account/plan/usage functionality. The site also loads third-party resources, including Google Fonts and the Google AdSense script. Hosting, network and third-party providers may process connection or browser information under their own policies.
+Selected image files are decoded, inspected, re-encoded and verified in the user's browser. The image-processing workflow does not intentionally upload selected photo files to CleanExif application servers. This does not mean the website has no backend: Supabase is used for authentication and account/plan/usage functionality. The current site shell loads Google Fonts and the video converter may load its WebAssembly engine from jsDelivr. Vercel hosts the site and Supabase provides authentication and account services. These providers may process standard connection or browser information under their own policies. The current frontend does not load Google AdSense advertisements or analytics trackers.
 
 Avoid describing the entire website as tracker-free or backend-free. Any public privacy statement should accurately disclose the active third-party scripts and account services.
 
@@ -60,3 +60,13 @@ The project is configured for Vercel with the Vite preset. Build command: `npm r
 - Test representative JPEG, PNG (including transparency) and WebP files across current desktop and mobile browsers.
 - Confirm metadata removal with an independent metadata inspector.
 - Review legal copy and third-party provider disclosures before public launch.
+
+## Account data and plan access
+
+Supabase Authentication and Postgres support customer accounts, plan entitlements, subscription history and independent daily usage counters for each tool. Account records can include an Auth user ID, email, an optional profile name, plan/status/start/expiry details and usage counts. For manually managed plan activations, an administrator may also record an optional WhatsApp number and private operational notes. These account records are separate from selected media files.
+
+The Supabase client persists the authentication session in browser storage and refreshes tokens. Users can sign out or clear the site's browser storage to remove the local session. Do not describe the site as entirely backend-free: media processing is client-side, but account and plan services use Supabase.
+
+## Expiry synchronization
+
+The migration `supabase/migrations/202611300001_identity_expiry_privacy_hardening.sql` binds plan and credit checks to `auth.uid()` and adds a database expiry synchronization function. The follow-up migration `supabase/migrations/202611300002_allow_system_expiry_audit.sql` allows scheduled expiry transitions to write system-attributed audit events without inventing a human actor. The first migration schedules a five-minute pg_cron job only when the `pg_cron` extension is available and scheduling permission allows it. Entitlement checks continue to reject access after `expires_at` even when a scheduled status update is unavailable. Verify that both migrations are applied and that the cron job is active in the intended Supabase project before relying on scheduled synchronization.
