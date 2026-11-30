@@ -23,9 +23,16 @@ test("privacy and cookie policies no longer describe advertising that is not ena
 test("homepage omits duplicate trust and long education sections", () => {
   const app = read("../src/App.tsx");
   assert.doesNotMatch(app, /ce-trust-strip|metadata-education/);
-  const faq = app.match(/const faqs = \[([\s\S]*?)\n  \];/);
-  assert.ok(faq, "FAQ list should exist");
-  assert.equal((faq[1].match(/^\s*\[/gm) ?? []).length, 6);
+  const infoPages = read("../src/InfoPages.tsx");
+  const siteChrome = read("../src/SiteChrome.tsx");
+  const html = read("../index.html");
+  assert.doesNotMatch(app, /const faqs\s*=\s*\[/);
+  assert.match(infoPages, /const FAQ_GROUPS = \[/);
+  assert.match(siteChrome, /href="\/faq"/);
+  assert.match(siteChrome, /href="\/how-it-works"/);
+  assert.match(siteChrome, /href="\/privacy"/);
+  assert.match(html, /"@type": "SoftwareApplication"/);
+  assert.doesNotMatch(html, /"@type": "FAQPage"/);
 });
 
 test("mobile rules cover tool directory, pricing, account and admin layouts", () => {

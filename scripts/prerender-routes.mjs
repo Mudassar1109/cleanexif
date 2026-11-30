@@ -34,6 +34,64 @@ function escapeHtml(value) {
   return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
+
+const routeFaqs = {
+  faq: [
+    ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with six working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor and Image & Video Converter."],
+    ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
+    ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own separate daily counter."],
+    ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
+    ["Are my selected images and videos uploaded?", "Media processing runs locally in your browser. Selected media files and generated copies are not uploaded to CleanExif application servers."]
+  ],
+  "gps-remover": [
+    ["Does every photo contain GPS location?", "No. GPS data is only present when the device or app records it and keeps it in the image file. The tool shows readable GPS fields when the parser finds them."],
+    ["Does this remove only GPS data?", "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too."],
+    ["Will your original photo be changed?", "No. CleanExif creates a separate output file; your selected original remains unchanged."]
+  ]
+};
+
+function buildRouteStructuredData(route, canonical, siteUrl) {
+  const websiteId = siteUrl + "/#website";
+  const breadcrumbId = canonical + "#breadcrumb";
+  const graph = [
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      "name": "CleanExif",
+      "url": siteUrl
+    },
+    {
+      "@type": "WebPage",
+      "@id": canonical + "#webpage",
+      "url": canonical,
+      "name": route.title,
+      "description": route.description,
+      "isPartOf": { "@id": websiteId },
+      "breadcrumb": { "@id": breadcrumbId }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl + "/" },
+        { "@type": "ListItem", "position": 2, "name": route.title, "item": canonical }
+      ]
+    }
+  ];
+  const faqs = routeFaqs[route.path];
+  if (faqs) {
+    graph.push({
+      "@type": "FAQPage",
+      "mainEntity": faqs.map(([question, answer]) => ({
+        "@type": "Question",
+        "name": question,
+        "acceptedAnswer": { "@type": "Answer", "text": answer }
+      }))
+    });
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
+}
+
 function upsertMeta(html, attribute, key, value) {
   const expression = new RegExp("<meta\\s+" + attribute + "=\"" + key + "\"[^>]*>", "i");
   const element = '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(value) + '" />';
@@ -43,7 +101,7 @@ function upsertMeta(html, attribute, key, value) {
 export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   const canonical = siteUrl + "/" + route.path;
   const robots = route.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
-  let html = template;
+  let html = template.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
   const titleTag = "<title>" + escapeHtml(route.title) + "</title>";
   const titleStart = html.indexOf("<title>");
   const titleEnd = html.indexOf("</title>", titleStart);
@@ -68,6 +126,10 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
     html = html.slice(0, canonicalStart) + canonicalTag + html.slice(canonicalEnd + 1);
   } else {
     html = html.replace("</head>", "  " + canonicalTag + "\n</head>");
+  }
+  if (!route.noindex) {
+    const structuredData = JSON.stringify(buildRouteStructuredData(route, canonical, siteUrl));
+    html = html.replace("</head>", '  <script type="application/ld+json">' + structuredData + "</script>\n</head>");
   }
   return html;
 }

@@ -11,6 +11,8 @@ const template = '<!doctype html><html><head>' +
   '<meta name="twitter:title" content="CleanExif Home" />' +
   '<meta name="twitter:description" content="Homepage description" />' +
   '<link rel="canonical" href="' + SITE_URL + '/" />' +
+  '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Old homepage schema"}</script>' +
+  '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"name":"Old homepage FAQ question"}]}</script>' +
   '</head><body></body></html>';
 test("public plans route gets its own title, description and canonical", () => {
   const route = routeMetadata.find((item) => item.path === "plans");
@@ -26,7 +28,35 @@ test("private admin route is explicitly noindex", () => {
   assert.ok(html.includes("<title>CleanExif Admin</title>"));
   assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
   assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/admin"'));
+  assert.doesNotMatch(html, /application\/ld\+json/);
 });
+
+function readRouteGraph(html) {
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(match, "route-specific JSON-LD should be present");
+  return JSON.parse(match[1])["@graph"];
+}
+test("public route prerenders replace inherited homepage schemas with route-specific structured data", () => {
+  const gpsRoute = routeMetadata.find((item) => item.path === "gps-remover");
+  const gpsHtml = renderRouteHtml(template, gpsRoute);
+  const gpsGraph = readRouteGraph(gpsHtml);
+  const gpsTypes = gpsGraph.map((item) => item["@type"]);
+  assert.ok(gpsTypes.includes("WebPage"));
+  assert.ok(gpsTypes.includes("BreadcrumbList"));
+  assert.ok(gpsTypes.includes("FAQPage"));
+  assert.doesNotMatch(gpsHtml, /Old homepage schema|Old homepage FAQ question|SoftwareApplication/);
+  const gpsFaq = gpsGraph.find((item) => item["@type"] === "FAQPage");
+  assert.equal(gpsFaq.mainEntity.length, 3);
+  assert.equal(gpsFaq.mainEntity[0].name, "Does every photo contain GPS location?");
+
+  const faqRoute = routeMetadata.find((item) => item.path === "faq");
+  const faqGraph = readRouteGraph(renderRouteHtml(template, faqRoute));
+  const faqSchema = faqGraph.find((item) => item["@type"] === "FAQPage");
+  assert.equal(faqSchema.mainEntity.length, 5);
+  assert.equal(faqSchema.mainEntity[0].name, "What is CleanExif?");
+  assert.ok(faqSchema.mainEntity.some((item) => item.name === "Are my selected images and videos uploaded?"));
+});
+
 test("blog articles receive article Open Graph metadata", () => {
   const route = routeMetadata.find((item) => item.path === "blog/inspect-photo-metadata-online");
   const html = renderRouteHtml(template, route);
