@@ -131,6 +131,7 @@
 .converter-action-area > a { color: #0756c9; font-size: 10px; font-weight: 800; text-align: center; }
 .converter-engine-note { width: min(690px,100%); display: flex; align-items: flex-start; gap: 8px; margin: 13px auto 0; color: #8997a9; font-size: 9px; line-height: 1.6; }
 .converter-engine-note.is-slow-format { border: 1px solid #f3e1bf; border-radius: 9px; padding: 10px 12px; background: #fff9ef; color: #88632d; }
+.converter-engine-note.is-accelerated { border: 1px solid #cfe5f8; border-radius: 9px; padding: 10px 12px; background: #f1f8ff; color: #27658f; }
 .converter-engine-note svg { flex: none; margin-top: 1px; color: #7794b2; }
 .converter-benefits { padding-top: 58px; padding-bottom: 70px; background: #fff; }
 .converter-benefit-heading { max-width: 640px; margin: 0 auto 27px; text-align: center; }
