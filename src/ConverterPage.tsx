@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowDownUp, ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
   FileImage, FileVideo, Gauge, Image as ImageIcon, LoaderCircle, LockKeyhole,
@@ -308,6 +309,20 @@ export default function ConverterPage() {
   }, []);
 
   useEffect(() => {
+    if (!pickerSide) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPickerSide(null);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [pickerSide]);
+
+  useEffect(() => {
     if (!notice || busy) return;
     const timeout = window.setTimeout(() => setNotice(""), 7000);
     return () => window.clearTimeout(timeout);
@@ -545,32 +560,38 @@ export default function ConverterPage() {
               </div>
             </div>
 
-            {pickerSide && <div className="converter-format-picker" role="dialog" aria-label={"Choose " + (pickerSide === "from" ? "source" : "output") + " format"}>
-              <label className="converter-format-search"><Search size={17}/><input type="search" value={formatSearch} onChange={event => setFormatSearch(event.target.value)} placeholder="Search format" aria-label="Search image and video formats" autoComplete="off" enterKeyHint="search"/><button type="button" aria-label="Close format picker" onClick={() => setPickerSide(null)}><X size={16}/></button></label>
-              <div className="converter-picker-body">
-                <div className="converter-picker-categories" aria-label="Format categories">
-                  <button type="button" className={pickerCategory === "image" ? "active" : ""} onClick={() => changePickerCategory("image")}><ImageIcon size={16}/> Images <ArrowRight size={14}/></button>
-                  <button type="button" className={pickerCategory === "video" ? "active" : ""} onClick={() => changePickerCategory("video")}><Video size={16}/> Video <ArrowRight size={14}/></button>
+            {pickerSide && createPortal(
+              <>
+                <div className="converter-format-backdrop" role="presentation" onClick={() => setPickerSide(null)}/>
+                <div className="converter-format-picker" role="dialog" aria-modal="true" aria-label={"Choose " + (pickerSide === "from" ? "source" : "output") + " format"}>
+                  <label className="converter-format-search"><Search size={17}/><input type="search" value={formatSearch} onChange={event => setFormatSearch(event.target.value)} placeholder="Search format" aria-label="Search image and video formats" autoComplete="off" enterKeyHint="search"/><button type="button" aria-label="Close format picker" onClick={() => setPickerSide(null)}><X size={16}/></button></label>
+                  <div className="converter-picker-body">
+                    <div className="converter-picker-categories" aria-label="Format categories">
+                      <button type="button" className={pickerCategory === "image" ? "active" : ""} onClick={() => changePickerCategory("image")}><ImageIcon size={16}/> Images <ArrowRight size={14}/></button>
+                      <button type="button" className={pickerCategory === "video" ? "active" : ""} onClick={() => changePickerCategory("video")}><Video size={16}/> Video <ArrowRight size={14}/></button>
+                    </div>
+                    <div className="converter-picker-formats">
+                      {visibleFormats.map(format => {
+                        const allowed = isFormatAvailable(format);
+                        const selected = (pickerSide === "from" ? fromId : toId) === format.id;
+                        return <button key={format.id} type="button" disabled={!allowed}
+                          className={"converter-format-option" + (selected ? " selected" : "") + (!allowed ? " unavailable" : "")}
+                          onClick={() => selectFormat(format)}>
+                          <b>{format.label}</b>
+                          <small className={allowed ? "converter-format-status" : "converter-format-status coming-soon"}>
+                            {selected ? "Selected" : allowed ? (pickerSide === "from" ? "Input" : "Output") : "Coming soon"}
+                          </small>
+                          {format.note && <span className="converter-format-note-mini">{format.note}</span>}
+                        </button>;
+                      })}
+                      {!visibleFormats.length && <p className="converter-no-formats">No matching formats.</p>}
+                    </div>
+                  </div>
+                  <p className="converter-picker-footnote">Only browser-supported formats are enabled. Additional codecs will be added in future updates.</p>
                 </div>
-                <div className="converter-picker-formats">
-                  {visibleFormats.map(format => {
-                    const allowed = isFormatAvailable(format);
-                    const selected = (pickerSide === "from" ? fromId : toId) === format.id;
-                    return <button key={format.id} type="button" disabled={!allowed}
-                      className={"converter-format-option" + (selected ? " selected" : "") + (!allowed ? " unavailable" : "")}
-                      onClick={() => selectFormat(format)}>
-                      <b>{format.label}</b>
-                      <small className={allowed ? "converter-format-status" : "converter-format-status coming-soon"}>
-                        {selected ? "Selected" : allowed ? (pickerSide === "from" ? "Input" : "Output") : "Coming soon"}
-                      </small>
-                      {format.note && <span className="converter-format-note-mini">{format.note}</span>}
-                    </button>;
-                  })}
-                  {!visibleFormats.length && <p className="converter-no-formats">No matching formats.</p>}
-                </div>
-              </div>
-              <p className="converter-picker-footnote">Only browser-supported formats are enabled. Additional codecs will be added in future updates.</p>
-            </div>}
+              </>,
+              document.body
+            )}
           </div>
 
           <div className={"converter-upload-card" + (dragging ? " is-dragging" : "")}
