@@ -184,9 +184,24 @@ $$;
 revoke all on function public.cleanexif_expire_due_customer_access() from public,anon,authenticated;
 grant execute on function public.cleanexif_expire_due_customer_access() to service_role;
 
--- Schedule synchronization every five minutes only when pg_cron is already
--- installed. Otherwise the existing Admin-list expiry path remains the fallback.
-do $$
+-- Enable pg_cron when the database package is available and the migration
+-- owner has permission. A missing package or restricted project leaves the
+-- Admin-list lazy-expiry path as the fallback; entitlement checks still expire on time.
+do $
+begin
+  if not exists (select 1 from pg_extension where extname='pg_cron') then
+    begin
+      execute 'create extension pg_cron';
+    exception
+      when undefined_file or insufficient_privilege then
+        raise notice 'pg_cron is unavailable or cannot be enabled in this project.';
+    end;
+  end if;
+end;
+$;
+
+-- Schedule synchronization every five minutes when pg_cron is available.
+do $
 declare
   v_job_id bigint;
 begin
