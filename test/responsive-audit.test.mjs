@@ -65,8 +65,11 @@ test("tool directory has explicit desktop, tablet and phone column rules", () =>
 
 test("phone brand lockup keeps the icon compact and the text wordmark readable", () => {
   const css = read("../src/mobile-first.css");
-  assert.match(css, /@media \(max-width: 760px\)[\\s\\S]*?\.brand-logo-image\s*\{[^}]*width: 36px !important/);
-  assert.match(css, /\.brand-wordmark\s*\{\s*font-size: 19px/);
-  assert.match(css, /@media \(max-width: 390px\)[\\s\\S]*?\.brand-logo-image\s*\{[^}]*width: 34px !important/);
-  assert.match(css, /\.brand-wordmark\s*\{\s*font-size: 18px/);
-});
+  const finalBrandLayer = css.slice(css.indexOf("/* Final shared brand lockup"));
+  const phoneLayer = finalBrandLayer.slice(finalBrandLayer.indexOf("@media (max-width: 760px)"));
+  const narrowPhoneLayer = finalBrandLayer.slice(finalBrandLayer.indexOf("@media (max-width: 390px)"));
+  assert.ok(phoneLayer.includes("width: 36px !important;"));
+  assert.ok(phoneLayer.includes(".brand-wordmark { font-size: 19px; }"));
+  assert.ok(narrowPhoneLayer.includes("width: 34px !important;"));
+  assert.ok(narrowPhoneLayer.includes(".brand-wordmark { font-size: 18px;"));
+});;
