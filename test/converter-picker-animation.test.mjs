@@ -53,14 +53,14 @@ test("video conversion listens to FFmpeg progress and removes the listener after
   assert.match(page, /engine\.on\("progress", handleVideoProgress\)/);
   assert.match(page, /engine\.off\("progress", handleVideoProgress\)/);
   assert.match(page, /Math\.max\(0, Math\.min\(0\.99, progress\)\)/);
-  assert.match(page, /Approx\. \+ Math\.round\(videoProgress \* 100\)/);
+  assert.match(page, /"Approx\. " \+ Math\.round\(videoProgress \* 100\)/);
 });
 
 test("video conversion shows a real elapsed timer and an indeterminate fallback instead of fake percentages", () => {
   const page = read("../src/ConverterPage.tsx");
   const css = read("../src/converter.css");
   assert.match(page, /elapsedLabel\(elapsedSeconds\)/);
-  assert.match(page, /videoProgress !== null \? "Approx\."/);
+  assert.match(page, /videoProgress !== null \? "Approx\. "/);
   assert.match(page, /converter-video-progress-track is-indeterminate/);
   assert.match(page, /window\.setInterval\(updateElapsed, 1000\)/);
   assert.match(css, /\.converter-video-progress-track\.is-indeterminate > span/);
