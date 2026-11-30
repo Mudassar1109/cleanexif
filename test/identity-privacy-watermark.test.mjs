@@ -25,6 +25,7 @@ test("expiry synchronization is idempotent and has an optional pg_cron schedule"
   assert.match(migration, /cleanexif_expire_due_customer_access/);
   assert.match(migration, /cron\.schedule\([\s\S]*?'\*\/5 \* \* \* \*'/i);
   assert.match(migration, /from pg_extension where extname='pg_cron'/i);
+  assert.match(migration, /create extension pg_cron/i);
 });
 
 test("watermark batches retain successful files and report individual failures", () => {
