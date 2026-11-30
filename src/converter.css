@@ -79,7 +79,16 @@
 .converter-notice.is-info { background: #edf5ff; color: #325b85; }
 .converter-notice.is-success { background: #effaf4; color: #21704d; }
 .converter-notice.is-error { background: #fff0f0; color: #a5323b; }
-.converter-progress-message { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; color: #1769bd; font-size: 11px; font-weight: 750; }
+.converter-progress-message { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; box-sizing: border-box; margin-top: 15px; padding: 11px 13px; border-radius: 10px; background: #eaf6ff; color: #2b668f; font-size: 11px; font-weight: 750; }
+.converter-progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.converter-progress-heading > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.converter-progress-heading > strong { flex: none; color: #0756a8; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.converter-video-progress-track { position: relative; width: 100%; height: 7px; overflow: hidden; border-radius: 99px; background: #d5e8f7; }
+.converter-video-progress-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0d67c5, #34a2e4); transition: width .35s ease; }
+.converter-video-progress-track.is-indeterminate > span { width: 34%; background: linear-gradient(90deg, #0d67c5, #54b7ed); animation: converter-progress-sweep 1.35s ease-in-out infinite alternate; }
+.converter-video-progress-note { color: #6888a2; font-size: 9px; font-weight: 500; text-align: right; }
+@keyframes converter-progress-sweep { from { transform: translateX(-10%); } to { transform: translateX(205%); } }
+.converter-engine-note.is-slow-format { border-color: #f3e1bf; background: #fff9ef; color: #88632d; }
 .converter-spin { animation: converter-rotate .85s linear infinite; }
 @keyframes converter-rotate { to { transform: rotate(360deg); } }
 .converter-allowance-card { width: min(690px,100%); margin: 13px auto 0; padding: 13px 16px; border: 1px solid #dce7f3; border-radius: 11px; background: linear-gradient(135deg,#fff 0%,#f8fbff 100%); box-shadow: 0 7px 18px rgba(22,54,91,.045); }
@@ -121,6 +130,7 @@
 .converter-action-area > small { color: #8a98aa; font-size: 9px; text-align: center; }
 .converter-action-area > a { color: #0756c9; font-size: 10px; font-weight: 800; text-align: center; }
 .converter-engine-note { width: min(690px,100%); display: flex; align-items: flex-start; gap: 8px; margin: 13px auto 0; color: #8997a9; font-size: 9px; line-height: 1.6; }
+.converter-engine-note.is-slow-format { border: 1px solid #f3e1bf; border-radius: 9px; padding: 10px 12px; background: #fff9ef; color: #88632d; }
 .converter-engine-note svg { flex: none; margin-top: 1px; color: #7794b2; }
 .converter-benefits { padding-top: 58px; padding-bottom: 70px; background: #fff; }
 .converter-benefit-heading { max-width: 640px; margin: 0 auto 27px; text-align: center; }

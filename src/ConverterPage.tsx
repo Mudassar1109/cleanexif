@@ -114,6 +114,13 @@ const fileLimitLabel = (mb: number) => mb >= 1024 && mb % 1024 === 0 ? (mb / 102
 
 const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || "converted-file";
 
+const elapsedLabel = (seconds: number) => {
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safeSeconds / 60);
+  const remainingSeconds = safeSeconds % 60;
+  return String(minutes).padStart(2, "0") + ":" + String(remainingSeconds).padStart(2, "0");
+};
+
 function detectFormat(file: File, mode: MediaMode): string | null {
   const extension = file.name.toLowerCase().split(".").pop() ?? "";
   if (mode === "image") {
@@ -214,7 +221,9 @@ async function convertVideo(
   fetchFile: FFmpegUtilities["fetchFile"],
   file: File,
   target: FormatOption,
-  quality: number
+  quality: number,
+  onProgress?: (progress: number) => void,
+  onStage?: (stage: string) => void
 ): Promise<Blob> {
   const extension = file.name.toLowerCase().split(".").pop() || "mp4";
   const inputName = "cleanexif-input." + extension.replace(/[^a-z0-9]/g, "");
@@ -225,6 +234,7 @@ async function convertVideo(
   };
 
   try {
+    onStage?.("Preparing video data");
     await engine.writeFile(inputName, await fetchFile(file));
     const args = ["-i", inputName, "-map", "0:v:0", "-map_metadata", "-1", "-map_chapters", "-1"];
     const crf = String(Math.round(37 - quality * 0.19));
@@ -245,15 +255,20 @@ async function convertVideo(
       args.push(outputName);
     }
 
+    onStage?.("Encoding " + target.label + " video in WebAssembly");
     const exitCode = await engine.exec(args);
     if (exitCode !== 0) throw new Error("The video engine could not convert this file or its codec.");
+    onProgress?.(0.99);
+    onStage?.("Finalizing converted video");
     const data = await engine.readFile(outputName);
     if (!(data instanceof Uint8Array) || data.length === 0) {
       throw new Error("The conversion finished without a readable output file.");
     }
     const outputBuffer = new ArrayBuffer(data.byteLength);
     new Uint8Array(outputBuffer).set(data);
-    return new Blob([outputBuffer], { type: outputMime[target.id] ?? "application/octet-stream" });
+    const result = new Blob([outputBuffer], { type: outputMime[target.id] ?? "application/octet-stream" });
+    onProgress?.(1);
+    return result;
   } finally {
     await engine.deleteFile(inputName).catch(() => undefined);
     await engine.deleteFile(outputName).catch(() => undefined);
@@ -278,6 +293,9 @@ export default function ConverterPage() {
   const [busy, setBusy] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
   const [stage, setStage] = useState("");
+  const [videoProgress, setVideoProgress] = useState<number | null>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const videoStartedAtRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const engineRef = useRef<FFmpegClient | null>(null);
   const utilitiesRef = useRef<FFmpegUtilities | null>(null);
@@ -321,6 +339,17 @@ export default function ConverterPage() {
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [pickerSide]);
+
+  useEffect(() => {
+    if (!busy || mode !== "video" || videoStartedAtRef.current === null) return;
+    const updateElapsed = () => {
+      const startedAt = videoStartedAtRef.current;
+      if (startedAt !== null) setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    };
+    updateElapsed();
+    const interval = window.setInterval(updateElapsed, 1000);
+    return () => window.clearInterval(interval);
+  }, [busy, mode]);
 
   useEffect(() => {
     if (!notice || busy) return;
@@ -480,6 +509,9 @@ export default function ConverterPage() {
     setBusy(true);
     setOutput(null);
     setStage(mode === "video" ? "Preparing video conversion" : "Decoding image");
+    setVideoProgress(null);
+    setElapsedSeconds(0);
+    videoStartedAtRef.current = mode === "video" ? Date.now() : null;
     setMessage("Processing locally in your browser.", "info");
     try {
       let result: Blob;
@@ -487,8 +519,26 @@ export default function ConverterPage() {
         result = await convertImage(file, selectedTo, quality);
       } else {
         const { engine, utilities } = await ensureVideoEngine();
-        setStage("Converting video in WebAssembly");
-        result = await convertVideo(engine, utilities.fetchFile, file, selectedTo, quality);
+        setStage("Preparing video data");
+        const handleVideoProgress = ({ progress }: { progress: number; time: number }) => {
+          if (!Number.isFinite(progress)) return;
+          setVideoProgress(Math.max(0, Math.min(0.99, progress)));
+        };
+        engine.on("progress", handleVideoProgress);
+        try {
+          result = await convertVideo(
+            engine,
+            utilities.fetchFile,
+            file,
+            selectedTo,
+            quality,
+            setVideoProgress,
+            setStage
+          );
+        } finally {
+          engine.off("progress", handleVideoProgress);
+        }
+        setVideoProgress(1);
       }
       setStage("Checking daily conversion allowance");
       await consumeImage();
@@ -499,6 +549,7 @@ export default function ConverterPage() {
     } finally {
       setBusy(false);
       setStage("");
+      videoStartedAtRef.current = null;
     }
   };
 
@@ -613,7 +664,21 @@ export default function ConverterPage() {
               <input ref={inputRef} className="converter-hidden-input" type="file" accept={mode === "image" ? "image/*," + imageInputAccept : "video/*," + videoInputAccept} onChange={onFileChange}/>
             </div>}
             {notice && <p className={"converter-notice is-" + noticeType} role={noticeType === "error" ? "alert" : "status"} aria-live="polite">{notice}</p>}
-            {busy && <div className="converter-progress-message" role="status"><LoaderCircle className="converter-spin" size={16}/><span>{stage || "Processing your file…"}</span></div>}
+            {busy && <div className={"converter-progress-message" + (mode === "video" ? " is-video" : "")} role="status" aria-live="polite">
+              <div className="converter-progress-heading">
+                <span><LoaderCircle className="converter-spin" size={16}/>{stage || "Processing your file…"}</span>
+                {mode === "video" && <strong>{videoProgress !== null ? "Approx. " + Math.round(videoProgress * 100) + "%" : "Working"} · {elapsedLabel(elapsedSeconds)}</strong>}
+              </div>
+              {mode === "video" && <div className={"converter-video-progress-track" + (videoProgress === null ? " is-indeterminate" : "")}
+                role={videoProgress === null ? "status" : "progressbar"}
+                aria-label="Approximate video conversion progress"
+                aria-valuemin={videoProgress === null ? undefined : 0}
+                aria-valuemax={videoProgress === null ? undefined : 100}
+                aria-valuenow={videoProgress === null ? undefined : Math.round(videoProgress * 100)}>
+                <span style={videoProgress === null ? undefined : { width: Math.round(videoProgress * 100) + "%" }}/>
+              </div>}
+              {mode === "video" && <small className="converter-video-progress-note">Progress is an estimate; the timer shows total time elapsed.</small>}
+            </div>}
             <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Files stay on this device</span><span><ShieldCheck size={14}/> No media uploads</span></div>
           </div>
 
@@ -676,7 +741,8 @@ export default function ConverterPage() {
             </div>
           </div>
 
-          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> Video conversion loads a one-time WebAssembly engine (~31 MB) from jsDelivr. Files stay in your browser. Large videos can require several times their source size in temporary memory, so a 1 GB plan cap does not guarantee every browser/device can complete a 1 GB conversion.</p>}
+          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which can be slow on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset).</p>}
+          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> Video conversion runs locally in a single-thread WebAssembly worker. Speed depends on video duration, resolution, frame rate, codec and your device CPU—not just the file size. The ~31 MB engine is loaded once per page session. Files stay in your browser; large videos can also need several times their source size in temporary memory.</p>}
           {mode === "image" && <p className="converter-engine-note"><CircleAlert size={15}/> Image files are decoded and re-encoded by your browser. Animated GIF/APNG inputs are converted as a still first frame; animation is not preserved.</p>}
         </div>
       </section>
