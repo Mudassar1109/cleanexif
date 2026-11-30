@@ -121,6 +121,40 @@ const elapsedLabel = (seconds: number) => {
   return String(minutes).padStart(2, "0") + ":" + String(remainingSeconds).padStart(2, "0");
 };
 
+function getVideoErrorMessage(error: unknown, logs: string[]): string {
+  let message = "";
+  if (error instanceof Error) message = error.message;
+  else if (typeof error === "string") message = error;
+  else if (error && typeof error === "object" && "message" in error &&
+    typeof (error as { message?: unknown }).message === "string") {
+    message = (error as { message: string }).message;
+  }
+
+  const diagnostic = [...logs].reverse().find(line =>
+    /error|failed|unknown encoder|unknown decoder|not found|invalid data|unsupported|out of memory|memory access/i.test(line)
+  );
+  if ((!message || message === "[object Object]" || message === "Conversion failed. Please try another file.") && diagnostic) {
+    message = diagnostic;
+  } else if (diagnostic && !message.includes(diagnostic)) {
+    message = message ? message + " — " + diagnostic : diagnostic;
+  }
+
+  if (/out of memory|memory access out of bounds|allocation failed|cannot enlarge memory/i.test(message)) {
+    return "This video exceeded the memory available to the browser. Try a shorter video or a lower-resolution copy.";
+  }
+  if (/unknown encoder.*libvpx|encoder .*libvpx.*not found/i.test(message)) {
+    return "This browser's video engine does not include the WebM encoder. Try MP4 output.";
+  }
+  if (/unknown encoder.*libtheora|encoder .*libtheora.*not found/i.test(message)) {
+    return "This browser's video engine does not include the OGV/Theora encoder. Try WebM or MP4 output.";
+  }
+  if (/unknown decoder|decoder .*not found/i.test(message)) {
+    return "The selected video uses a codec that this browser engine cannot decode. Try exporting the source video as H.264 MP4 first.";
+  }
+  if (!message) message = "The video engine stopped without returning an error detail.";
+  return "Video conversion failed: " + message.replace(/\\s+/g, " ").slice(0, 260);
+}
+
 function detectFormat(file: File, mode: MediaMode): string | null {
   const extension = file.name.toLowerCase().split(".").pop() ?? "";
   if (mode === "image") {
@@ -202,18 +236,49 @@ type FFmpegUtilities = {
   toBlobURL: (url: string, mimeType: string) => Promise<string>;
 };
 
-async function createVideoEngine(): Promise<{ engine: FFmpegClient; utilities: FFmpegUtilities }> {
+type VideoEngineMode = "multi-threaded" | "single-threaded";
+type VideoEngineResult = { engine: FFmpegClient; utilities: FFmpegUtilities; mode: VideoEngineMode };
+
+async function createVideoEngine(onStage?: (stage: string) => void): Promise<VideoEngineResult> {
   const [{ FFmpeg }, utilities] = await Promise.all([
     import("@ffmpeg/ffmpeg"),
     import("@ffmpeg/util")
   ]);
-  const engine = new FFmpeg();
-  const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
-  await engine.load({
-    coreURL: await utilities.toBlobURL(baseURL + "/ffmpeg-core.js", "text/javascript"),
-    wasmURL: await utilities.toBlobURL(baseURL + "/ffmpeg-core.wasm", "application/wasm")
-  });
-  return { engine, utilities };
+  const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const canUseMultiThread = window.crossOriginIsolated === true &&
+    typeof SharedArrayBuffer !== "undefined" &&
+    navigator.hardwareConcurrency >= 4 &&
+    (deviceMemory === undefined || deviceMemory >= 4);
+
+  const loadCore = async (multiThreaded: boolean): Promise<FFmpegClient> => {
+    const engine = new FFmpeg();
+    const packageName = multiThreaded ? "@ffmpeg/core-mt" : "@ffmpeg/core";
+    const baseURL = "https://cdn.jsdelivr.net/npm/" + packageName + "@0.12.10/dist/esm";
+    try {
+      const coreURL = await utilities.toBlobURL(baseURL + "/ffmpeg-core.js", "text/javascript");
+      const wasmURL = await utilities.toBlobURL(baseURL + "/ffmpeg-core.wasm", "application/wasm");
+      const workerURL = multiThreaded
+        ? await utilities.toBlobURL(baseURL + "/ffmpeg-core.worker.js", "text/javascript")
+        : undefined;
+      await engine.load({ coreURL, wasmURL, ...(workerURL ? { workerURL } : {}) });
+      return engine;
+    } catch (error) {
+      engine.terminate();
+      throw error;
+    }
+  };
+
+  if (canUseMultiThread) {
+    onStage?.("Loading accelerated multi-thread video engine");
+    try {
+      return { engine: await loadCore(true), utilities, mode: "multi-threaded" };
+    } catch {
+      onStage?.("Accelerated engine unavailable; switching to compatibility mode");
+    }
+  }
+
+  onStage?.("Loading compatibility video engine (~31 MB)");
+  return { engine: await loadCore(false), utilities, mode: "single-threaded" };
 }
 
 async function convertVideo(
@@ -222,6 +287,7 @@ async function convertVideo(
   file: File,
   target: FormatOption,
   quality: number,
+  multiThreaded: boolean,
   onProgress?: (progress: number) => void,
   onStage?: (stage: string) => void
 ): Promise<Blob> {
@@ -237,19 +303,23 @@ async function convertVideo(
     onStage?.("Preparing video data");
     await engine.writeFile(inputName, await fetchFile(file));
     const args = ["-i", inputName, "-map", "0:v:0", "-map_metadata", "-1", "-map_chapters", "-1"];
-    const crf = String(Math.round(37 - quality * 0.19));
+    const crf = String(Math.max(27, Math.min(35, Math.round(42 - quality * 0.15))));
 
     if (target.id === "gif") {
       args.push("-an", "-vf", "fps=12,scale=720:-1:flags=lanczos", outputName);
     } else if (target.id === "webm") {
-      args.push("-map", "0:a?", "-c:v", "libvpx", "-deadline", "realtime", "-cpu-used", "5",
-        "-crf", String(Math.max(18, 56 - Math.round(quality * 0.36))), "-b:v", "0",
+      const webmCrf = String(Math.max(32, Math.min(45, 48 - Math.round(quality * 0.16))));
+      args.push("-map", "0:a?", "-c:v", "libvpx", "-deadline", "realtime", "-quality", "realtime",
+        "-cpu-used", "8", "-threads", multiThreaded ? "4" : "1",
+        "-crf", webmCrf, "-b:v", "0", "-lag-in-frames", "0",
         "-c:a", "libopus", "-b:a", "96k", outputName);
     } else if (target.id === "ogv") {
-      args.push("-map", "0:a?", "-c:v", "libtheora", "-q:v", String(Math.max(2, Math.min(10, Math.round(quality / 10)))),
-        "-c:a", "libvorbis", "-q:a", "4", outputName);
+      const theoraQuality = String(Math.max(3, Math.min(6, Math.round(quality / 18))));
+      args.push("-map", "0:a?", "-c:v", "libtheora", "-q:v", theoraQuality,
+        "-c:a", "libvorbis", "-q:a", "3", outputName);
     } else {
-      args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-crf", crf,
+      args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
+        "-crf", crf, "-threads", multiThreaded ? "4" : "1",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k");
       if (target.id === "mp4") args.push("-movflags", "+faststart");
       args.push(outputName);
@@ -293,12 +363,15 @@ export default function ConverterPage() {
   const [busy, setBusy] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
   const [stage, setStage] = useState("");
+  const [videoEngineMode, setVideoEngineMode] = useState<VideoEngineMode | null>(null);
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const videoStartedAtRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const engineRef = useRef<FFmpegClient | null>(null);
   const utilitiesRef = useRef<FFmpegUtilities | null>(null);
+  const engineModeRef = useRef<VideoEngineMode>("single-threaded");
+  const lastFFmpegLogsRef = useRef<string[]>([]);
   const outputUrl = useMemo(() => output ? URL.createObjectURL(output) : "", [output]);
   const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
@@ -469,16 +542,18 @@ export default function ConverterPage() {
   const ensureVideoEngine = async () => {
     if (engineRef.current && utilitiesRef.current) return {
       engine: engineRef.current,
-      utilities: utilitiesRef.current
+      utilities: utilitiesRef.current,
+      mode: engineModeRef.current
     };
     if (engineLoading) throw new Error("The video engine is already loading. Please wait.");
     setEngineLoading(true);
-    setStage("Loading the video conversion engine (~31 MB)");
     try {
-      const result = await createVideoEngine();
+      const result = await createVideoEngine(setStage);
       engineRef.current = result.engine;
       utilitiesRef.current = result.utilities;
-      return { engine: result.engine, utilities: result.utilities };
+      engineModeRef.current = result.mode;
+      setVideoEngineMode(result.mode);
+      return result;
     } finally {
       setEngineLoading(false);
     }
@@ -518,13 +593,20 @@ export default function ConverterPage() {
       if (mode === "image") {
         result = await convertImage(file, selectedTo, quality);
       } else {
-        const { engine, utilities } = await ensureVideoEngine();
-        setStage("Preparing video data");
+        const { engine, utilities, mode: engineMode } = await ensureVideoEngine();
+        setStage(engineMode === "multi-threaded" ? "Preparing video with multi-thread acceleration" : "Preparing video in compatibility mode");
+        lastFFmpegLogsRef.current = [];
         const handleVideoProgress = ({ progress }: { progress: number; time: number }) => {
           if (!Number.isFinite(progress)) return;
           setVideoProgress(Math.max(0, Math.min(0.99, progress)));
         };
+        const handleVideoLog = ({ message }: { message: string }) => {
+          if (typeof message !== "string") return;
+          lastFFmpegLogsRef.current.push(message);
+          if (lastFFmpegLogsRef.current.length > 40) lastFFmpegLogsRef.current.shift();
+        };
         engine.on("progress", handleVideoProgress);
+        engine.on("log", handleVideoLog);
         try {
           result = await convertVideo(
             engine,
@@ -532,11 +614,13 @@ export default function ConverterPage() {
             file,
             selectedTo,
             quality,
+            engineMode === "multi-threaded",
             setVideoProgress,
             setStage
           );
         } finally {
           engine.off("progress", handleVideoProgress);
+          engine.off("log", handleVideoLog);
         }
         setVideoProgress(1);
       }
@@ -545,7 +629,9 @@ export default function ConverterPage() {
       setOutput(result);
       setMessage("Conversion complete. Download your new " + selectedTo.label + " file.", "success");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Conversion failed. Please try another file.", "error");
+      setMessage(mode === "video"
+        ? getVideoErrorMessage(error, lastFFmpegLogsRef.current)
+        : error instanceof Error ? error.message : String(error), "error");
     } finally {
       setBusy(false);
       setStage("");
@@ -742,7 +828,8 @@ export default function ConverterPage() {
           </div>
 
           {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which can be slow on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset).</p>}
-          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> Video conversion runs locally in a single-thread WebAssembly worker. Speed depends on video duration, resolution, frame rate, codec and your device CPU—not just the file size. The ~31 MB engine is loaded once per page session. Files stay in your browser; large videos can also need several times their source size in temporary memory.</p>}
+          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV/Theora is a slower browser-side codec. WebM and MP4 use faster encoding presets and are recommended for quicker conversions.</p>}
+          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> {videoEngineMode === "multi-threaded" ? "Multi-thread acceleration is active on this device." : videoEngineMode === "single-threaded" ? "This device is using compatibility mode; multi-thread acceleration is not available." : "CleanExif enables multi-thread acceleration when the browser supports it, otherwise it uses compatibility mode."} Conversion speed also depends on video duration, resolution, frame rate and device CPU. The ~31 MB engine loads once per page session. Processing stays in your browser; large videos need several times their source size in temporary memory.</p>}
           {mode === "image" && <p className="converter-engine-note"><CircleAlert size={15}/> Image files are decoded and re-encoded by your browser. Animated GIF/APNG inputs are converted as a still first frame; animation is not preserved.</p>}
         </div>
       </section>
