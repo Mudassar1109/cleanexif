@@ -535,7 +535,7 @@ export default function ConverterPage() {
                   <b>{selectedFrom.label}</b><ChevronDown size={16}/>
                 </button>
               </div>
-              <button type="button" className="converter-swap" onClick={swapFormats} aria-label="Swap source and target formats"><ArrowDownUp size={21}/></button>
+              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy}><ArrowDownUp size={21}/></button>
               <div className="converter-format-side">
                 <span className="converter-format-label">TO</span>
                 <button type="button" className="converter-format-card is-target" aria-expanded={pickerSide === "to"} onClick={() => openPicker("to")}>
@@ -546,7 +546,7 @@ export default function ConverterPage() {
             </div>
 
             {pickerSide && <div className="converter-format-picker" role="dialog" aria-label={"Choose " + (pickerSide === "from" ? "source" : "output") + " format"}>
-              <label className="converter-format-search"><Search size={17}/><input value={formatSearch} onChange={event => setFormatSearch(event.target.value)} placeholder="Search format" autoFocus/><button type="button" aria-label="Close format picker" onClick={() => setPickerSide(null)}><X size={16}/></button></label>
+              <label className="converter-format-search"><Search size={17}/><input type="search" value={formatSearch} onChange={event => setFormatSearch(event.target.value)} placeholder="Search format" aria-label="Search image and video formats" autoComplete="off" enterKeyHint="search"/><button type="button" aria-label="Close format picker" onClick={() => setPickerSide(null)}><X size={16}/></button></label>
               <div className="converter-picker-body">
                 <div className="converter-picker-categories" aria-label="Format categories">
                   <button type="button" className={pickerCategory === "image" ? "active" : ""} onClick={() => changePickerCategory("image")}><ImageIcon size={16}/> Images <ArrowRight size={14}/></button>
