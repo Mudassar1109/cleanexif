@@ -152,7 +152,7 @@ function getVideoErrorMessage(error: unknown, logs: string[]): string {
     return "The selected video uses a codec that this browser engine cannot decode. Try exporting the source video as H.264 MP4 first.";
   }
   if (!message) message = "The video engine stopped without returning an error detail.";
-  return "Video conversion failed: " + message.replace(/\\s+/g, " ").slice(0, 260);
+  return "Video conversion failed: " + message.replace(/\s+/g, " ").slice(0, 260);
 }
 
 function detectFormat(file: File, mode: MediaMode): string | null {
