@@ -41,6 +41,28 @@ test("larger desktop controls do not inherit the mobile touch-target height", ()
   assert.match(css.slice(tabletBreakpoint), /button, \.button, \.account-submit, \.account-google, \.google-auth-button \{ min-height: var\(--ce-tap\); \}/);
 });
 
+test("desktop tool directory resets the legacy 3-2-1 staggered placement", () => {
+  const css = read("../src/mobile-first.css");
+  assert.match(css, /\.tool-directory-grid\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.tool-directory-card,\s*\.tool-directory-card:nth-child\(4\),\s*\.tool-directory-card:nth-child\(5\),\s*\.tool-directory-card:nth-child\(6\)\s*\{\s*grid-column:\s*auto/);
+});
+
+test("brand lockup has a visible text wordmark when the icon image is unavailable", () => {
+  const chrome = read("../src/SiteChrome.tsx");
+  const css = read("../src/mobile-first.css");
+  assert.match(chrome, /className="brand-wordmark"/);
+  assert.match(chrome, /className="brand-wordmark-accent"/);
+  assert.match(css, /\.brand-wordmark\s*\{/);
+  assert.match(css, /\.brand-logo-image\s*\{[^}]*visibility:\s*visible/);
+});
+
+test("tool directory has explicit desktop, tablet and phone column rules", () => {
+  const css = read("../src/mobile-first.css");
+  assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1080px\)[\s\S]*?\.tool-directory-grid\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.tool-directory-grid\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+});
+
 test("phone layout prevents the new vertical logo from taking the old wordmark width", () => {
   const css = read("../src/mobile-first.css");
   assert.match(css, /width: 78px !important/);
