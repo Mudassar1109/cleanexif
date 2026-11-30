@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [migration, app, infoPages, readme, indexHtml, prerender] = await Promise.all([
+const [migration, auditMigration, app, infoPages, readme, indexHtml, prerender] = await Promise.all([
   readFile(new URL("../supabase/migrations/202611300001_identity_expiry_privacy_hardening.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/202611300002_allow_system_expiry_audit.sql", import.meta.url), "utf8"),
   readFile(new URL("../src/App.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/InfoPages.tsx", import.meta.url), "utf8"),
   readFile(new URL("../README.md", import.meta.url), "utf8"),
@@ -27,6 +28,13 @@ test("expiry synchronization is idempotent and has an optional pg_cron schedule"
   assert.match(migration, /cron\.schedule\([\s\S]*?'\*\/5 \* \* \* \*'/i);
   assert.match(migration, /from pg_extension where extname='pg_cron'/i);
   assert.match(migration, /create extension pg_cron/i);
+});
+
+test("scheduled expiry keeps system audit events without inventing a human actor", () => {
+  assert.match(auditMigration, /alter column actor drop not null/i);
+  assert.match(auditMigration, /actor_id uuid := auth\.uid\(\)/i);
+  assert.match(auditMigration, /actor_kind := case when actor_id is null then 'system' else 'user' end/i);
+  assert.match(auditMigration, /insert into public\.cleanexif_admin_audit\(actor,action,entity_type,entity_id,details\)/i);
 });
 
 test("watermark batches retain successful files and report individual failures", () => {
