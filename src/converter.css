@@ -30,7 +30,13 @@
   100% { transform: rotate(360deg) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .converter-swap.is-converting > svg { animation: none; }
+  .converter-swap.is-converting > svg,
+  .converter-progress-message.is-video,
+  .converter-video-step.is-active > i,
+  .converter-video-progress-track.is-indeterminate > span,
+  .converter-video-progress-track.is-determinate > span::after { animation: none; }
+  .converter-video-step > i,
+  .converter-video-progress-track > span { transition: none; }
 }
 .converter-format-backdrop { position: fixed; inset: 0; z-index: 12000; background: rgba(11, 28, 50, .24); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .converter-format-picker { position: fixed; top: 50%; left: 50%; z-index: 12001; width: min(760px, calc(100vw - 32px)); height: min(590px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; transform: translate(-50%, -50%); overflow: hidden; border: 1px solid #dce6f2; border-radius: 17px; background: #fff; box-shadow: 0 24px 70px rgba(15, 43, 80, .26); }
@@ -80,13 +86,28 @@
 .converter-notice.is-success { background: #effaf4; color: #21704d; }
 .converter-notice.is-error { background: #fff0f0; color: #a5323b; }
 .converter-progress-message { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; box-sizing: border-box; margin-top: 15px; padding: 11px 13px; border-radius: 10px; background: #eaf6ff; color: #2b668f; font-size: 11px; font-weight: 750; }
+.converter-progress-message.is-video { gap: 10px; padding: 13px 14px 11px; border: 1px solid #cfe3f7; background: linear-gradient(145deg, #f2f9ff 0%, #e7f3ff 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 7px 18px rgba(25,91,151,.045); animation: converter-progress-enter .28s ease-out both; }
 .converter-progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .converter-progress-heading > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .converter-progress-heading > strong { flex: none; color: #0756a8; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.converter-video-progress-track { position: relative; width: 100%; height: 7px; overflow: hidden; border-radius: 99px; background: #d5e8f7; }
-.converter-video-progress-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0d67c5, #34a2e4); transition: width .35s ease; }
+.converter-video-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; padding: 2px 0 1px; }
+.converter-video-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; color: #8aa0b7; font-size: 8px; font-weight: 700; letter-spacing: .15px; }
+.converter-video-step:not(:last-child)::after { content: ""; position: absolute; z-index: 0; top: 11px; left: calc(50% + 15px); width: calc(100% - 24px); height: 1px; background: #cbdced; }
+.converter-video-step > i { position: relative; z-index: 1; width: 23px; height: 23px; display: grid; place-items: center; border: 1px solid #cbdced; border-radius: 50%; background: #fff; color: #7892ad; font-size: 9px; font-style: normal; font-weight: 850; transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.converter-video-step > b { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; }
+.converter-video-step.is-active { color: #145f9f; }
+.converter-video-step.is-active > i { border-color: #2d87d0; background: #e7f4ff; color: #075bb0; box-shadow: 0 0 0 4px rgba(42,132,205,.10); animation: converter-step-pulse 1.8s ease-in-out infinite; }
+.converter-video-step.is-done { color: #327a61; }
+.converter-video-step.is-done > i { border-color: #acd8c6; background: #eaf8f1; color: #24805b; }
+.converter-video-progress-track { position: relative; width: 100%; height: 8px; overflow: hidden; border-radius: 99px; background: #d5e8f7; box-shadow: inset 0 1px 2px rgba(25,76,119,.08); }
+.converter-video-progress-track > span { position: relative; display: block; width: 0; height: 100%; overflow: hidden; border-radius: inherit; background: linear-gradient(90deg, #0d67c5, #34a2e4 62%, #69c0ec); transition: width .35s ease; }
+.converter-video-progress-track.is-determinate > span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.38) 50%, transparent 85%); animation: converter-progress-shimmer 1.7s linear infinite; }
 .converter-video-progress-track.is-indeterminate > span { width: 34%; background: linear-gradient(90deg, #0d67c5, #54b7ed); animation: converter-progress-sweep 1.35s ease-in-out infinite alternate; }
-.converter-video-progress-note { color: #6888a2; font-size: 9px; font-weight: 500; text-align: right; }
+.converter-engine-download-detail { overflow-wrap: anywhere; color: #3f739e; font-size: 9px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.converter-video-progress-note { color: #6888a2; font-size: 9px; font-weight: 500; line-height: 1.5; text-align: left; }
+@keyframes converter-progress-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes converter-step-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(42,132,205,.08); } 50% { box-shadow: 0 0 0 5px rgba(42,132,205,.15); } }
+@keyframes converter-progress-shimmer { from { transform: translateX(-105%); } to { transform: translateX(105%); } }
 @keyframes converter-progress-sweep { from { transform: translateX(-10%); } to { transform: translateX(205%); } }
 .converter-engine-note.is-slow-format { border-color: #f3e1bf; background: #fff9ef; color: #88632d; }
 .converter-spin { animation: converter-rotate .85s linear infinite; }
@@ -161,6 +182,12 @@
   .converter-output-preview { grid-template-columns: 104px minmax(0,1fr); gap: 11px; }
   .converter-output-preview-media { width: 104px; height: 72px; }
   .converter-allowance-card { padding: 12px 13px; }
+  .converter-progress-message.is-video { padding: 11px 10px 10px; }
+  .converter-progress-heading { align-items: flex-start; }
+  .converter-progress-heading > strong { font-size: 10px; }
+  .converter-video-step { font-size: 7px; }
+  .converter-video-steps { gap: 2px; }
+  .converter-video-progress-note { font-size: 8px; }
   .converter-allowance-heading { align-items: flex-start; }
   .converter-allowance-heading > small { max-width: 46%; line-height: 1.4; }
   .converter-controls { grid-template-columns: minmax(0,1fr); gap: 16px; padding: 14px; }

@@ -14,7 +14,14 @@ test("converter uses the multithread FFmpeg core only when cross-origin isolatio
   assert.match(page, /packageName = multiThreaded \? "@ffmpeg\/core-mt" : "@ffmpeg\/core"/);
   assert.match(page, /packageName \+ "@0\.12\.10\/dist\/esm"/);
   assert.match(page, /ffmpeg-core\.worker\.js/);
-  assert.match(page, /mode: "single-threaded"/);
+  assert.match(page, /mode: multiThreaded \? "multi-threaded" : "single-threaded"/);
+  assert.match(page, /fetchEngineAsset\(/);
+  assert.match(page, /new AbortController\(\)/);
+  assert.match(page, /downloadController\.abort\(\)/);
+  assert.match(page, /withTimeout\(/);
+  assert.match(page, /engine\.terminate\(\)/);
+  assert.match(page, /URL\.revokeObjectURL\(url\)/);
+  assert.match(page, /onEngineProgress/);
   assert.ok(vercel.headers.some((entry) =>
     entry.source === "/converter" &&
     entry.headers.some((header) => header.key === "Cross-Origin-Embedder-Policy" && header.value === "require-corp")
@@ -50,4 +57,28 @@ test("video errors surface serialized worker errors and the latest FFmpeg diagno
 test("Google Fonts uses CORS mode on the isolated converter route", () => {
   const html = read("../index.html");
   assert.match(html, /fonts\.googleapis\.com[^>]+crossorigin/);
+});
+
+
+test("video engine downloads report actual byte progress and have bounded initialization", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /response\.headers\.get\("content-length"\)/);
+  assert.match(page, /reader\.read\(\)/);
+  assert.match(page, /onProgress\(label, loadedBytes, totalBytes\)/);
+  assert.match(page, /90_000/);
+  assert.match(page, /35_000/);
+  assert.match(page, /45_000/);
+  assert.match(page, /Fallback:/);
+});
+
+test("video progress UI distinguishes engine download from encoding and shows animated stages", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const css = read("../src/converter.css");
+  assert.match(page, /converter-video-steps/);
+  assert.match(page, /Engine", "Prepare", "Convert", "Finish/);
+  assert.match(page, /engineLoadProgress/);
+  assert.match(page, /isDownloadingEngine/);
+  assert.match(css, /\.converter-video-step\.is-active/);
+  assert.match(css, /converter-progress-shimmer/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
