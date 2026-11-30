@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const readBytes = (path) => readFileSync(new URL(path, import.meta.url));
 
 test("all shared site headers use the new CleanExif logo asset", () => {
   const chrome = read("../src/SiteChrome.tsx");
@@ -21,8 +22,9 @@ test("new favicon and social preview use the updated CleanExif branding", () => 
 });
 
 test("logo asset is a valid PNG with a transparent channel", () => {
-  const logo = read("../public/cleanexif-logo.png");
+  const logo = readBytes("../public/cleanexif-logo.png");
   assert.equal(logo.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
   assert.equal(logo.readUInt32BE(16), 480);
   assert.ok(logo.readUInt32BE(20) > 0);
+  assert.ok(logo.includes(Buffer.from("tRNS")), "logo PNG should preserve transparent pixels");
 });
