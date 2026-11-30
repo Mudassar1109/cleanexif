@@ -40,7 +40,7 @@ test("formal legal pages disclose paid plans, Supabase account data and persiste
   assert.match(app, /Supabase Authentication and its database/i);
   assert.match(app, /WhatsApp number/i);
   assert.match(app, /persisted in browser storage/i);
-  assert.match(app, /does not currently load Google AdSense advertisements/i);
+  assert.match(app, /does not load advertising scripts or analytics trackers/i);
   assert.match(app, /Last updated: November 30, 2026/);
   assert.match(infoPages, /Account and subscription records/);
 });
