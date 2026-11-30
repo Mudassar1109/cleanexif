@@ -311,6 +311,7 @@ async function convertVideo(
       const webmCrf = String(Math.max(32, Math.min(45, 48 - Math.round(quality * 0.16))));
       args.push("-map", "0:a?", "-c:v", "libvpx", "-deadline", "realtime", "-quality", "realtime",
         "-cpu-used", "8", "-threads", multiThreaded ? "4" : "1",
+        ...(multiThreaded ? ["-row-mt", "1"] : []),
         "-crf", webmCrf, "-b:v", "0", "-lag-in-frames", "0",
         "-c:a", "libopus", "-b:a", "96k", outputName);
     } else if (target.id === "ogv") {
