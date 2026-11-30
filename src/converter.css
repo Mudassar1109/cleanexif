@@ -32,7 +32,10 @@
 @media (prefers-reduced-motion: reduce) {
   .converter-swap.is-converting > svg { animation: none; }
 }
-.converter-format-picker { position: absolute; top: calc(100% + 12px); left: 50%; width: min(620px, calc(100vw - 34px)); display: flex; flex-direction: column; transform: translateX(-50%); overflow: hidden; border: 1px solid #dce6f2; border-radius: 14px; background: #fff; box-shadow: 0 22px 60px rgba(15, 43, 80, .2); }
+.converter-format-backdrop { position: fixed; inset: 0; z-index: 12000; background: rgba(11, 28, 50, .24); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.converter-format-picker { position: fixed; top: 50%; left: 50%; z-index: 12001; width: min(760px, calc(100vw - 32px)); height: min(590px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; transform: translate(-50%, -50%); overflow: hidden; border: 1px solid #dce6f2; border-radius: 17px; background: #fff; box-shadow: 0 24px 70px rgba(15, 43, 80, .26); }
+.converter-picker-body { display: grid; grid-template-columns: 150px minmax(0,1fr); grid-template-rows: minmax(0,1fr); flex: 1 1 auto; min-height: 0; height: auto; max-height: none; overflow: hidden; }
+.converter-picker-formats { height: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .converter-format-search { min-height: 47px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid #e7edf5; color: #8797ac; }
 .converter-format-search input { width: 100%; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: #223d5f; font: 500 13px Inter,sans-serif; }
 .converter-format-search input::placeholder { color: #98a5b7; }
