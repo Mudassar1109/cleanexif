@@ -8,7 +8,6 @@ main, section, article, aside, nav, footer, header, form { min-width: 0; }
 p, h1, h2, h3, h4, small, b, strong, a { overflow-wrap: anywhere; }
 input, select, textarea { max-width: 100%; min-width: 0; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-button, .button, .account-submit, .account-google, .google-auth-button { min-height: var(--ce-tap); }
 .container { width: min(1160px, calc(100% - 40px)); }
 
 /* New vertical logo must not inherit the old horizontal wordmark widths. */
@@ -19,6 +18,7 @@ button, .button, .account-submit, .account-google, .google-auth-button { min-hei
 
 /* Tablet: avoid narrow side-by-side panels and preserve readable measure. */
 @media (max-width: 1024px) {
+  button, .button, .account-submit, .account-google, .google-auth-button { min-height: var(--ce-tap); }
   .ce-site-header { height: 70px; }
   .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 28px); }
   .hero-copy h1 { font-size: clamp(38px, 4.7vw, 52px); }
@@ -39,6 +39,11 @@ button, .button, .account-submit, .account-google, .google-auth-button { min-hei
   .admin-main { width: min(calc(100% - 36px), 820px); }
 }
 
+/* Keep plan and admin plan cards readable on large phones and compact tablets. */
+@media (max-width: 760px) {
+  .plans-grid, .admin-plan-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Phones. */
 @media (max-width: 640px) {
   :root { --ce-gutter: 15px; }
@@ -48,7 +53,7 @@ button, .button, .account-submit, .account-google, .google-auth-button { min-hei
   .brand { max-width: calc(100% - 54px); }
   .brand-logo-image { width: 78px !important; height: 64px !important; }
   .brand-small .brand-logo-image { width: 78px !important; height: 64px !important; }
-  .ce-mobile-toggle { width: 42px; height: 42px; min-width: 42px; flex: none; margin-left: auto; }
+  .ce-mobile-toggle { width: 46px; height: 46px; min-width: 46px; min-height: 46px; flex: none; margin-left: auto; }
   .ce-nav-links.ce-nav-open {
     position: absolute; top: calc(100% + 1px); left: 10px; right: 10px; z-index: 500;
     max-height: calc(100dvh - 78px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
@@ -168,7 +173,7 @@ button, .button, .account-submit, .account-google, .google-auth-button { min-hei
   .converter-format-picker { position: fixed; top: max(12px, env(safe-area-inset-top)); bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; z-index: 1000; width: calc(100vw - 20px); max-width: 540px; max-height: none; transform: translateX(-50%); border-radius: 17px; box-shadow: 0 24px 80px rgba(9, 30, 58, .28); }
   .converter-format-search { min-height: 54px; padding-inline: 12px; }
   .converter-format-search input { min-height: 48px; font-size: 14px; }
-  .converter-format-search button { width: 36px; height: 36px; flex: none; }
+  .converter-format-search button { width: 46px; height: 46px; min-width: 46px; flex: none; }
   .converter-picker-body { display: flex; flex-direction: column; flex: 1; height: auto; max-height: none; min-height: 0; overflow: hidden; }
   .converter-picker-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; flex: none; padding: 10px; border-right: 0; border-bottom: 1px solid #e8edf5; }
   .converter-picker-categories button { min-height: 44px; justify-content: center; padding: 9px; font-size: 12px; }
@@ -328,7 +333,7 @@ button, .button, .account-submit, .account-google, .google-auth-button { min-hei
   .container { width: calc(100% - 26px); }
   .ce-nav-inner { padding-inline: 12px; }
   .brand-logo-image, .brand-small .brand-logo-image { width: 70px !important; height: 58px !important; }
-  .ce-mobile-toggle { width: 40px; height: 40px; min-width: 40px; }
+  .ce-mobile-toggle { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
   .hero-copy h1 { font-size: clamp(32px, 9vw, 37px); letter-spacing: -1.4px; }
   .workspace-actions { grid-template-columns: minmax(0, 1fr); }
   .workspace-actions .button-primary { grid-column: auto; }
