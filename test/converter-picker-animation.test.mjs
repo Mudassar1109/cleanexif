@@ -78,5 +78,5 @@ test("OGV conversion warns about slower Theora encoding and recommends the realt
 
 test("converter arrow animation respects reduced-motion preferences", () => {
   const css = read("../src/converter.css");
-  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting > svg\s*\{\s*animation:\s*none/);
+  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting > svg,\s*\.converter-progress-message\.is-video,[\s\S]*?animation:\s*none/);
 });
