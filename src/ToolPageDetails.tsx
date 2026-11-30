@@ -1,5 +1,6 @@
 import { CheckCircle2, FileImage, ShieldCheck, Sparkles } from "lucide-react";
 import "./tool-page-details.css";
+import "./mobile-first.css";
 
 type ToolDetailsKey = "gps" | "scanner" | "editor" | "watermark";
 type ToolDetails = {

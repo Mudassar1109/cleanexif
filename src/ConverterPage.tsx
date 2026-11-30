@@ -7,6 +7,7 @@ import {
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { usePlanAccess } from "./planAccess";
 import "./converter.css";
+import "./mobile-first.css";
 
 type MediaMode = "image" | "video";
 type PickerSide = "from" | "to";

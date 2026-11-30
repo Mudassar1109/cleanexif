@@ -15,6 +15,13 @@ const appLinks = [
   { label: "Image & Video Converter", description: "Convert supported image and video formats", href: "/converter", icon: Video }
 ];
 
+export function BrandLockup({ compact = false }: { compact?: boolean }) {
+ return <a className={"brand"+(compact?" brand--compact":"")} href="/" aria-label="CleanExif home">
+  <img className="brand-logo-image" src="/favicon.ico?v=2" alt="" aria-hidden="true" width={48} height={48} decoding="async"/>
+  <span className="brand-wordmark"><span>Clean</span><span className="brand-wordmark-accent">Exif</span></span>
+ </a>;
+}
+
 export function SiteHeader(){
  const [open,setOpen]=useState(false);
  const [moreOpen,setMoreOpen]=useState(false);
@@ -42,7 +49,7 @@ export function SiteHeader(){
  const closeMenus=()=>{setOpen(false);setMoreOpen(false);};
  const isActive=(href:string)=>href==="/#tool"?window.location.pathname==="/"&&window.location.hash==="#tool":window.location.pathname===href;
  return <header className="site-header ce-site-header"><div className="container nav-inner ce-nav-inner">
-  <a className="brand" href="/" aria-label="CleanExif home"><img className="brand-logo-image" src="/cleanexif-logo-v2.svg" alt="CleanExif"/></a>
+  <BrandLockup />
   <button ref={toggleRef} className="ce-mobile-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
   <nav ref={navRef} id="cleanexif-main-navigation" className={"ce-nav-links"+(open?" ce-nav-open":"")} aria-label="Main navigation">
    <div className={"ce-more-apps-wrap"+(moreOpen?" is-open":"")}>
@@ -66,5 +73,5 @@ export function SiteHeader(){
  </div></header>;
 }
 export function SiteFooter(){
- return <footer className="ce-site-footer"><div className="container ce-footer-inner"><span>© 2026 CleanExif</span><nav aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></nav></div></footer>;
+ return <footer className="ce-site-footer"><div className="container ce-footer-inner"><div className="ce-footer-brand"><BrandLockup compact/><span>© 2026 CleanExif</span></div><nav aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></nav></div></footer>;
 }

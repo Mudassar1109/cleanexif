@@ -56,8 +56,8 @@
 @media(max-width:760px){.brand{gap:10px}.brand-mark{width:39px;height:39px}.brand-name{font-size:23px}.brand-tagline{font-size:6px;letter-spacing:1.7px}}
 
 /* Official horizontal CleanExif wordmark */
-.brand{display:inline-flex;align-items:center;gap:0;flex-shrink:0}.brand-logo-image{display:block;width:236px;height:auto;max-width:100%}.brand-small .brand-logo-image{width:190px}
-@media(max-width:760px){.brand-logo-image{width:205px}.brand-small .brand-logo-image{width:175px}}
+.brand{display:inline-flex;align-items:center;gap:0;flex-shrink:0}.brand-logo-image{display:block;width:86px;height:71px;max-width:none;object-fit:contain}.brand-small .brand-logo-image{width:86px;height:71px}
+@media(max-width:760px){.brand-logo-image{width:80px;height:66px}.brand-small .brand-logo-image{width:80px;height:66px}}
 
 
 /* Premium motion system — restrained, responsive, and reduced-motion safe */
@@ -106,7 +106,7 @@
 /* Dedicated full-screen interactive product walkthrough */
 .demo-page{min-height:100vh;background:#f7f9fd;color:#111d34}
 .demo-header{height:76px;padding:0 clamp(20px,6vw,96px);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);border-bottom:1px solid #e6edf7;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.demo-header .brand-logo-image{width:142px;height:auto}
+.demo-header .brand-logo-image{width:76px;height:63px;object-fit:contain}
 .demo-back,.demo-bottom-link a{display:inline-flex;align-items:center;gap:9px;color:#284466;text-decoration:none;font-size:13px;font-weight:650}
 .demo-back svg{transform:rotate(180deg)}
 .demo-label,.demo-stage-top{font-size:10px;letter-spacing:.12em;font-weight:800;color:#52708f}
@@ -171,7 +171,7 @@
 .demo-bottom-link a{color:#1266d7}
 @keyframes demo-live{0%,100%{box-shadow:0 0 0 4px rgba(32,185,129,.12)}50%{box-shadow:0 0 0 7px rgba(32,185,129,.02)}}
 @keyframes demo-scan{0%{top:4%;opacity:.2}50%{opacity:1}100%{top:96%;opacity:.2}}
-@media(max-width:760px){.demo-header{height:64px;padding:0 16px}.demo-header .brand-logo-image{width:112px}.demo-label{font-size:8px}.demo-main{padding:42px 0 36px;width:calc(100% - 28px)}.demo-stage-body{grid-template-columns:1fr;padding:16px;gap:20px}.demo-photo{height:220px}.demo-console h2{font-size:22px}.demo-console>p{min-height:0}.demo-controls{padding:16px;display:grid}.demo-timeline{justify-content:center}.demo-control-buttons{display:grid;grid-template-columns:1fr 1fr}.demo-control-buttons .button{justify-content:center}.demo-control-buttons .button-primary{grid-column:span 2;grid-row:1}.demo-intro p{font-size:13px}.demo-stage-top{padding:0 16px;font-size:9px}}
+@media(max-width:760px){.demo-header{height:64px;padding:0 16px}.demo-header .brand-logo-image{width:70px;height:58px}.demo-label{font-size:8px}.demo-main{padding:42px 0 36px;width:calc(100% - 28px)}.demo-stage-body{grid-template-columns:1fr;padding:16px;gap:20px}.demo-photo{height:220px}.demo-console h2{font-size:22px}.demo-console>p{min-height:0}.demo-controls{padding:16px;display:grid}.demo-timeline{justify-content:center}.demo-control-buttons{display:grid;grid-template-columns:1fr 1fr}.demo-control-buttons .button{justify-content:center}.demo-control-buttons .button-primary{grid-column:span 2;grid-row:1}.demo-intro p{font-size:13px}.demo-stage-top{padding:0 16px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.demo-live-dot,.scan-step-1,.scan-step-2{animation:none}.demo-scan-line{display:none}}
 \n
 /* Optional bulk copyright watermark controls */
