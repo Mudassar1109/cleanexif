@@ -63,9 +63,10 @@ test("tool directory has explicit desktop, tablet and phone column rules", () =>
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.tool-directory-grid\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 });
 
-test("phone layout prevents the new vertical logo from taking the old wordmark width", () => {
+test("phone brand lockup keeps the icon compact and the text wordmark readable", () => {
   const css = read("../src/mobile-first.css");
-  assert.match(css, /width: 78px !important/);
-  assert.match(css, /height: 64px !important/);
-  assert.match(css, /width: 70px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\\s\\S]*?\.brand-logo-image\s*\{[^}]*width: 36px !important/);
+  assert.match(css, /\.brand-wordmark\s*\{\s*font-size: 19px/);
+  assert.match(css, /@media \(max-width: 390px\)[\\s\\S]*?\.brand-logo-image\s*\{[^}]*width: 34px !important/);
+  assert.match(css, /\.brand-wordmark\s*\{\s*font-size: 18px/);
 });
