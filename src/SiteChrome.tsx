@@ -42,7 +42,7 @@ export function SiteHeader(){
  const closeMenus=()=>{setOpen(false);setMoreOpen(false);};
  const isActive=(href:string)=>href==="/#tool"?window.location.pathname==="/"&&window.location.hash==="#tool":window.location.pathname===href;
  return <header className="site-header ce-site-header"><div className="container nav-inner ce-nav-inner">
-  <a className="brand" href="/" aria-label="CleanExif home"><img className="brand-logo-image" src="/cleanexif-logo-v2.svg" alt="CleanExif"/></a>
+  <a className="brand" href="/" aria-label="CleanExif home"><img className="brand-logo-image" src="/cleanexif-logo.png" alt="CleanExif" decoding="async"/></a>
   <button ref={toggleRef} className="ce-mobile-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
   <nav ref={navRef} id="cleanexif-main-navigation" className={"ce-nav-links"+(open?" ce-nav-open":"")} aria-label="Main navigation">
    <div className={"ce-more-apps-wrap"+(moreOpen?" is-open":"")}>
