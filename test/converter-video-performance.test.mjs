@@ -30,6 +30,7 @@ test("WebM and H.264 video presets prioritize realtime encoding", () => {
   assert.match(page, /"-deadline", "realtime"/);
   assert.match(page, /"-quality", "realtime"/);
   assert.match(page, /"-cpu-used", "8"/);
+  assert.match(page, /\.\.\.\(multiThreaded \? \["-row-mt", "1"\] : \[\]\)/);
   assert.match(page, /"-lag-in-frames", "0"/);
   assert.match(page, /"-preset", "ultrafast"/);
   assert.match(page, /"-tune", "zerolatency"/);
