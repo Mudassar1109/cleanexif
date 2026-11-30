@@ -3,6 +3,7 @@ import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole } fro
 import {cleanexifSupabase,usePlanAccess} from "./planAccess";
 import { getPlanPresentation, WORKING_TOOLS } from "./planPresentation";
 import "./plans.css";
+import "./mobile-first.css";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 
 const WA="https://wa.me/923197013743";

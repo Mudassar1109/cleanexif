@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import "./info-pages.css";
+import "./mobile-first.css";
 
 export type InfoPageType = "how-it-works" | "privacy" | "faq";
 
