@@ -48,6 +48,32 @@ test("center swap arrows animate only while a conversion is running", () => {
   assert.match(css, /@keyframes converter-swap-cycle/);
 });
 
+test("video conversion listens to FFmpeg progress and removes the listener after transcoding", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /engine\.on\("progress", handleVideoProgress\)/);
+  assert.match(page, /engine\.off\("progress", handleVideoProgress\)/);
+  assert.match(page, /Math\.max\(0, Math\.min\(0\.99, progress\)\)/);
+  assert.match(page, /Approx\. \+ Math\.round\(videoProgress \* 100\)/);
+});
+
+test("video conversion shows a real elapsed timer and an indeterminate fallback instead of fake percentages", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const css = read("../src/converter.css");
+  assert.match(page, /elapsedLabel\(elapsedSeconds\)/);
+  assert.match(page, /videoProgress !== null \? "Approx\."/);
+  assert.match(page, /converter-video-progress-track is-indeterminate/);
+  assert.match(page, /window\.setInterval\(updateElapsed, 1000\)/);
+  assert.match(css, /\.converter-video-progress-track\.is-indeterminate > span/);
+});
+
+test("OGV conversion warns about slower Theora encoding and recommends the realtime WebM preset", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /selectedTo\.id === "ogv"/);
+  assert.match(page, /OGV uses Theora video encoding/);
+  assert.match(page, /try WebM \(uses a real-time encoding preset\)/);
+  assert.match(page, /single-thread WebAssembly worker/);
+});
+
 test("converter arrow animation respects reduced-motion preferences", () => {
   const css = read("../src/converter.css");
   assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting > svg\s*\{\s*animation:\s*none/);
