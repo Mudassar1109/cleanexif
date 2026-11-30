@@ -11,7 +11,8 @@ test("converter uses the multithread FFmpeg core only when cross-origin isolatio
   assert.match(page, /typeof SharedArrayBuffer !== "undefined"/);
   assert.match(page, /navigator\.hardwareConcurrency >= 4/);
   assert.match(page, /deviceMemory === undefined \|\| deviceMemory >= 4/);
-  assert.match(page, /@ffmpeg\/core-mt@0\.12\.10\/dist\/esm/);
+  assert.match(page, /packageName = multiThreaded \? "@ffmpeg\/core-mt" : "@ffmpeg\/core"/);
+  assert.match(page, /packageName \+ "@0\.12\.10\/dist\/esm"/);
   assert.match(page, /ffmpeg-core\.worker\.js/);
   assert.match(page, /mode: "single-threaded"/);
   assert.ok(vercel.headers.some((entry) =>
