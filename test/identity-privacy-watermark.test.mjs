@@ -32,6 +32,8 @@ test("expiry synchronization is idempotent and has an optional pg_cron schedule"
 test("watermark batches retain successful files and report individual failures", () => {
   assert.match(app, /const \[exportFailures, setExportFailures\]/);
   assert.match(app, /failedFiles\.push\(/);
+  assert.match(app, /const usedZipNames = new Set<string>\(\)/);
+  assert.match(app, /uniqueZipFilename\("watermarked-" \+ item\.file\.name, usedZipNames\)/);
   assert.match(app, /zip\.remove\(entryName\)/);
   assert.match(app, /Files skipped \(/);
   assert.match(app, /Review the failed-file report below/);
