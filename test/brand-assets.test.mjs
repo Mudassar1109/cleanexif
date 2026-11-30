@@ -14,11 +14,12 @@ test("all shared site headers use the new CleanExif logo asset", () => {
 test("new favicon and social preview use the updated CleanExif branding", () => {
   const html = read("../index.html");
   const favicon = read("../public/favicon.svg");
-  assert.match(html, /favicon\.svg\?v=3/);
+  assert.match(html, /cleanexif-favicon-192\.png\?v=1/);
+  assert.match(html, /rel="apple-touch-icon" href="\/cleanexif-favicon-192\.png\?v=1"/);
   assert.match(html, /property="og:image" content="https:\/\/cleanexif\.vercel\.app\/cleanexif-logo\.png"/);
   assert.match(html, /name="twitter:image" content="https:\/\/cleanexif\.vercel\.app\/cleanexif-logo\.png"/);
-  assert.match(favicon, /viewBox="132 0 433 440"/);
-  assert.match(favicon, /href="\/cleanexif-logo\.png"/);
+  assert.match(favicon, /viewBox="0 0 192 192"/);
+  assert.match(favicon, /href="\/cleanexif-favicon-192\.png"/);
 });
 
 test("logo asset is a valid PNG with a transparent channel", () => {

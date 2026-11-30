@@ -8,6 +8,7 @@ import "./admin.css";
 import "./responsive.css";
 import "./site-polish.css";
 import "./more-apps-tools.css";
+import "./mobile-first.css";
 
 const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
 
