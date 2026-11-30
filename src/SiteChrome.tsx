@@ -17,7 +17,7 @@ const appLinks = [
 
 export function BrandLockup({ compact = false }: { compact?: boolean }) {
  return <a className={"brand"+(compact?" brand--compact":"")} href="/" aria-label="CleanExif home">
-  <img className="brand-logo-image" src="/cleanexif-favicon-192.png?v=2" alt="" aria-hidden="true" width={48} height={48} decoding="async"/>
+  <img className="brand-logo-image" src="/favicon.ico?v=2" alt="" aria-hidden="true" width={48} height={48} decoding="async"/>
   <span className="brand-wordmark"><span>Clean</span><span className="brand-wordmark-accent">Exif</span></span>
  </a>;
 }
