@@ -758,3 +758,9 @@ strong, b,
     line-height: 1.9;
   }
 }
+
+
+/* Homepage cards describe the actual working CleanExif tools */
+.tool-directory-formats{display:block;margin-top:9px;color:#6686a9;font-size:9px;font-weight:800;line-height:1.45;letter-spacing:.02em}
+.tool-directory-footnote{max-width:850px;margin:17px auto 0;color:#8494a8;font-size:9px;line-height:1.65;text-align:center}
+@media(max-width:620px){.tool-directory-footnote{text-align:left;margin-top:13px}}

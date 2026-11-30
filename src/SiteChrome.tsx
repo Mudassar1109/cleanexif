@@ -56,9 +56,9 @@ export function SiteHeader(){
       </a>;})}
     </div>}
    </div>
-   <a href="/#how-it-works" onClick={closeMenus}>How it works</a>
-   <a href="/#privacy" onClick={closeMenus}>Privacy</a>
-   <a href="/#faq" onClick={closeMenus}>FAQ</a>
+   <a href="/how-it-works" onClick={closeMenus}>How it works</a>
+   <a href="/privacy" onClick={closeMenus}>Privacy</a>
+   <a href="/faq" onClick={closeMenus}>FAQ</a>
    <a href="/plans" onClick={closeMenus}>Plans</a>
    <a className="button button-primary ce-nav-cta" href="/#tool" onClick={closeMenus}>Start cleaning <ArrowRight size={15}/></a>
    <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense>
