@@ -1213,7 +1213,9 @@ export default function ConverterPage() {
             <div className="converter-output-preview-media">
               {mode === "image" || selectedTo.id === "gif"
                 ? <img src={outputUrl} alt="Converted file preview"/>
-                : <video src={outputUrl} controls playsInline aria-label="Converted video preview"/>}
+                : selectedTo.id === "ogv"
+                  ? <div className="converter-output-preview-fallback" role="status"><b>OGV file is ready to download</b><span>Many browsers cannot preview Theora video. Download the file and open it in a compatible media player.</span></div>
+                  : <video src={outputUrl} controls playsInline aria-label="Converted video preview"/>}
             </div>
             <div><b>Converted preview</b><span>{fileStem(file?.name ?? "file") + "." + selectedTo.ext} · {bytesLabel(output.size)}</span></div>
           </div>}
@@ -1221,7 +1223,7 @@ export default function ConverterPage() {
           <div className="converter-controls">
             <div className="converter-quality-control">
               <div><b>Quality</b><span>{mode === "video" && selectedTo.id === "gif" ? "Optimized GIF output" : quality + "%"}</span></div>
-              <input type="range" min="45" max="100" step="1" value={quality} onChange={event => setQuality(Number(event.target.value))} disabled={mode === "video" && selectedTo.id === "gif"}/>
+              <input type="range" aria-label="Output quality" min="45" max="100" step="1" value={quality} onChange={event => setQuality(Number(event.target.value))} disabled={mode === "video" && selectedTo.id === "gif"}/>
               <small>Higher quality may create larger files. PNG export ignores this setting.</small>
             </div>
             <div className="converter-action-area">
