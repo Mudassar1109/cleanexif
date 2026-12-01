@@ -428,7 +428,10 @@ async function convertVideoWithNativeWebM(
             if (resources.recorder?.state === "recording") resources.recorder.stop();
           }, { once: true });
 
-          activeRecorder.start(500);
+          // Finalize one complete WebM container on stop. A 500 ms timeslice can
+          // leave fragmented output with unknown duration and delayed audio start
+          // in Chromium; a single final blob also avoids repeated chunk flushes.
+          activeRecorder.start();
           onStage?.("Encoding WebM with your browser's native video engine");
         } catch (error) {
           fail(error instanceof Error ? error : new Error(String(error)));
