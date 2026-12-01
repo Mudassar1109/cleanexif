@@ -229,3 +229,9 @@ html body .app-shell .upload-actions a.button.button-demo {
 html body .demo-page .demo-console-head .demo-status {
   color: #21684f !important;
 }
+
+
+/* Mobile demo step note also needs the same readable contrast. */
+html body .demo-page .demo-log > div > small {
+  color: #455b75 !important;
+}
