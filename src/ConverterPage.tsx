@@ -163,6 +163,9 @@ function getVideoErrorMessage(error: unknown, logs: string[]): string {
   if (/unknown decoder|decoder .*not found/i.test(message)) {
     return "The selected video uses a codec that this browser engine cannot decode. Try exporting the source video as H.264 MP4 first.";
   }
+  if (/function signature mismatch|cannot read properties of undefined.*startsWith|worker.*sent an error|runtimeerror/i.test(message)) {
+    return "The browser video worker stopped unexpectedly. CleanExif has reset the video engine; please retry this conversion. If it repeats, try MP4 output or a fresh browser tab.";
+  }
   if (!message) message = "The video engine stopped without returning an error detail.";
   return "Video conversion failed: " + message.replace(/\s+/g, " ").slice(0, 260);
 }
@@ -990,6 +993,17 @@ export default function ConverterPage() {
       }
       setMessage("Conversion complete. Download your new " + selectedTo.label + " file.", "success");
     } catch (error) {
+      if (mode === "video" && engineRef.current) {
+        // A failed FFmpeg worker must not be reused by the next format attempt.
+        // Reset the worker and its Blob URLs so a retry starts with a clean engine.
+        try { engineRef.current.terminate(); } catch { /* worker may already be terminated */ }
+        engineRef.current = null;
+        utilitiesRef.current = null;
+        engineModeRef.current = "single-threaded";
+        engineAssetUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+        engineAssetUrlsRef.current = [];
+        setVideoEngineMode(null);
+      }
       setMessage(mode === "video"
         ? getVideoErrorMessage(error, lastFFmpegLogsRef.current)
         : error instanceof Error ? error.message : String(error), "error");
