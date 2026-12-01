@@ -124,7 +124,7 @@ export default function PaymentPage() {
             aria-pressed={selectedMethodId === method.id} disabled={!method.available}
             onClick={() => setSelectedMethodId(method.id)}>
             <span className="payment-method-mark"><WalletCards size={18} /></span>
-            <span className="payment-method-copy"><b>{method.name}</b><small>{method.available ? method.recipient : "Temporary QR — permanent QR required"}</small></span>
+            <span className="payment-method-copy"><b>{method.name}</b><small>{method.recipient}{!method.available ? " · Temporary QR" : ""}</small></span>
             {method.available ? <ChevronRight size={17} /> : <span className="payment-coming-soon">Unavailable</span>}
           </button>)}
         </div>
