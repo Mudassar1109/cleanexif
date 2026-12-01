@@ -592,3 +592,8 @@
 .plans-payment-guidance strong{color:#2c567b}
 @media(max-width:900px){.plans-payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.plans-payment-section{margin-top:28px;padding:19px 14px;border-radius:16px}.plans-payment-grid{grid-template-columns:1fr;gap:11px}.plans-payment-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,42%);align-items:center;gap:12px;padding:12px}.plans-payment-recipient{min-height:0}.plans-payment-qr{margin:0;padding:6px}.plans-payment-qr>span{margin-top:4px;font-size:8px}.plans-payment-guidance{padding:12px}.plans-payment-guidance p{font-size:10px}}
+
+
+/* USD plan prices include a daily-cached indicative PKR equivalent */
+.pricing-price-current .pricing-pkr-equivalent{display:block;flex-basis:100%;margin-top:-2px;color:#126a9e;font-size:10px;font-weight:800;line-height:1.5;letter-spacing:0}
+@media(max-width:650px){.pricing-price-current .pricing-pkr-equivalent{font-size:10px}}
