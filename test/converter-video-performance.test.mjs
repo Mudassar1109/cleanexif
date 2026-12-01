@@ -100,7 +100,7 @@ test("FFmpeg's bundled module worker is served with the converter COEP policy", 
 test("WebM uses native browser recording when MediaRecorder and captureStream are available", () => {
   const page = read("../src/ConverterPage.tsx");
   assert.match(page, /function canUseNativeWebM\(\)/);
-  assert.match(page, /MediaRecorder\.isTypeSupported\("video\\/webm;codecs=vp8"\)/);
+  assert.ok(page.includes('MediaRecorder.isTypeSupported("video/webm;codecs=vp8")'));
   assert.match(page, /function convertVideoWithNativeWebM\(/);
   assert.match(page, /capture\.call\(video\)/);
   assert.match(page, /new MediaRecorder\(stream/);
