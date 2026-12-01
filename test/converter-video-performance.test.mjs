@@ -140,3 +140,43 @@ test("unsupported WebM browsers keep MP4 as the safe target even when the input 
   assert.match(page, /item\.id !== source\.id \|\| \(mode === "video" && item\.id === "mp4"\)/);
   assert.match(page, /canUseNativeWebM\(\) \? "webm" : "mp4"/);
 });
+
+
+test("H.264 uses one encoder thread on the multi-thread WASM core to avoid function signature crashes", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const h264Start = page.indexOf('" -map"'); // Keep the assertion scoped to the H.264 argument block below.
+  const encoderStart = page.indexOf('args.push("-map", "0:a?", "-c:v", "libx264"');
+  const encoderEnd = page.indexOf('if (target.id === "mp4")', encoderStart);
+  assert.ok(encoderStart >= 0);
+  assert.ok(encoderEnd > encoderStart);
+  const h264Args = page.slice(encoderStart, encoderEnd);
+  assert.match(h264Args, /"-threads", "1"/);
+  assert.doesNotMatch(h264Args, /multiThreaded/);
+  assert.ok(h264Start === -1 || h264Start < 0);
+});
+
+test("video progress steps prioritize encoding over the word engine and retain all completed checks", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const resolverStart = page.indexOf("function getVideoProgressStep");
+  const resolverEnd = page.indexOf("function getVideoErrorMessage", resolverStart);
+  assert.ok(resolverStart >= 0 && resolverEnd > resolverStart);
+  const resolver = page.slice(resolverStart, resolverEnd);
+  assert.match(resolver, /if \(completed\) return 4/);
+  assert.match(resolver, /finaliz\|checking.*return 3/);
+  assert.ok(resolver.indexOf("/encod|convert/") < resolver.indexOf("/engine|download|initializ/"));
+  assert.match(page, /const isVideoComplete = mode === "video" && !busy && Boolean\(output\)/);
+  assert.match(page, /getVideoProgressStep\(stage, isVideoComplete\)/);
+  assert.match(page, /100% complete/);
+  assert.match(page, /isVideoComplete \? <CheckCircle2/);
+  assert.match(page, /busy \|\| isVideoComplete/);
+  assert.match(page, /all four conversion stages are complete/);
+});
+
+test("native WebM encoding stage advances to Convert rather than staying on Engine", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /Encoding WebM with your browser's native video engine/);
+  const resolverStart = page.indexOf("function getVideoProgressStep");
+  const resolverEnd = page.indexOf("function getVideoErrorMessage", resolverStart);
+  const resolver = page.slice(resolverStart, resolverEnd);
+  assert.ok(resolver.indexOf("/encod|convert/") < resolver.indexOf("/engine|download|initializ/"));
+});
