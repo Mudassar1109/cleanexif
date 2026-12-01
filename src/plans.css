@@ -597,3 +597,5 @@
 /* USD plan prices include a daily-cached indicative PKR equivalent */
 .pricing-price-current .pricing-pkr-equivalent{display:block;flex-basis:100%;margin-top:-2px;color:#126a9e;font-size:10px;font-weight:800;line-height:1.5;letter-spacing:0}
 @media(max-width:650px){.pricing-price-current .pricing-pkr-equivalent{font-size:10px}}
+
+.plans-fx-rate-note{max-width:920px;margin:12px auto 0;color:#7e91a7;font-size:9px;line-height:1.6;text-align:center}
