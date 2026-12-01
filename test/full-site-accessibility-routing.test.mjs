@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("Vercel does not rewrite unknown paths to the homepage", async () => {
+  const config = JSON.parse(await read("../vercel.json"));
+  assert.equal(config.rewrites, undefined);
+  const notFound = await read("../public/404.html");
+  assert.match(notFound, /name="robots" content="noindex, nofollow"/);
+  assert.match(notFound, /404 · PAGE NOT FOUND/);
+});
+
+test("unknown client-side routes render a dedicated not-found page", async () => {
+  const app = await read("../src/App.tsx");
+  assert.match(app, /function NotFoundPage\(\)/);
+  assert.match(app, /if \(legalPath !== ""\) return <NotFoundPage \/>/);
+});
+
+test("the video quality slider has an accessible name", async () => {
+  const converter = await read("../src/ConverterPage.tsx");
+  assert.match(converter, /type="range" aria-label="Output quality"/);
+});
+
+test("OGV previews explain browser playback limitations without showing a broken player", async () => {
+  const converter = await read("../src/ConverterPage.tsx");
+  assert.match(converter, /converter-output-preview-fallback/);
+  assert.match(converter, /Many browsers cannot preview Theora video/);
+});
+
+test("WhatsApp support is placed inside a named complementary landmark", async () => {
+  const component = await read("../src/WhatsAppFloat.tsx");
+  assert.match(component, /<aside className="whatsapp-support-landmark" aria-label="CleanExif support">/);
+  assert.match(component, /<\/aside>/);
+});
+
+test("site-wide accessibility overrides are loaded after mobile styles", async () => {
+  const entry = await read("../src/main.tsx");
+  assert.match(entry, /import "\.\/accessibility-fixes\.css"/);
+  const css = await read("../src/accessibility-fixes.css");
+  assert.match(css, /#455b75/);
+});
