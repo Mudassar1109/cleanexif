@@ -107,7 +107,8 @@ test("WebM uses native browser recording when MediaRecorder and captureStream ar
   assert.match(page, /video\.muted = true/);
   assert.match(page, /video\.play\(\)/);
   assert.match(page, /video\.currentTime \/ duration/);
-  assert.match(page, /selectedTo\.id === "webm" && canUseNativeWebM\(\)/);
+  assert.match(page, /selectedTo\.id === "webm"/);
+  assert.match(page, /if \(!canUseNativeWebM\(\)\)/);
   assert.match(page, /Encoding WebM with your browser's native video engine/);
 });
 
