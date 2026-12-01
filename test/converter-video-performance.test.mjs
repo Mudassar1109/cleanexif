@@ -27,6 +27,10 @@ test("converter uses the multithread FFmpeg core only when cross-origin isolatio
     entry.headers.some((header) => header.key === "Cross-Origin-Embedder-Policy" && header.value === "require-corp")
   ));
   assert.ok(vercel.headers.some((entry) =>
+    entry.source === "/assets/(.*)" &&
+    entry.headers.some((header) => header.key === "Cross-Origin-Embedder-Policy" && header.value === "require-corp")
+  ));
+  assert.ok(vercel.headers.some((entry) =>
     entry.source === "/(.*)" &&
     entry.headers.some((header) => header.key === "Cross-Origin-Opener-Policy" && header.value === "same-origin")
   ));
@@ -81,4 +85,13 @@ test("video progress UI distinguishes engine download from encoding and shows an
   assert.match(css, /\.converter-video-step\.is-active/);
   assert.match(css, /converter-progress-shimmer/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+
+test("FFmpeg's bundled module worker is served with the converter COEP policy", () => {
+  const vercel = JSON.parse(read("../vercel.json"));
+  const workerHeaders = vercel.headers.find((entry) => entry.source === "/assets/(.*)")?.headers ?? [];
+  assert.ok(workerHeaders.some((header) =>
+    header.key === "Cross-Origin-Embedder-Policy" && header.value === "require-corp"
+  ));
 });
