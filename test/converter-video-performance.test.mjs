@@ -118,3 +118,12 @@ test("native WebM output falls back to FFmpeg when browser recording is unavaila
   assert.ok(nativeBranch >= 0);
   assert.ok(ffmpegBranch > nativeBranch);
 });
+
+
+test("native WebM recording is finalized as one complete container", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /activeRecorder\\.start\\(\\)/);
+  assert.match(page, /Finalize one complete WebM container on stop/);
+  assert.match(page, /unknown duration and delayed audio start/);
+  assert.doesNotMatch(page, /activeRecorder\\.start\\(500\\)/);
+});
