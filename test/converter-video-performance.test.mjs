@@ -111,12 +111,17 @@ test("WebM uses native browser recording when MediaRecorder and captureStream ar
   assert.match(page, /Encoding WebM with your browser's native video engine/);
 });
 
-test("native WebM output falls back to FFmpeg when browser recording is unavailable", () => {
+test("WebM is only selectable when native VP8 recording is supported and never uses the unstable WASM fallback", () => {
   const page = read("../src/ConverterPage.tsx");
-  const nativeBranch = page.indexOf("selectedTo.id === \"webm\" && canUseNativeWebM()");
+  assert.match(page, /format\.id !== "webm" \|\| canUseNativeWebM\(\)/);
+  assert.match(page, /canUseNativeWebM\(\) \? videoDefaultTarget : "mp4"/);
+  assert.match(page, /canUseNativeWebM\(\) \? "webm" : "mp4"/);
+  assert.match(page, /Unavailable in this browser/);
+  assert.match(page, /WebM output requires native VP8 recording in this browser/);
+  const webmBranch = page.indexOf('} else if (selectedTo.id === "webm") {');
   const ffmpegBranch = page.indexOf("const { engine, utilities, mode: engineMode } = await ensureVideoEngine()");
-  assert.ok(nativeBranch >= 0);
-  assert.ok(ffmpegBranch > nativeBranch);
+  assert.ok(webmBranch >= 0);
+  assert.ok(ffmpegBranch > webmBranch);
 });
 
 
