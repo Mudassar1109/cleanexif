@@ -123,6 +123,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     </button>}
   </article>;
  })}{!displayPlans.length&&<p className="plans-note">No plans are currently available. Please contact support.</p>}</section>
+ {fxRate&&<p className="plans-fx-rate-note">Indicative USD/PKR reference rate: 1 USD = PKR {fxRate.rate.toFixed(2)} · {fxRate.date} · {fxRate.source}. The final PKR amount is confirmed before payment.</p>}
  <section className="plans-working-tools">
    <div className="plans-section-heading"><span className="eyebrow">WHAT IS INCLUDED</span><h2>Tools that are working today</h2><p>Plan credits apply only to features currently available in CleanExif.</p></div>
    <div className="plans-working-grid">{WORKING_TOOLS.map(tool=><article className="plans-working-card" key={tool.name}>
