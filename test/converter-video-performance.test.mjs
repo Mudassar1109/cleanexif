@@ -169,7 +169,7 @@ test("video progress steps prioritize encoding over the word engine and retain a
   assert.match(page, /100% complete/);
   assert.match(page, /isVideoComplete \? <CheckCircle2/);
   assert.match(page, /busy \|\| isVideoComplete/);
-  assert.match(page, /all four conversion stages are complete/);
+  assert.match(page, /All four conversion stages are complete/);
 });
 
 test("native WebM encoding stage advances to Convert rather than staying on Engine", () => {
