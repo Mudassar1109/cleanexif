@@ -355,6 +355,7 @@ async function convertVideoWithNativeWebM(
   onStage?.("Preparing browser WebM encoder");
   video.preload = "auto";
   video.playsInline = true;
+  video.muted = true;
   video.src = objectUrl;
 
   try {
