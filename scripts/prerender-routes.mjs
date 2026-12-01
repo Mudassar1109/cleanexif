@@ -8,6 +8,7 @@ export const routeMetadata = [
   { path: "privacy", title: "Your Privacy at CleanExif | Local Browser Processing", description: "Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources." },
   { path: "faq", title: "CleanExif FAQ | Tools, Formats, Credits and Privacy", description: "Find answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor and Converter." },
   { path: "plans", title: "CleanExif Pricing | Free, Pro and Business Plans", description: "Compare CleanExif Free, Pro and Business plans, including daily image credits, batch sizes and file limits." },
+  { path: "payment", title: "Complete Your CleanExif Payment", description: "Choose a CleanExif paid plan, select an available local QR payment method and send payment proof for manual activation.", noindex: true },
   { path: "converter", title: "Image & Video Converter | CleanExif", description: "Convert supported image and video formats locally in your browser. No media uploads to CleanExif." },
   { path: "watermark", title: "Free Online Image Watermark Maker | CleanExif", description: "Add repeating text watermarks to supported images in your browser. Keep your original photo unchanged." },
   { path: "gps-remover", title: "Remove GPS Location from Photos Online | CleanExif", description: "Inspect and remove common GPS and EXIF metadata from JPEG, PNG and WebP images locally in your browser." },
