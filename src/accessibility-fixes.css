@@ -198,3 +198,34 @@ html body a.button.button-demo {
 html body .demo-page .demo-console-head .demo-status {
   color: #21684f !important;
 }
+
+
+/* Final page-specific WCAG AA fixes from the 24-route preview audit. */
+html body .account-story-points > div > span > small,
+html body .info-privacy-grid > article > div > p,
+html body .app-shell .upload-card-bottom > span,
+html body .app-shell .floating-meta .meta-chip,
+html body .app-shell .upload-actions a.button.button-demo,
+html body .app-shell .daily-quota-card b,
+html body .app-shell .daily-quota-card strong,
+html body .app-shell .daily-quota-card small,
+html body .app-shell .daily-quota-card > a,
+html body .demo-page .demo-stage-top > span,
+html body .demo-page .demo-console-head > div > b,
+html body .demo-page .demo-console-head > div > small,
+html body .demo-page .demo-console > p,
+html body .demo-page .demo-metadata-grid span,
+html body .demo-page .demo-metadata-grid b,
+html body .demo-page .button-secondary.button {
+  color: #455b75 !important;
+}
+
+html body .app-shell .daily-quota-card strong,
+html body .app-shell .daily-quota-card > a,
+html body .app-shell .upload-actions a.button.button-demo {
+  color: #24578e !important;
+}
+
+html body .demo-page .demo-console-head .demo-status {
+  color: #21684f !important;
+}
