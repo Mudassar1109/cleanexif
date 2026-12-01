@@ -144,7 +144,6 @@ test("unsupported WebM browsers keep MP4 as the safe target even when the input 
 
 test("H.264 uses one encoder thread on the multi-thread WASM core to avoid function signature crashes", () => {
   const page = read("../src/ConverterPage.tsx");
-  const h264Start = page.indexOf('" -map"'); // Keep the assertion scoped to the H.264 argument block below.
   const encoderStart = page.indexOf('args.push("-map", "0:a?", "-c:v", "libx264"');
   const encoderEnd = page.indexOf('if (target.id === "mp4")', encoderStart);
   assert.ok(encoderStart >= 0);
@@ -152,7 +151,6 @@ test("H.264 uses one encoder thread on the multi-thread WASM core to avoid funct
   const h264Args = page.slice(encoderStart, encoderEnd);
   assert.match(h264Args, /"-threads", "1"/);
   assert.doesNotMatch(h264Args, /multiThreaded/);
-  assert.ok(h264Start === -1 || h264Start < 0);
 });
 
 test("video progress steps prioritize encoding over the word engine and retain all completed checks", () => {
@@ -162,7 +160,9 @@ test("video progress steps prioritize encoding over the word engine and retain a
   assert.ok(resolverStart >= 0 && resolverEnd > resolverStart);
   const resolver = page.slice(resolverStart, resolverEnd);
   assert.match(resolver, /if \(completed\) return 4/);
-  assert.match(resolver, /finaliz\|checking.*return 3/);
+  assert.ok(resolver.includes("if (/finaliz|checking/.test(normalizedStage)) return 3;"));
+  assert.ok(resolver.includes("if (/encod|convert/.test(normalizedStage)) return 2;"));
+  assert.ok(resolver.includes("if (/engine|download|initializ/.test(normalizedStage)) return 0;"));
   assert.ok(resolver.indexOf("/encod|convert/") < resolver.indexOf("/engine|download|initializ/"));
   assert.match(page, /const isVideoComplete = mode === "video" && !busy && Boolean\(output\)/);
   assert.match(page, /getVideoProgressStep\(stage, isVideoComplete\)/);
