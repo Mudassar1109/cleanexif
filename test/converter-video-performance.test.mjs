@@ -133,3 +133,10 @@ test("native WebM recording is finalized as one complete container", () => {
   assert.ok(page.includes("unknown duration and delayed audio start"));
   assert.ok(!page.includes("activeRecorder.start(500)"));
 });
+
+
+test("unsupported WebM browsers keep MP4 as the safe target even when the input is already MP4", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /item\.id !== source\.id \|\| \(mode === "video" && item\.id === "mp4"\)/);
+  assert.match(page, /canUseNativeWebM\(\) \? "webm" : "mp4"/);
+});
