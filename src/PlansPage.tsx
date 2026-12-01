@@ -1,5 +1,5 @@
 import { useEffect,useState,type FormEvent } from "react";
-import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole } from "lucide-react";
+import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole,QrCode } from "lucide-react";
 import {cleanexifSupabase,usePlanAccess} from "./planAccess";
 import { getPlanPresentation, WORKING_TOOLS } from "./planPresentation";
 import "./plans.css";
@@ -12,6 +12,12 @@ const DEFAULT_PLANS:PricingPlan[]=[
  {code:"free",name:"Free",description:"For personal image privacy, essential cleanup and everyday media conversions.",price_monthly:0,watermark_images_per_batch:10,watermark_total_mb:100,max_file_mb:25,max_image_file_mb:25,max_video_file_mb:100,daily_images_limit:10,active:true,sort_order:0},
  {code:"pro",name:"Pro",description:"For creators who need more daily credits and larger media files.",price_monthly:4.99,watermark_images_per_batch:50,watermark_total_mb:500,max_file_mb:50,max_image_file_mb:50,max_video_file_mb:500,daily_images_limit:50,active:true,sort_order:1},
  {code:"business",name:"Business",description:"For professional workflows with the highest available limits.",price_monthly:12.99,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:1024,daily_images_limit:200,active:true,sort_order:2}
+];
+const PAYMENT_METHODS = [
+ {name:"JazzCash",recipient:"Hamza Saeed",qr:"/payment-qr/jazzcash.svg"},
+ {name:"Mashreq (Raast)",recipient:"Muhammad Mudassar Elahi",qr:"/payment-qr/mashreq-raast.svg"},
+ {name:"Meezan Bank",recipient:"Muhammad Mudassar Ilahi",qr:"/payment-qr/meezan-bank.svg"},
+ {name:"NayaPay",recipient:"Muhammad Mudassar Elahi",qr:"/payment-qr/nayapay.svg"}
 ];
 export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
  const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
@@ -114,7 +120,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     "Hi CleanExif, I want to request the "+selectedPlan.name+" plan.",
     "Verified CleanExif account email: "+user.email,
     "Plan price: $"+Number(selectedPlan.price_monthly).toFixed(2)+" / month",
-    "Please share payment instructions. I understand paid access starts only after payment is verified and my account is activated by CleanExif."
+    "Please confirm the exact PKR payment amount and bank QR option before I transfer. After payment, I will send the payment receipt and transaction reference on WhatsApp. I understand access starts only after an admin verifies the received payment and activates my account."
    ].join("\n");
    window.location.assign(WA+"?text="+encodeURIComponent(message));
   }catch(err){
@@ -154,6 +160,18 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     </button>}
   </article>;
  })}{!displayPlans.length&&<p className="plans-note">No plans are currently available. Please contact support.</p>}</section>
+ <section className="plans-payment-section" aria-labelledby="plans-payment-title">
+  <div className="plans-payment-heading">
+   <span className="eyebrow"><QrCode size={14}/> LOCAL BANK & WALLET PAYMENT</span>
+   <h2 id="plans-payment-title">Pay with a QR code</h2>
+   <p>Choose one of the supported payment methods. Scan its QR code with your banking app and confirm that the recipient name matches before sending money.</p>
+  </div>
+  <div className="plans-payment-grid">{PAYMENT_METHODS.map(method=><article className="plans-payment-card" key={method.name}>
+   <div className="plans-payment-recipient"><span className="plans-payment-icon"><QrCode size={17}/></span><div><h3>{method.name}</h3><span>Recipient name</span><strong>{method.recipient}</strong></div></div>
+   <div className="plans-payment-qr"><img src={method.qr} alt={method.name+" payment QR code for "+method.recipient} loading="lazy" decoding="async"/><span>Scan to pay</span></div>
+  </article>)}</div>
+  <div className="plans-payment-guidance"><ShieldCheck size={18}/><p><strong>Before you pay:</strong> Sign in and choose Pro or Business, then use that plan's WhatsApp button to confirm the exact amount in PKR. Do not transfer until the amount is confirmed. After payment, send the receipt/screenshot and transaction reference on WhatsApp. CleanExif activates paid access only after an admin verifies that the payment has been received.</p></div>
+ </section>
  <section className="plans-working-tools">
    <div className="plans-section-heading"><span className="eyebrow">WHAT IS INCLUDED</span><h2>Tools that are working today</h2><p>Plan credits apply only to features currently available in CleanExif.</p></div>
    <div className="plans-working-grid">{WORKING_TOOLS.map(tool=><article className="plans-working-card" key={tool.name}>
