@@ -347,8 +347,7 @@ async function convertVideoWithNativeWebM(
   }
 
   const objectUrl = URL.createObjectURL(file);
-  let stream: MediaStream | null = null;
-  let recorder: MediaRecorder | null = null;
+  const resources: { stream?: MediaStream; recorder?: MediaRecorder } = {};
   let settled = false;
   const chunks: Blob[] = [];
 
@@ -373,8 +372,9 @@ async function convertVideoWithNativeWebM(
       video.addEventListener("loadedmetadata", () => {
         if (settled) return;
         try {
-          stream = capture.call(video);
-          const hasAudio = stream.getAudioTracks().length > 0;
+          const capturedStream = capture.call(video);
+          resources.stream = capturedStream;
+          const hasAudio = capturedStream.getAudioTracks().length > 0;
           const mimeCandidates = hasAudio
             ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm"]
             : ["video/webm;codecs=vp8", "video/webm"];
@@ -395,22 +395,23 @@ async function convertVideoWithNativeWebM(
             1_000_000,
             Math.min(18_000_000, Math.round(sourceBitrate * qualityFactor))
           );
-          recorder = new MediaRecorder(stream, {
+          const activeRecorder = new MediaRecorder(capturedStream, {
             mimeType,
             videoBitsPerSecond,
             ...(hasAudio ? { audioBitsPerSecond: 128_000 } : {})
           });
 
-          recorder.addEventListener("dataavailable", event => {
+          resources.recorder = activeRecorder;
+          activeRecorder.addEventListener("dataavailable", event => {
             if (event.data.size > 0) chunks.push(event.data);
           });
-          recorder.addEventListener("error", () => {
+          activeRecorder.addEventListener("error", () => {
             fail(new Error("The browser's native WebM encoder stopped unexpectedly."));
           }, { once: true });
-          recorder.addEventListener("stop", () => {
+          activeRecorder.addEventListener("stop", () => {
             if (settled) return;
             settled = true;
-            const blob = new Blob(chunks, { type: recorder?.mimeType || mimeType });
+            const blob = new Blob(chunks, { type: activeRecorder.mimeType || mimeType });
             if (blob.size === 0) {
               reject(new Error("The browser finished WebM recording without producing an output file."));
               return;
@@ -424,7 +425,7 @@ async function convertVideoWithNativeWebM(
             if (duration > 0) onProgress?.(Math.min(0.99, video.currentTime / duration));
           });
           video.addEventListener("ended", () => {
-            if (recorder?.state === "recording") recorder.stop();
+            if (resources.recorder?.state === "recording") resources.recorder.stop();
           }, { once: true });
 
           recorder.start(500);
@@ -444,11 +445,11 @@ async function convertVideoWithNativeWebM(
 
     return result;
   } finally {
-    if (recorder?.state === "recording") {
-      try { recorder.stop(); } catch { /* already stopping */ }
+    if (resources.recorder?.state === "recording") {
+      try { resources.recorder.stop(); } catch { /* already stopping */ }
     }
     video.pause();
-    stream?.getTracks().forEach(track => track.stop());
+    resources.stream?.getTracks().forEach(track => track.stop());
     video.removeAttribute("src");
     video.load();
     URL.revokeObjectURL(objectUrl);
