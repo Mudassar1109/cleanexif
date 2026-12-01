@@ -788,7 +788,8 @@ export default function ConverterPage() {
     const preferredTargetId = mode === "video"
       ? (canUseNativeWebM() ? "webm" : "mp4")
       : "png";
-    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output && item.id !== source.id)
+    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output &&
+      (item.id !== source.id || (mode === "video" && item.id === "mp4")))
       ?? currentFormats.find(item => item.output && item.id !== source.id &&
         (mode !== "image" || item.id !== "avif" || avifSupported));
     if (nextTarget) setToId(nextTarget.id);
