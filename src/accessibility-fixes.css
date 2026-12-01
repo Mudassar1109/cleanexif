@@ -1,0 +1,168 @@
+/* WCAG AA readability corrections. Darker text only; existing CleanExif surfaces and brand accents stay unchanged. */
+html body .ce-footer-brand > span,
+html body nav[aria-label="Legal links"] > a,
+html body .blog-cta > p,
+html body .ce-tool-details__feature p,
+html body .ce-tool-details__info-card p,
+html body .legal-date,
+html body .privacy-tools-hero > small,
+html body label > span,
+html body .privacy-tool-disclaimer > p,
+html body .account-auth-story > p,
+html body .account-auth-card-head > p,
+html body .account-auth-divider > span,
+html body .account-auth-foot,
+html body .button-demo,
+html body .upload-card-bottom > span,
+html body .daily-quota-card > div > strong,
+html body .daily-quota-card > small,
+html body .daily-quota-card > a,
+html body .meta-chip,
+html body .tool-directory-heading > p,
+html body .tool-directory-card > small,
+html body .tool-directory-card > .tool-directory-formats,
+html body .tool-directory-footnote,
+html body .plans-section-heading > p,
+html body .plans-working-card small,
+html body .plans-working-card > p,
+html body .plans-tool-access > div > p,
+html body .plans-note,
+html body .info-section-heading > p,
+html body .info-steps-grid > article > span,
+html body .info-steps-grid > article > p,
+html body .info-tool-card small,
+html body .info-tool-card > p,
+html body .info-tool-card ol > li,
+html body .info-faq-count,
+html body .info-faq-item.is-open > p,
+html body .converter-mode-switch [role="tab"],
+html body .converter-upload-card > p,
+html body .converter-format-note,
+html body .converter-upload-bottom > span,
+html body .converter-benefit-heading > p,
+html body .converter-benefit-grid > article > p,
+html body .converter-limit-note > p,
+html body .wm-heading > p,
+html body .wm-toolbar-quota > span,
+html body .wm-plan-banner > div > span,
+html body .wm-controls > .wm-panel-title > span,
+html body .watermark-hint,
+html body .wm-preview-panel > .wm-panel-title > span,
+html body .wm-privacy,
+html body .blog-featured > .blog-section-heading > span,
+html body .blog-all-guides > .blog-section-heading > span,
+html body .account-auth-switch > button,
+html body .admin-brand-actions > span,
+html body .admin-page p,
+html body .admin-page small,
+html body .demo-label,
+html body .demo-intro > p,
+html body .demo-stage-top > span,
+html body .demo-console-head > div > small,
+html body .demo-console > p,
+html body .demo-metadata-grid span,
+html body .demo-metadata-grid b,
+html body .demo-disclaimer > span,
+html body .button-secondary.button {
+  color: #455b75 !important;
+}
+
+html body .daily-quota-card > div > strong,
+html body .daily-quota-card > a,
+html body .button-demo {
+  color: #24578e !important;
+}
+
+html body .demo-status {
+  color: #21684f !important;
+}
+
+html body .converter-quality-control small,
+html body .converter-allowance-file-note,
+html body .converter-engine-note,
+html body .converter-file-summary-copy > span,
+html body .converter-output-preview > div > span {
+  color: #52657d !important;
+}
+
+html body .converter-output-preview-fallback {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 100%;
+  padding: 18px;
+  color: #344c68;
+  background: #f1f6fc;
+  border: 1px solid #dce8f6;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+html body .converter-output-preview-fallback b {
+  color: #193e69;
+  font-size: 13px;
+}
+
+html body .converter-output-preview-fallback span {
+  color: #52657d;
+}
+
+html body .clean-sign-in {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 9px;
+  color: #24578e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html body .not-found-content {
+  min-height: 58vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+html body .not-found-code {
+  margin: 24px 0 0;
+  color: #176bd7;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+
+html body .not-found-content h1 {
+  margin: 8px 0 12px;
+  color: #14233c;
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -.04em;
+}
+
+html body .not-found-content > p:not(.not-found-code) {
+  max-width: 540px;
+  margin: 0;
+  color: #52657d;
+  line-height: 1.75;
+}
+
+html body .not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  html body .not-found-content { min-height: 52vh; }
+  html body .not-found-actions { width: 100%; }
+  html body .not-found-actions .button { width: 100%; justify-content: center; }
+}
+
+html body .converter-output-preview-fallback,
+html body .converter-output-preview-fallback * {
+  box-sizing: border-box;
+}
