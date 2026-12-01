@@ -316,6 +316,146 @@ async function withTimeout<T>(task: Promise<T>, timeoutMs: number, label: string
   }
 }
 
+type NativeVideoElement = HTMLVideoElement & {
+  captureStream?: () => MediaStream;
+  mozCaptureStream?: () => MediaStream;
+};
+
+function canUseNativeWebM(): boolean {
+  if (typeof MediaRecorder === "undefined") return false;
+  const prototype = HTMLVideoElement.prototype as NativeVideoElement;
+  const canCapture = typeof prototype.captureStream === "function" ||
+    typeof prototype.mozCaptureStream === "function";
+  if (!canCapture) return false;
+  try {
+    return MediaRecorder.isTypeSupported("video/webm;codecs=vp8");
+  } catch {
+    return false;
+  }
+}
+
+async function convertVideoWithNativeWebM(
+  file: File,
+  quality: number,
+  onProgress?: (progress: number) => void,
+  onStage?: (stage: string) => void
+): Promise<Blob> {
+  const video = document.createElement("video") as NativeVideoElement;
+  const capture = video.captureStream ?? video.mozCaptureStream;
+  if (!capture || typeof MediaRecorder === "undefined") {
+    throw new Error("This browser does not support native WebM recording.");
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  const resources: { stream?: MediaStream; recorder?: MediaRecorder } = {};
+  let settled = false;
+  const chunks: Blob[] = [];
+
+  onStage?.("Preparing browser WebM encoder");
+  video.preload = "auto";
+  video.playsInline = true;
+  video.muted = true;
+  video.src = objectUrl;
+
+  try {
+    const result = await new Promise<Blob>((resolve, reject) => {
+      const fail = (error: Error) => {
+        if (settled) return;
+        settled = true;
+        reject(error);
+      };
+
+      video.addEventListener("error", () => {
+        fail(new Error("This browser could not decode the selected video for native WebM conversion."));
+      }, { once: true });
+
+      video.addEventListener("loadedmetadata", () => {
+        if (settled) return;
+        try {
+          const capturedStream = capture.call(video);
+          resources.stream = capturedStream;
+          const hasAudio = capturedStream.getAudioTracks().length > 0;
+          const mimeCandidates = hasAudio
+            ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm"]
+            : ["video/webm;codecs=vp8", "video/webm"];
+          const mimeType = mimeCandidates.find(type => {
+            try { return MediaRecorder.isTypeSupported(type); } catch { return false; }
+          });
+          if (!mimeType) {
+            fail(new Error("This browser does not provide a supported WebM encoder."));
+            return;
+          }
+
+          const duration = Number.isFinite(video.duration) && video.duration > 0
+            ? video.duration
+            : 0;
+          const sourceBitrate = duration > 0 ? (file.size * 8) / duration : 6_000_000;
+          const qualityFactor = 0.45 + (Math.max(0, Math.min(100, quality)) / 100) * 0.55;
+          const videoBitsPerSecond = Math.max(
+            1_000_000,
+            Math.min(18_000_000, Math.round(sourceBitrate * qualityFactor))
+          );
+          const activeRecorder = new MediaRecorder(capturedStream, {
+            mimeType,
+            videoBitsPerSecond,
+            ...(hasAudio ? { audioBitsPerSecond: 128_000 } : {})
+          });
+
+          resources.recorder = activeRecorder;
+          activeRecorder.addEventListener("dataavailable", event => {
+            if (event.data.size > 0) chunks.push(event.data);
+          });
+          activeRecorder.addEventListener("error", () => {
+            fail(new Error("The browser's native WebM encoder stopped unexpectedly."));
+          }, { once: true });
+          activeRecorder.addEventListener("stop", () => {
+            if (settled) return;
+            settled = true;
+            const blob = new Blob(chunks, { type: activeRecorder.mimeType || mimeType });
+            if (blob.size === 0) {
+              reject(new Error("The browser finished WebM recording without producing an output file."));
+              return;
+            }
+            onProgress?.(1);
+            onStage?.("Finalizing WebM output");
+            resolve(blob);
+          }, { once: true });
+
+          video.addEventListener("timeupdate", () => {
+            if (duration > 0) onProgress?.(Math.min(0.99, video.currentTime / duration));
+          });
+          video.addEventListener("ended", () => {
+            if (resources.recorder?.state === "recording") resources.recorder.stop();
+          }, { once: true });
+
+          activeRecorder.start(500);
+          onStage?.("Encoding WebM with your browser's native video engine");
+        } catch (error) {
+          fail(error instanceof Error ? error : new Error(String(error)));
+        }
+      }, { once: true });
+
+      // Start playback in the original user gesture before awaiting metadata.
+      // The recorder is created synchronously from loadedmetadata before playback frames advance.
+      void video.play().catch(error => {
+        fail(new Error("Browser playback was blocked before WebM recording could start: " +
+          (error instanceof Error ? error.message : String(error))));
+      });
+    });
+
+    return result;
+  } finally {
+    if (resources.recorder?.state === "recording") {
+      try { resources.recorder.stop(); } catch { /* already stopping */ }
+    }
+    video.pause();
+    resources.stream?.getTracks().forEach(track => track.stop());
+    video.removeAttribute("src");
+    video.load();
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 async function createVideoEngine(
   onStage?: (stage: string) => void,
   onEngineProgress?: EngineLoadProgress
@@ -776,6 +916,15 @@ export default function ConverterPage() {
       let result: Blob;
       if (mode === "image") {
         result = await convertImage(file, selectedTo, quality);
+      } else if (selectedTo.id === "webm" && canUseNativeWebM()) {
+        lastFFmpegLogsRef.current = [];
+        result = await convertVideoWithNativeWebM(
+          file,
+          quality,
+          setVideoProgress,
+          setStage
+        );
+        setVideoProgress(1);
       } else {
         const { engine, utilities, mode: engineMode } = await ensureVideoEngine();
         setStage(engineMode === "multi-threaded" ? "Preparing video with multi-thread acceleration" : "Preparing video in compatibility mode");

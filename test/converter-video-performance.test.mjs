@@ -95,3 +95,26 @@ test("FFmpeg's bundled module worker is served with the converter COEP policy", 
     header.key === "Cross-Origin-Embedder-Policy" && header.value === "require-corp"
   ));
 });
+
+
+test("WebM uses native browser recording when MediaRecorder and captureStream are available", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /function canUseNativeWebM\(\)/);
+  assert.ok(page.includes('MediaRecorder.isTypeSupported("video/webm;codecs=vp8")'));
+  assert.match(page, /function convertVideoWithNativeWebM\(/);
+  assert.match(page, /capture\.call\(video\)/);
+  assert.match(page, /new MediaRecorder\(capturedStream/);
+  assert.match(page, /video\.muted = true/);
+  assert.match(page, /video\.play\(\)/);
+  assert.match(page, /video\.currentTime \/ duration/);
+  assert.match(page, /selectedTo\.id === "webm" && canUseNativeWebM\(\)/);
+  assert.match(page, /Encoding WebM with your browser's native video engine/);
+});
+
+test("native WebM output falls back to FFmpeg when browser recording is unavailable", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const nativeBranch = page.indexOf("selectedTo.id === \"webm\" && canUseNativeWebM()");
+  const ffmpegBranch = page.indexOf("const { engine, utilities, mode: engineMode } = await ensureVideoEngine()");
+  assert.ok(nativeBranch >= 0);
+  assert.ok(ffmpegBranch > nativeBranch);
+});
