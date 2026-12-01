@@ -428,7 +428,7 @@ async function convertVideoWithNativeWebM(
             if (resources.recorder?.state === "recording") resources.recorder.stop();
           }, { once: true });
 
-          recorder.start(500);
+          activeRecorder.start(500);
           onStage?.("Encoding WebM with your browser's native video engine");
         } catch (error) {
           fail(error instanceof Error ? error : new Error(String(error)));
