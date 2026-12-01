@@ -107,16 +107,22 @@ test("WebM uses native browser recording when MediaRecorder and captureStream ar
   assert.match(page, /video\.muted = true/);
   assert.match(page, /video\.play\(\)/);
   assert.match(page, /video\.currentTime \/ duration/);
-  assert.match(page, /selectedTo\.id === "webm" && canUseNativeWebM\(\)/);
+  assert.match(page, /selectedTo\.id === "webm"/);
+  assert.match(page, /if \(!canUseNativeWebM\(\)\)/);
   assert.match(page, /Encoding WebM with your browser's native video engine/);
 });
 
-test("native WebM output falls back to FFmpeg when browser recording is unavailable", () => {
+test("WebM is only selectable when native VP8 recording is supported and never uses the unstable WASM fallback", () => {
   const page = read("../src/ConverterPage.tsx");
-  const nativeBranch = page.indexOf("selectedTo.id === \"webm\" && canUseNativeWebM()");
+  assert.match(page, /format\.id !== "webm" \|\| canUseNativeWebM\(\)/);
+  assert.match(page, /canUseNativeWebM\(\) \? videoDefaultTarget : "mp4"/);
+  assert.match(page, /canUseNativeWebM\(\) \? "webm" : "mp4"/);
+  assert.match(page, /Unavailable in this browser/);
+  assert.match(page, /WebM output requires native VP8 recording in this browser/);
+  const webmBranch = page.indexOf('} else if (selectedTo.id === "webm") {');
   const ffmpegBranch = page.indexOf("const { engine, utilities, mode: engineMode } = await ensureVideoEngine()");
-  assert.ok(nativeBranch >= 0);
-  assert.ok(ffmpegBranch > nativeBranch);
+  assert.ok(webmBranch >= 0);
+  assert.ok(ffmpegBranch > webmBranch);
 });
 
 
@@ -126,4 +132,11 @@ test("native WebM recording is finalized as one complete container", () => {
   assert.ok(page.includes("Finalize one complete WebM container on stop"));
   assert.ok(page.includes("unknown duration and delayed audio start"));
   assert.ok(!page.includes("activeRecorder.start(500)"));
+});
+
+
+test("unsupported WebM browsers keep MP4 as the safe target even when the input is already MP4", () => {
+  const page = read("../src/ConverterPage.tsx");
+  assert.match(page, /item\.id !== source\.id \|\| \(mode === "video" && item\.id === "mp4"\)/);
+  assert.match(page, /canUseNativeWebM\(\) \? "webm" : "mp4"/);
 });

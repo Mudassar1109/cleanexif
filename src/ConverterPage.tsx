@@ -764,7 +764,7 @@ export default function ConverterPage() {
       setToId(imageDefaultTarget);
     } else {
       setFromId("mp4");
-      setToId(videoDefaultTarget);
+      setToId(canUseNativeWebM() ? videoDefaultTarget : "mp4");
     }
   };
 
@@ -785,8 +785,11 @@ export default function ConverterPage() {
     }
     setFile(nextFile);
     setFromId(source.id);
-    const preferredTargetId = mode === "video" ? "webm" : "png";
-    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output && item.id !== source.id)
+    const preferredTargetId = mode === "video"
+      ? (canUseNativeWebM() ? "webm" : "mp4")
+      : "png";
+    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output &&
+      (item.id !== source.id || (mode === "video" && item.id === "mp4")))
       ?? currentFormats.find(item => item.output && item.id !== source.id &&
         (mode !== "image" || item.id !== "avif" || avifSupported));
     if (nextTarget) setToId(nextTarget.id);
@@ -919,7 +922,10 @@ export default function ConverterPage() {
       let result: Blob;
       if (mode === "image") {
         result = await convertImage(file, selectedTo, quality);
-      } else if (selectedTo.id === "webm" && canUseNativeWebM()) {
+      } else if (selectedTo.id === "webm") {
+        if (!canUseNativeWebM()) {
+          throw new Error("WebM output requires native VP8 recording in this browser. Choose MP4 instead.");
+        }
         lastFFmpegLogsRef.current = [];
         result = await convertVideoWithNativeWebM(
           file,
@@ -996,7 +1002,11 @@ export default function ConverterPage() {
     (item.note ?? "").toLowerCase().includes(formatSearch.toLowerCase())
   );
   const isFormatAvailable = (format: FormatOption) => {
-    if (pickerSide === "to") return format.output && (format.id !== "avif" || avifSupported);
+    if (pickerSide === "to") {
+      return format.output &&
+        (format.id !== "avif" || avifSupported) &&
+        (format.id !== "webm" || canUseNativeWebM());
+    }
     return format.input;
   };
 
@@ -1054,9 +1064,14 @@ export default function ConverterPage() {
                           onClick={() => selectFormat(format)}>
                           <b>{format.label}</b>
                           <small className={allowed ? "converter-format-status" : "converter-format-status coming-soon"}>
-                            {selected ? "Selected" : allowed ? (pickerSide === "from" ? "Input" : "Output") : "Coming soon"}
+                            {!allowed && format.id === "webm" ? "Unavailable in this browser"
+                              : selected ? "Selected"
+                              : allowed ? (pickerSide === "from" ? "Input" : "Output")
+                              : "Coming soon"}
                           </small>
                           {format.note && <span className="converter-format-note-mini">{format.note}</span>}
+                          {pickerSide === "to" && format.id === "webm" && !canUseNativeWebM() &&
+                            <span className="converter-format-note-mini">Use a browser with native VP8 WebM recording, or choose MP4.</span>}
                         </button>;
                       })}
                       {!visibleFormats.length && <p className="converter-no-formats">No matching formats.</p>}
