@@ -121,6 +121,18 @@ const elapsedLabel = (seconds: number) => {
   return String(minutes).padStart(2, "0") + ":" + String(remainingSeconds).padStart(2, "0");
 };
 
+function getVideoProgressStep(stage: string, completed = false): number {
+  if (completed) return 4;
+  const normalizedStage = stage.toLowerCase();
+  if (/complete|finished/.test(normalizedStage)) return 4;
+  if (/finaliz|checking/.test(normalizedStage)) return 3;
+  // Match encoding before engine: native WebM stage text includes "video engine".
+  if (/encod|convert/.test(normalizedStage)) return 2;
+  if (/prepar|data|writing/.test(normalizedStage)) return 1;
+  if (/engine|download|initializ/.test(normalizedStage)) return 0;
+  return 0;
+}
+
 function getVideoErrorMessage(error: unknown, logs: string[]): string {
   let message = "";
   if (error instanceof Error) message = error.message;
@@ -618,7 +630,10 @@ async function convertVideo(
         "-c:a", "libvorbis", "-q:a", "3", outputName);
     } else {
       args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
-        "-crf", crf, "-threads", multiThreaded ? "4" : "1",
+        // libx264 in the current FFmpeg WASM multi-thread core crashes when its
+        // encoder thread count is explicitly set above 1 (function signature mismatch).
+        // Keep H.264 encoding stable; the MT core remains available for decoding/workers.
+        "-crf", crf, "-threads", "1",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k");
       if (target.id === "mp4") args.push("-movflags", "+faststart");
       args.push(outputName);
@@ -685,13 +700,11 @@ export default function ConverterPage() {
     ? Math.min(100, Math.max(0, dailyUsage.used / dailyUsage.limit * 100))
     : 0;
   const normalizedVideoStage = stage.toLowerCase();
-  const currentVideoStep = /engine|download|initializ/.test(normalizedVideoStage) ? 0
-    : /prepar|data/.test(normalizedVideoStage) ? 1
-    : /encod/.test(normalizedVideoStage) ? 2
-    : /finaliz|checking/.test(normalizedVideoStage) ? 3 : 1;
+  const isVideoComplete = mode === "video" && !busy && Boolean(output);
+  const currentVideoStep = getVideoProgressStep(stage, isVideoComplete);
   const isDownloadingEngine = mode === "video" && normalizedVideoStage.includes("downloading");
   const displayedVideoProgress = isDownloadingEngine ? engineLoadProgress : videoProgress;
-  const displayedVideoProgressLabel = isDownloadingEngine
+  const displayedVideoProgressLabel = isVideoComplete ? "100% complete" : isDownloadingEngine
     ? engineLoadProgress === null ? "Working" : Math.round(engineLoadProgress * 100) + "% loaded"
     : videoProgress === null ? "Working" : "Approx. " + Math.round(videoProgress * 100) + "%";
 
@@ -918,6 +931,7 @@ export default function ConverterPage() {
     setElapsedSeconds(0);
     videoStartedAtRef.current = mode === "video" ? Date.now() : null;
     setMessage("Processing locally in your browser.", "info");
+    let conversionSucceeded = false;
     try {
       let result: Blob;
       if (mode === "image") {
@@ -969,6 +983,11 @@ export default function ConverterPage() {
       setStage("Checking daily conversion allowance");
       await consumeImage();
       setOutput(result);
+      if (mode === "video") {
+        setVideoProgress(1);
+        setStage("Conversion complete");
+        conversionSucceeded = true;
+      }
       setMessage("Conversion complete. Download your new " + selectedTo.label + " file.", "success");
     } catch (error) {
       setMessage(mode === "video"
@@ -976,7 +995,7 @@ export default function ConverterPage() {
         : error instanceof Error ? error.message : String(error), "error");
     } finally {
       setBusy(false);
-      setStage("");
+      if (!conversionSucceeded) setStage("");
       setEngineLoadProgress(null);
       setEngineLoadDetail("");
       videoStartedAtRef.current = null;
@@ -1103,9 +1122,9 @@ export default function ConverterPage() {
               <input ref={inputRef} className="converter-hidden-input" type="file" accept={mode === "image" ? "image/*," + imageInputAccept : "video/*," + videoInputAccept} onChange={onFileChange}/>
             </div>}
             {notice && <p className={"converter-notice is-" + noticeType} role={noticeType === "error" ? "alert" : "status"} aria-live="polite">{notice}</p>}
-            {busy && <div className={"converter-progress-message" + (mode === "video" ? " is-video" : "")} role="status" aria-live="polite">
+            {(busy || isVideoComplete) && <div className={"converter-progress-message" + (mode === "video" ? " is-video" : "") + (isVideoComplete ? " is-complete" : "")} role="status" aria-live="polite">
               <div className="converter-progress-heading">
-                <span><LoaderCircle className="converter-spin" size={16}/>{stage || "Processing your file…"}</span>
+                <span>{isVideoComplete ? <CheckCircle2 size={16}/> : <LoaderCircle className="converter-spin" size={16}/ >}{stage || "Processing your file…"}</span>
                 {mode === "video" && <strong>{displayedVideoProgressLabel} · {elapsedLabel(elapsedSeconds)}</strong>}
               </div>
               {mode === "video" && <>
@@ -1129,11 +1148,13 @@ export default function ConverterPage() {
                 {engineLoadDetail && (isDownloadingEngine || normalizedVideoStage.includes("initializing") || normalizedVideoStage.includes("fallback")) &&
                   <small className="converter-engine-download-detail">{engineLoadDetail}</small>}
                 <small className="converter-video-progress-note">
-                  {isDownloadingEngine
-                    ? "Preparing the video engine before encoding. If acceleration cannot start, CleanExif will switch to compatibility mode."
-                    : normalizedVideoStage.includes("encod")
-                      ? "Encoding runs locally in your browser. FFmpeg progress is approximate and depends on the source video."
-                      : "The timer shows total elapsed time. Your video stays on this device."}
+                  {isVideoComplete
+                    ? "Your video is ready. All four conversion stages are complete; download the converted file below."
+                    : isDownloadingEngine
+                      ? "Preparing the video engine before encoding. If acceleration cannot start, CleanExif will switch to compatibility mode."
+                      : normalizedVideoStage.includes("encod")
+                        ? "Encoding runs locally in your browser. WebM native recording follows the source video in real time; file size does not determine duration."
+                        : "The timer shows total elapsed time. Your video stays on this device."}
                 </small>
               </>}
             </div>}
