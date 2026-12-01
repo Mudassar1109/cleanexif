@@ -103,7 +103,7 @@ test("WebM uses native browser recording when MediaRecorder and captureStream ar
   assert.ok(page.includes('MediaRecorder.isTypeSupported("video/webm;codecs=vp8")'));
   assert.match(page, /function convertVideoWithNativeWebM\(/);
   assert.match(page, /capture\.call\(video\)/);
-  assert.match(page, /new MediaRecorder\(stream/);
+  assert.match(page, /new MediaRecorder\(capturedStream/);
   assert.match(page, /video\.muted = true/);
   assert.match(page, /video\.play\(\)/);
   assert.match(page, /video\.currentTime \/ duration/);
