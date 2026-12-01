@@ -180,3 +180,27 @@ test("native WebM encoding stage advances to Convert rather than staying on Engi
   const resolver = page.slice(resolverStart, resolverEnd);
   assert.ok(resolver.indexOf("/encod|convert/") < resolver.indexOf("/engine|download|initializ/"));
 });
+
+
+test("failed video conversions dispose the cached FFmpeg worker before another format can use it", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const catchStart = page.indexOf("    } catch (error) {", page.indexOf("const runConversion"));
+  const catchEnd = page.indexOf("    } finally {", catchStart);
+  assert.ok(catchStart >= 0 && catchEnd > catchStart);
+  const recovery = page.slice(catchStart, catchEnd);
+  assert.match(recovery, /mode === "video" && engineRef\.current/);
+  assert.match(recovery, /engineRef\.current\.terminate\(\)/);
+  assert.match(recovery, /engineRef\.current = null/);
+  assert.match(recovery, /utilitiesRef\.current = null/);
+  assert.match(recovery, /engineAssetUrlsRef\.current\.forEach\(url => URL\.revokeObjectURL\(url\)\)/);
+  assert.match(recovery, /engineAssetUrlsRef\.current = \[\]/);
+});
+
+test("worker signature and serialized worker errors give a retry-specific message", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const start = page.indexOf("function getVideoErrorMessage");
+  const end = page.indexOf("function detectFormat", start);
+  const handler = page.slice(start, end);
+  assert.match(handler, /function signature mismatch/);
+  assert.match(handler, /CleanExif has reset the video engine/);
+});
