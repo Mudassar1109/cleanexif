@@ -166,3 +166,35 @@ html body .converter-output-preview-fallback,
 html body .converter-output-preview-fallback * {
   box-sizing: border-box;
 }
+
+
+/* Additional high-specificity corrections confirmed by the live-preview Axe rescan. */
+html body .account-story-points small,
+html body .account-story-points > div > span > small,
+html body .info-privacy-grid > article > div > p,
+html body .app-shell .upload-card-bottom span,
+html body .app-shell .hero-visual .floating-meta .meta-chip,
+html body a.button.button-demo,
+html body .daily-quota-card b,
+html body .daily-quota-card strong,
+html body .daily-quota-card > a,
+html body .demo-page .demo-stage-top > span,
+html body .demo-page .demo-console-head > div > b,
+html body .demo-page .demo-console-head > div > small,
+html body .demo-page .demo-console-head .demo-status,
+html body .demo-page .demo-console > p,
+html body .demo-page .demo-metadata-grid span,
+html body .demo-page .demo-metadata-grid b,
+html body .demo-page .button-secondary.button {
+  color: #455b75 !important;
+}
+
+html body .daily-quota-card strong,
+html body .daily-quota-card > a,
+html body a.button.button-demo {
+  color: #24578e !important;
+}
+
+html body .demo-page .demo-console-head .demo-status {
+  color: #21684f !important;
+}
