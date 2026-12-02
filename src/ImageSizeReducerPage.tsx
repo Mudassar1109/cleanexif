@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import {
-  AlertCircle, ArrowRight, CheckCircle2, ChevronDown, Download, FileImage,
+  AlertCircle, ArrowRight, ChevronDown, Download, FileImage,
   FilePlus2, Gauge, Image as ImageIcon, LockKeyhole, Minimize2, ShieldCheck,
-  Trash2, UploadCloud, X, Zap
+  Trash2, UploadCloud, X
 } from "lucide-react";
 import JSZip from "jszip";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
@@ -174,11 +174,6 @@ export default function ImageSizeReducerPage() {
   const maxBatchImages = Math.max(1, limits.maxImages || 10);
   const completedItems = useMemo(() => items.filter(item => item.outputBlob), [items]);
   const pendingItems = useMemo(() => items.filter(item => item.status === "ready" || item.status === "error"), [items]);
-  const activeTargetLabel = targetMode === "percent"
-    ? reductionPercent + "% smaller than each original"
-    : targetMode === "custom"
-      ? customValue + " " + customUnit
-      : formatBytes(presetBytes);
 
   function targetBytesFor(file: File) {
     if (targetMode === "percent") return Math.max(1024, Math.floor(file.size * (1 - reductionPercent / 100)));
