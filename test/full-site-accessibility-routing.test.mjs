@@ -41,3 +41,12 @@ test("site-wide accessibility overrides are loaded after mobile styles", async (
   const css = await read("../src/accessibility-fixes.css");
   assert.match(css, /#455b75/);
 });
+
+
+test("account menu does not request third-party avatars in the isolated converter document", async () => {
+  const menu = await read("../src/AccountMenu.tsx");
+  const config = JSON.parse(await read("../vercel.json"));
+  assert.match(menu, /window\.crossOriginIsolated !== true/);
+  assert.match(menu, /avatar && canLoadRemoteAvatar/);
+  assert.match(config.headers.find((entry) => entry.source === "/converter").headers.find((header) => header.key === "Cross-Origin-Embedder-Policy").value, /^require-corp$/);
+});
