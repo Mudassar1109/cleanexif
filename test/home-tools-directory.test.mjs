@@ -14,6 +14,7 @@ test("homepage shows all seven tools directly after the main hero", async () => 
   const paths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of paths) assert.ok(app.includes('href="' + path + '"'), "homepage card missing " + path);
   assert.equal((app.match(/className="tool-directory-card"/g) || []).length, 7);
+  assert.equal((app.match(/className="tool-directory-link">Open Tool/g) || []).length, 7);
 });
 
 test("every homepage tool card opens a dedicated tool page", async () => {
@@ -29,4 +30,17 @@ test("home tool directory is hidden on the dedicated Metadata Cleaner page", asy
   const app = await read("../src/App.tsx");
   assert.ok(app.includes("{!isMetadataCleanerPage && ("));
   assert.ok(app.includes('<section className="tool-directory-section section-pad" id="all-tools">'));
+});
+
+
+test("tool cards use a consistent premium structure and brand-blue interaction classes", async () => {
+  const app = await read("../src/App.tsx");
+  const styles = await read("../src/home-tools.css");
+  assert.equal((app.match(/className="tool-directory-card-top"/g) || []).length, 7);
+  assert.equal((app.match(/className="tool-directory-art"/g) || []).length, 7);
+  assert.equal((app.match(/className="tool-directory-footer"/g) || []).length, 7);
+  assert.match(styles, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(styles, /\.tool-directory-card:hover/);
+  assert.match(styles, /\.tool-directory-link svg/);
+  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
 });
