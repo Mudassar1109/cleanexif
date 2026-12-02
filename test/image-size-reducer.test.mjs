@@ -100,3 +100,17 @@ test("quota preflight counts only images that need compression or format convers
   assert.match(page, /creditRequiredCount > 0 && isLocked/);
   assert.doesNotMatch(page, /pendingItems\.length > dailyUsage\.remaining/);
 });
+
+
+test("AVIF output is offered only when this browser can really encode AVIF", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /useEffect/);
+  assert.match(page, /async function supportsCanvasEncoding\(mime: OutputFormat\)/);
+  assert.match(page, /canvas\.toBlob\(resolve, mime, 0\.8\)/);
+  assert.match(page, /return blob\?\.type === mime/);
+  assert.match(page, /supportsCanvasEncoding\("image\/avif"\)/);
+  assert.match(page, /value="image\/avif" disabled=\{!avifSupported\}/);
+  assert.match(page, /Not supported in this browser/);
+  assert.match(page, /AVIF encoding isn't available in this browser/);
+  assert.match(page, /setOutputFormat\(current => current === "image\/avif" \? "image\/webp" : current\)/);
+});
