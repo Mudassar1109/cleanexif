@@ -15,7 +15,7 @@ const AccountPage = lazy(() => import("./AccountPage"));
 import {
   AlertCircle, ArrowRight, Camera, CheckCircle2,
   Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
-  LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
+  Gauge, LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
   Trash2, UploadCloud, Video, X, Zap, Minimize2, Sparkles
 } from "lucide-react";
 
@@ -463,7 +463,6 @@ function WatermarkPage() {
   const { limits, email, isPaid, dailyUsage, consumeImage, isLocked, resetCountdown, loading: planLoading } = usePlanAccess("watermark");
   const [files, setFiles] = useState<WatermarkFile[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [activeToolFilter, setActiveToolFilter] = useState("All");
   const [settings, setSettings] = useState<RepeatWatermarkSettings>({ text: "@Mudassar", opacity: 28, size: 34, spacing: 190, rotation: -28, color: "white" });
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -801,6 +800,7 @@ function App() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ImageRecord[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeToolFilter, setActiveToolFilter] = useState("All");
   const [dragging, setDragging] = useState(false);
   const [addingFiles, setAddingFiles] = useState(false);
   const [addProgress, setAddProgress] = useState({ done: 0, total: 0 });
