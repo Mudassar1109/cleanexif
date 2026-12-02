@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowRight, ChevronDown, Download, FileImage, Fingerprint,
-  Gauge, Globe2, Image as ImageIcon, LockKeyhole, MapPin, ScanSearch,
+  Gauge, Globe2, Image as ImageIcon, LockKeyhole, MapPin, Minimize2, ScanSearch,
   Search, ShieldCheck, UploadCloud, Video, Eye, FileText, Monitor
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
@@ -65,16 +65,25 @@ const workingTools = [
     features: ["Image outputs: JPG / JPEG, PNG and WebP; AVIF where browser export is supported", "Video outputs: MP4, MOV, WebM, MKV, OGV and animated GIF", "Search formats and see unsupported options marked Coming Soon"],
     steps: ["Choose Images or Video and select From / To formats", "Add a supported file and set quality where available", "Convert and download a separate output copy"],
   },
+  {
+    name: "Image Size Reducer",
+    href: "/image-size-reducer",
+    formats: "JPG · PNG · WebP · AVIF · browser-supported images",
+    icon: Minimize2,
+    intro: "Compress images to a fixed or custom size for online forms, websites and document uploads.",
+    features: ["Choose a preset, enter a custom KB / MB target or reduce by percentage", "Adjust output quality and maximum dimensions to control file size", "Compare before and after, download images individually or as a ZIP"],
+    steps: ["Add one image or a batch within your per-image plan limit", "Choose a preset or enter a custom target size", "Review the output size and download the optimized copy"],
+  },
 ];
 
 const FAQ_GROUPS = [
   {
     title: "Getting started",
     items: [
-      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with six working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor and Image & Video Converter."],
+      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer."],
       ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
       ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own separate daily counter."],
-      ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning and watermarking count each successfully processed image. Failed operations do not consume a credit."],
+      ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image compression count each successfully processed image. Failed operations do not consume a credit."],
       ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
       ["Where can I see my limits and usage?", "The relevant tool page shows its daily allowance, while your Account page displays the separate usage counters. The Plans page lists each plan's image, video and batch limits."]
     ]
@@ -122,6 +131,14 @@ const FAQ_GROUPS = [
     ]
   },
   {
+    title: "Image Size Reducer",
+    items: [
+      ["Can I choose an exact target file size?", "Yes. Choose a preset such as 1 MB or 500 KB, or enter a custom target in KB or MB. The target is treated as a maximum output size; some images cannot reach an unusually small target without reducing dimensions or quality."],
+      ["What are the per-image upload limits?", "The Image Size Reducer allows up to 25 MB per image on Free, 150 MB on Pro and 500 MB on Business. These limits are per image, not the combined batch size."],
+      ["Are images uploaded to CleanExif?", "No. Image decoding, resizing and compression run locally in your browser. Very large images can still require substantial memory and may exceed your device or browser capabilities."]
+    ]
+  },
+  {
     title: "Image & Video Converter",
     items: [
       ["Which image formats can I export?", "The currently enabled image outputs are JPG / JPEG, PNG and WebP. AVIF export is enabled only when the browser supports it. Other listed formats remain disabled and are marked Coming Soon."],
@@ -164,7 +181,7 @@ function HowItWorksPage() {
     </section>
     <section className="info-section info-section-tinted">
       <div className="container">
-        <div className="info-section-heading"><span className="eyebrow">CHOOSE YOUR TOOL</span><h2>Six tools, six clear jobs</h2><p>Open the tool that matches what you want to do.</p></div>
+        <div className="info-section-heading"><span className="eyebrow">CHOOSE YOUR TOOL</span><h2>Seven tools, seven clear jobs</h2><p>Open the tool that matches what you want to do.</p></div>
         <div className="info-tool-grid">{workingTools.map(tool=>{const Icon=tool.icon;return <article className="info-tool-card" key={tool.name}>
           <div className="info-tool-card-top"><span><Icon size={19}/></span><small>{tool.formats}</small></div>
           <h3>{tool.name}</h3><p>{tool.intro}</p>
@@ -214,7 +231,7 @@ function FaqPage() {
   })).filter(group=>group.items.length>0),[query]);
   const total=FAQ_GROUPS.reduce((sum,group)=>sum+group.items.length,0);
   return <PageShell>
-    <PageHero eyebrow="CLEANEXIF HELP CENTRE" title="Frequently asked questions" lead="Answers about all six working tools, supported formats, daily credits, account limits and privacy."/>
+    <PageHero eyebrow="CLEANEXIF HELP CENTRE" title="Frequently asked questions" lead="Answers about all seven working tools, supported formats, daily credits, account limits and privacy."/>
     <section className="info-section container info-faq-section">
       <div className="info-faq-search"><Search size={18}/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search questions about tools, formats, credits or privacy" aria-label="Search FAQs"/>{search&&<button type="button" onClick={()=>setSearch("")}>Clear</button>}</div>
       <p className="info-faq-count">Showing {filtered.reduce((sum,group)=>sum+group.items.length,0)} of {total} questions</p>
@@ -238,10 +255,10 @@ export default function InfoPages({type}:{type:InfoPageType}) {
   useEffect(()=>{
     const title=type==="how-it-works"?"How CleanExif Works":type==="privacy"?"Your Privacy at CleanExif":"CleanExif FAQ";
     const description=type==="how-it-works"
-      ?"Learn how to use CleanExif's six image and video tools, from selecting media to downloading your result."
+      ?"Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result."
       :type==="privacy"
         ?"Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources."
-        :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, credits and privacy.";
+        :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, Image Size Reducer, credits and privacy.";
     document.title=title+" | CleanExif";
     let meta=document.head.querySelector('meta[name="description"]') as HTMLMetaElement|null;
     if(!meta){meta=document.createElement("meta");meta.name="description";document.head.appendChild(meta);}
