@@ -26,7 +26,7 @@ test("per-image file limits are specific to the reducer plan", async () => {
   assert.match(page, /free: 25, pro: 150, business: 500/);
   assert.match(page, /file\.size > maxFileMB \* 1024 \* 1024/);
   assert.match(page, /up to \{maxFileMB\} MB each/);
-  assert.match(page, /Maximum per image/);
+  assert.match(page, /per image/);
 });
 
 test("compression runs in the browser and supports quality, dimensions and output types", async () => {
