@@ -135,10 +135,12 @@ test("native WebM recording is finalized as one complete container", () => {
 });
 
 
-test("unsupported WebM browsers keep MP4 as the safe target even when the input is already MP4", () => {
+test("unsupported WebM browsers use a different safe target and never allow MP4-to-MP4 conversion", () => {
   const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /item\.id !== source\.id \|\| \(mode === "video" && item\.id === "mp4"\)/);
-  assert.match(page, /canUseNativeWebM\(\) \? "webm" : "mp4"/);
+  assert.match(page, /setToId\(canUseNativeWebM\(\) \? videoDefaultTarget : "mov"\)/);
+  assert.match(page, /item\.id !== source\.id/);
+  assert.match(page, /Converting it to the same format is unnecessary/);
+  assert.doesNotMatch(page, /item\.id !== source\.id \|\| \(mode === "video" && item\.id === "mp4"\)/);
 });
 
 
