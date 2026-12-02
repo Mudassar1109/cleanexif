@@ -38,7 +38,7 @@ test("each successful format swap reverses the center arrow direction", async ()
   const swapHandler = converter.match(/const swapFormats = \(\) => \{([\s\S]*?)\n  \};/);
   assert.ok(swapHandler, "swap handler should exist");
   assert.match(swapHandler[1], /setSwapReversed\(current => !current\)/);
-  assert.match(converter, /<ArrowRight size=\{21\} style=\{\{ transform: swapReversed \? "rotate\(180deg\)" : "rotate\(0deg\)"/);
+  assert.ok(converter.includes('<span className="converter-swap-arrow" style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)" }}>'));
   assert.match(converter, /style=\{\{ transform: "none" \}\}/);
 });
 
