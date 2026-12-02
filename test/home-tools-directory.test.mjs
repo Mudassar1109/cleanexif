@@ -48,6 +48,7 @@ test("tool cards use a consistent premium structure and brand-blue interaction c
 
 test("all cards reset legacy staggered grid placement and avoid oversized empty tracks", async () => {
   const styles = await read("../src/home-tools.css");
+  assert.match(styles, /\.tool-directory-card:nth-child\(4\),\s*\.tool-directory-card:nth-child\(5\),\s*\.tool-directory-card:nth-child\(6\),\s*\.tool-directory-card:nth-child\(7\)\s*\{[\s\S]*?grid-column:\s*auto;/);
   assert.match(styles, /\.tool-directory-card,\s*\.tool-directory-card:nth-child\(4\),\s*\.tool-directory-card:nth-child\(5\),\s*\.tool-directory-card:nth-child\(6\),\s*\.tool-directory-card:nth-child\(7\)\s*\{[\s\S]*?grid-column:\s*auto;[\s\S]*?grid-row:\s*auto;/);
   assert.doesNotMatch(styles, /min-height:\s*(?:258|266|224)px/);
   assert.match(styles, /min-height:\s*210px/);
