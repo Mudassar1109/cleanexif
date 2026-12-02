@@ -759,13 +759,13 @@ body { color: var(--ref-ink); background: #fff; }
   .tool-directory-section { padding: 40px 0 46px; }
   .tool-category-filters { gap: 6px; margin-bottom: 15px; }
   .tool-category-filters button { min-width: 0; min-height: 29px; padding: 5px 10px; font-size: 9px; }
-  .tool-directory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-  .tool-directory-card,.tool-directory-card:nth-child(n) { min-height: 166px; padding: 11px; border-radius: 9px; }
-  .tool-directory-copy > b { font-size: 10px; }
-  .tool-directory-copy > small { font-size: 8px; }
+  .tool-directory-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .tool-directory-card,.tool-directory-card:nth-child(n) { min-height: 152px; padding: 8px; border-radius: 8px; }
+  .tool-directory-copy > b { font-size: 8px; line-height: 1.3; }
+  .tool-directory-copy > small { font-size: 7px; line-height: 1.4; }
   .tool-directory-formats { display: none; }
   .tool-directory-footer { justify-content: flex-end; }
-  .tool-directory-link { min-height: 27px; font-size: 8px; }
+  .tool-directory-link { min-height: 24px; padding: 5px 6px; font-size: 7px; }
   .reference-workflow-section,.reference-trust-section { padding: 40px 0; }
   .reference-workflow-grid,.reference-trust-grid { grid-template-columns: 1fr; gap: 12px; }
   .reference-workflow-preview { height: 125px; }
