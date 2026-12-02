@@ -223,11 +223,12 @@ export default function ImageSizeReducerPage() {
   }, []);
   
   useEffect(() => {
-    if (!cleanexifSupabase) return;
+    const supabase = cleanexifSupabase;
+    if (!supabase) return;
     let cancelled = false;
     const loadDailyCreditPlans = async () => {
       try {
-        const { data, error } = await cleanexifSupabase
+        const { data, error } = await supabase
           .from("cleanexif_plans")
           .select("code,name,daily_images_limit,active,sort_order")
           .eq("active", true)
