@@ -63,3 +63,13 @@ test("blog articles receive article Open Graph metadata", () => {
   assert.ok(html.includes('property="og:type" content="article"'));
   assert.ok(html.includes("How to Inspect Photo Metadata Online"));
 });
+
+
+test("Image Size Reducer has a dedicated SEO route", () => {
+  const route = routeMetadata.find((item) => item.path === "image-size-reducer");
+  assert.ok(route);
+  assert.ok(route.title.includes("Image Size Reducer"));
+  const html = renderRouteHtml(template, route);
+  assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/image-size-reducer"'));
+  assert.ok(html.includes("custom file size"));
+});
