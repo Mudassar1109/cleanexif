@@ -667,6 +667,7 @@ export default function ConverterPage() {
   const [mode, setMode] = useState<MediaMode>("image");
   const [fromId, setFromId] = useState("jpg");
   const [toId, setToId] = useState(imageDefaultTarget);
+  const [swapReversed, setSwapReversed] = useState(false);
   const [pickerSide, setPickerSide] = useState<PickerSide | null>(null);
   const [pickerCategory, setPickerCategory] = useState<MediaMode>("image");
   const [formatSearch, setFormatSearch] = useState("");
@@ -889,6 +890,7 @@ export default function ConverterPage() {
     if (selectedFrom.output && selectedTo.input) {
       setFromId(currentTo);
       setToId(currentFrom);
+      setSwapReversed(current => !current);
       setFile(null);
       setOutput(null);
     } else {
@@ -1097,7 +1099,7 @@ export default function ConverterPage() {
                   <b>{selectedFrom.label}</b><ChevronDown size={16}/>
                 </button>
               </div>
-              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy}><ArrowDownUp size={21}/></button>
+              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy} style={{ transform: "none" }}><ArrowRight size={21} style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .24s ease" }}/></button>
               <div className="converter-format-side">
                 <span className="converter-format-label">TO</span>
                 <button type="button" className="converter-format-card is-target" aria-expanded={pickerSide === "to"} onClick={() => openPicker("to")}>
