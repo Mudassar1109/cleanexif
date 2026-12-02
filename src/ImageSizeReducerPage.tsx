@@ -225,12 +225,13 @@ export default function ImageSizeReducerPage() {
   useEffect(() => {
     if (!cleanexifSupabase) return;
     let cancelled = false;
-    void cleanexifSupabase
-      .from("cleanexif_plans")
-      .select("code,name,daily_images_limit,active,sort_order")
-      .eq("active", true)
-      .order("sort_order")
-      .then(({ data, error }) => {
+    const loadDailyCreditPlans = async () => {
+      try {
+        const { data, error } = await cleanexifSupabase
+          .from("cleanexif_plans")
+          .select("code,name,daily_images_limit,active,sort_order")
+          .eq("active", true)
+          .order("sort_order");
         if (cancelled || error || !Array.isArray(data) || !data.length) return;
         const configured = new Map<string, DailyCreditPlan>();
         for (const row of data as Array<{ code?: string; name?: string; daily_images_limit?: number | null }>) {
@@ -247,10 +248,11 @@ export default function ImageSizeReducerPage() {
         if (!cancelled && configured.size) {
           setDailyCreditPlans(DEFAULT_DAILY_CREDIT_PLANS.map(plan => configured.get(plan.code) || plan));
         }
-      })
-      .catch(() => {
+      } catch {
         // Keep the plan limits bundled with the app when public plan data is unavailable.
-      });
+      }
+    };
+    void loadDailyCreditPlans();
     return () => { cancelled = true; };
   }, []);
 
