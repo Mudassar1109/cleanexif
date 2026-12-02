@@ -4,6 +4,7 @@ import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
 const ConverterPage = lazy(() => import("./ConverterPage"));
+const ImageSizeReducerPage = lazy(() => import("./ImageSizeReducerPage"));
 const InfoPages = lazy(() => import("./InfoPages"));
 
 // Keep account, plan and admin screens out of the initial homepage bundle.
@@ -15,7 +16,7 @@ import {
   AlertCircle, ArrowRight, Camera, CheckCircle2,
   Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
-  Trash2, UploadCloud, Video, X, Zap
+  Trash2, UploadCloud, Video, X, Zap, Minimize2
 } from "lucide-react";
 
 type Meta = Record<string, unknown>;
@@ -786,6 +787,7 @@ function App() {
   if (legalPath === "demo") return <DemoPage />;
   if (legalPath === "watermark") return <WatermarkPage />;
   if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
+  if (legalPath === "image-size-reducer") return <Suspense fallback={<div className="container" role="status">Loading Image Size Reducer…</div>}><ImageSizeReducerPage /></Suspense>;
   if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
@@ -1057,13 +1059,14 @@ function App() {
 
       
 
-      <section className="tool-directory-section section-pad" id="all-tools"><div className="container"><div className="tool-directory-heading"><span className="eyebrow">ONE PRIVATE MEDIA WORKSPACE</span><h2>Six tools for your <span>media workflow</span></h2><p>Inspect, clean, watermark, scan, edit or convert with focused browser-based tools. Each tool has its own daily credit allowance.</p></div><div className="tool-directory-grid">
+      <section className="tool-directory-section section-pad" id="all-tools"><div className="container"><div className="tool-directory-heading"><span className="eyebrow">ONE PRIVATE MEDIA WORKSPACE</span><h2>Seven tools for your <span>media workflow</span></h2><p>Inspect, clean, watermark, scan, edit, convert or compress with focused browser-based tools. Each tool has its own daily credit allowance.</p></div><div className="tool-directory-grid">
 <a className="tool-directory-card" href="/#tool"><span className="tool-directory-icon"><Eye/></span><b>Image Metadata Cleaner</b><small>Inspect readable GPS, camera and capture details, create a separate clean copy, verify readable fields and export a batch ZIP.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Open metadata cleaner <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/watermark"><span className="tool-directory-icon"><ImageIcon/></span><b>Watermark Maker</b><small>Apply repeating text across images. Customize opacity, size, spacing, rotation and colour, then export images individually or in a ZIP.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Open watermark maker <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/gps-remover"><span className="tool-directory-icon"><MapPin/></span><b>GPS Location Remover</b><small>Review readable location tags and re-encode a separate image copy to remove common embedded metadata, including GPS fields.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Remove GPS metadata <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/privacy-scanner"><span className="tool-directory-icon"><ScanSearch/></span><b>Image Privacy Scanner</b><small>Run a read-only scan for parser-readable GPS, camera, author and capture details. Download the findings as a TXT report.</small><span className="tool-directory-formats">JPEG · PNG · WebP · TXT</span><span className="tool-directory-link">Scan image privacy <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/metadata-editor"><span className="tool-directory-icon"><Fingerprint/></span><b>EXIF Metadata Editor</b><small>Edit Description, Artist / Author, Copyright and Date &amp; Time in a JPEG, with optional GPS-tag removal on save.</small><span className="tool-directory-formats">JPEG only</span><span className="tool-directory-link">Edit JPEG metadata <ArrowRight size={15}/></span></a>
 <a className="tool-directory-card" href="/converter"><span className="tool-directory-icon"><Video/></span><b>Image &amp; Video Converter</b><small>Choose Images or Video, select From and To formats, adjust quality where available and download a converted copy.</small><span className="tool-directory-formats">JPG · PNG · WebP · AVIF* · MP4 · MOV · WebM · MKV · OGV · GIF</span><span className="tool-directory-link">Open media converter <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/image-size-reducer"><span className="tool-directory-icon"><Minimize2/></span><b>Image Size Reducer</b><small>Compress images to preset or custom KB / MB targets, resize dimensions, compare results, and download smaller copies.</small><span className="tool-directory-formats">JPG · PNG · WebP · AVIF · Browser-supported images</span><span className="tool-directory-link">Reduce image size <ArrowRight size={15}/></span></a>
 </div><p className="tool-directory-footnote">* AVIF export depends on browser support. Formats marked Coming Soon in the converter are not yet enabled. Processing happens in your browser; always review exported files when handling sensitive media.</p></div></section>
 
       <section className="final-cta"><div className="container final-cta-inner"><div><span className="eyebrow">YOUR PHOTOS, YOUR CHOICE</span><h2>Share the photo.<br /><span>Not the hidden details.</span></h2><p>Clean supported image metadata in a few clicks, right in your browser.</p></div><a className="button button-primary" href="#tool">Start with your images <ArrowRight size={17} /></a></div></section>
