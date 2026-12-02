@@ -45,9 +45,10 @@ test("each successful format swap reverses the center arrow direction", async ()
 test("swap arrow keeps its click direction and animates independently on hover", async () => {
   const converter = await read("../src/ConverterPage.tsx");
   const styles = await read("../src/converter.css");
-  assert.match(converter, /<span className="converter-swap-arrow" style=\{\{ transform: swapReversed \? "rotate\\(180deg\\)" : "rotate\\(0deg\\)" \}\}>/);
-  assert.match(converter, /<ArrowRight className="converter-swap-arrow-icon" size=\{21\}\\/>/);
-  assert.match(styles, /\.converter-swap:not\\(:disabled\\):hover \.converter-swap-arrow-icon \\{ animation: converter-swap-hover/);
-  assert.match(styles, /@keyframes converter-swap-hover/);
-  assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.ok(converter.includes('<span className="converter-swap-arrow" style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)" }}>'));
+  assert.ok(converter.includes('<ArrowRight className="converter-swap-arrow-icon" size={21}/>'));
+  assert.ok(styles.includes(".converter-swap:not(:disabled):hover .converter-swap-arrow-icon { animation: converter-swap-hover"));
+  assert.ok(styles.includes("@keyframes converter-swap-hover"));
+  assert.ok(styles.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(styles.includes(".converter-swap.is-converting .converter-swap-arrow-icon"));
 });
