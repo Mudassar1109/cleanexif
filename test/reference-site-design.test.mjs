@@ -37,3 +37,28 @@ test("account daily usage includes the Image Size Reducer as a separate tool", a
   assert.ok(account.includes('label: "Image Size Reducer"'));
   assert.ok(account.includes("compressor.dailyUsage"));
 });
+
+
+test("all seven dedicated tool routes use the shared CleanExif tool-page theme", async () => {
+  const app = await read("../src/App.tsx");
+  const css = await read("../src/tool-pages-theme.css");
+  const entry = await read("../src/main.tsx");
+  assert.match(app, /metadata-cleaner-page/);
+  for (const selector of [".wm-page", ".privacy-tools-page", ".converter-page", ".size-reducer-page", ".metadata-cleaner-page"]) {
+    assert.ok(css.includes(selector), "missing theme scope " + selector);
+  }
+  for (const selector of [".wm-editor", ".privacy-tool-card", ".converter-upload-card", ".size-reducer-settings", ".privacy-tool-results", ".wm-preview-panel"]) {
+    assert.ok(css.includes(selector), "missing shared tool layout " + selector);
+  }
+  assert.match(css, /--tool-page-bg:\s*#f5f5fa/);
+  assert.match(css, /--tool-page-blue:\s*#4d8df5/);
+  assert.match(css, /@media \(max-width: 680px\)/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(entry, /import "\.\/tool-pages-theme\.css"/);
+  assert.match(app, /legalPath === "watermark"/);
+  assert.match(app, /legalPath === "converter"/);
+  assert.match(app, /legalPath === "image-size-reducer"/);
+  assert.match(app, /legalPath === "gps-remover"/);
+  assert.match(app, /legalPath === "privacy-scanner"/);
+  assert.match(app, /legalPath === "metadata-editor"/);
+});
