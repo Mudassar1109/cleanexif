@@ -107,7 +107,7 @@ export const WORKING_TOOLS = [
   },
   {
     name: "Image Size Reducer",
-    description: "Compress image batches to preset, custom KB / MB or percentage targets, adjust dimensions and download optimized copies locally in the browser.",
+    description: "Compress image batches to preset, custom KB / MB or percentage targets, with automatic dimension reduction only when needed to reach the target.",
     formats: "JPG · PNG · WebP · AVIF · Browser-supported images",
   },
 ] as const;
