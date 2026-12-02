@@ -155,3 +155,165 @@
   .size-reducer-file-row > img { width: 46px; height: 40px; }
   .size-reducer-list-heading { align-items: flex-start; }
 }
+
+
+/* Daily credit allowances by plan */
+.size-reducer-credits {
+  padding-top: 42px;
+}
+.size-reducer-credits-heading {
+  max-width: 620px;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+.size-reducer-credits-heading .eyebrow {
+  color: #1767b6;
+}
+.size-reducer-credits-heading h2 {
+  margin: 8px 0 6px;
+  color: #193452;
+  font-size: clamp(20px, 2.6vw, 27px);
+  letter-spacing: -.75px;
+}
+.size-reducer-credits-heading p {
+  margin: 0;
+  color: #788ca5;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.size-reducer-credit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.size-reducer-credit-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  min-height: 132px;
+  padding: 15px 17px;
+  overflow: hidden;
+  border: 1px solid #dfE9f5;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff 0%, #fbfdff 72%, #f2f8ff 100%);
+  box-shadow: 0 6px 18px rgba(20, 65, 115, .045), inset 0 1px 0 #fff;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.size-reducer-credit-card::after {
+  position: absolute;
+  top: -48px;
+  right: -48px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(62, 149, 232, .12), transparent 72%);
+  content: "";
+  pointer-events: none;
+}
+.size-reducer-credit-card.is-featured {
+  border-color: #a9cbed;
+  background: linear-gradient(145deg, #fff 0%, #f8fbff 58%, #eaf4ff 100%);
+  box-shadow: 0 9px 22px rgba(34, 112, 195, .09), inset 0 1px 0 #fff;
+}
+.size-reducer-credit-card.is-current {
+  outline: 2px solid rgba(41, 125, 205, .18);
+  outline-offset: 2px;
+}
+.size-reducer-credit-card:hover {
+  transform: translateY(-3px);
+  border-color: #9fc3eb;
+  box-shadow: 0 12px 23px rgba(28, 93, 162, .1);
+}
+.size-reducer-credit-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 20px;
+}
+.size-reducer-credit-card-top > b {
+  color: #294968;
+  font-size: 12px;
+  font-weight: 850;
+}
+.size-reducer-current-badge,
+.size-reducer-popular-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #e8f3ff;
+  color: #1767bd;
+  font-size: 7px;
+  font-weight: 850;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+.size-reducer-popular-badge {
+  background: #edf0ff;
+  color: #465fbd;
+}
+.size-reducer-credit-value {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 9px;
+}
+.size-reducer-credit-value strong {
+  color: #0756c9;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1.2px;
+  font-variant-numeric: tabular-nums;
+}
+.size-reducer-credit-value span {
+  color: #647f9c;
+  font-size: 9px;
+  font-weight: 750;
+}
+.size-reducer-credit-card > p {
+  position: relative;
+  z-index: 1;
+  margin: 7px 0 3px;
+  color: #405e7d;
+  font-size: 9px;
+  font-weight: 750;
+}
+.size-reducer-credit-card > small {
+  position: relative;
+  z-index: 1;
+  color: #8a9db2;
+  font-size: 8px;
+}
+.size-reducer-credits-note {
+  max-width: 820px;
+  margin: 12px auto 0;
+  color: #8193a8;
+  font-size: 9px;
+  line-height: 1.6;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .size-reducer-credits { padding-top: 34px; }
+  .size-reducer-credit-grid { gap: 8px; }
+  .size-reducer-credit-card { min-height: 119px; padding: 10px 9px; border-radius: 11px; }
+  .size-reducer-credit-card-top { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .size-reducer-credit-card-top > b { font-size: 10px; }
+  .size-reducer-current-badge,
+  .size-reducer-popular-badge { padding: 3px 5px; font-size: 6px; }
+  .size-reducer-credit-value { flex-wrap: wrap; gap: 2px 5px; margin-top: 8px; }
+  .size-reducer-credit-value strong { font-size: 24px; }
+  .size-reducer-credit-value span { font-size: 8px; }
+  .size-reducer-credit-card > p { font-size: 8px; line-height: 1.35; }
+  .size-reducer-credit-card > small { font-size: 7px; line-height: 1.35; }
+  .size-reducer-credits-note { font-size: 8px; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .size-reducer-credit-card { transition: none; }
+}
