@@ -44,3 +44,14 @@ test("Plans page displays a cached USD-to-PKR estimate without treating it as th
   assert.match(currency, /CACHE_TTL = 24 \* 60 \* 60 \* 1000/);
   assert.match(currency, /api\.frankfurter\.dev\/v2\/rate\/USD\/PKR/);
 });
+
+
+test("payment CTA uses the same original WhatsApp brand icon as the floating support button", async () => {
+  const page = await read("../src/PaymentPage.tsx");
+  const original = await read("../src/WhatsAppFloat.tsx");
+  const css = await read("../src/payment.css");
+  assert.match(page, /WhatsAppBrandIcon className="payment-whatsapp-brand-icon"/);
+  assert.match(original, /export function WhatsAppBrandIcon/);
+  assert.match(original, /<WhatsAppBrandIcon \/>/);
+  assert.match(css, /background:#25D366/);
+});
