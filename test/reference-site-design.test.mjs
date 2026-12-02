@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("reference-inspired navigation groups all seven existing tools without adding external products", async () => {
+  const chrome = await read("../src/SiteChrome.tsx");
+  const groups = ["PRIVACY", "CREATE", "MODIFY", "CONVERT", "OPTIMIZE"];
+  for (const group of groups) assert.ok(chrome.includes('title: "' + group + '"'));
+  const toolPaths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
+  for (const path of toolPaths) assert.ok(chrome.includes('href: "' + path + '"'));
+  assert.ok(chrome.includes("Browse all seven tools"));
+  assert.doesNotMatch(chrome, /iLoveIMG|iLovePDF|Dropbox|Google Drive|Facebook|App Store/);
+});
+
+test("footer uses CleanExif product, tool, resource and legal sections", async () => {
+  const chrome = await read("../src/SiteChrome.tsx");
+  for (const label of ["PRODUCT", "TOOLS", "RESOURCES", "LEGAL"]) assert.ok(chrome.includes("<h3>" + label + "</h3>"));
+  assert.ok(chrome.includes("Private image processing in your browser"));
+  assert.doesNotMatch(chrome, /iLoveIMG|iLovePDF|Google Play|App Store|Microsoft Store/);
+});
+
+test("shared visual system includes reference navigation, compact tool cards, account, plans and footer layouts", async () => {
+  const css = await read("../src/reference-ui.css");
+  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".plans-grid", ".info-faq-list"]) {
+    assert.ok(css.includes(selector), "missing visual system selector " + selector);
+  }
+  assert.match(css, /#f5f5fa/);
+  assert.match(css, /#4d8df5/);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+test("account daily usage includes the Image Size Reducer as a separate tool", async () => {
+  const account = await read("../src/AccountPage.tsx");
+  assert.ok(account.includes('usePlanAccess("compressor")'));
+  assert.ok(account.includes('label: "Image Size Reducer"'));
+  assert.ok(account.includes("compressor.dailyUsage"));
+});

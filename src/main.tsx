@@ -11,6 +11,7 @@ import "./more-apps-tools.css";
 import "./mobile-first.css";
 import "./accessibility-fixes.css";
 import "./home-tools.css";
+import "./reference-ui.css";
 
 const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
 

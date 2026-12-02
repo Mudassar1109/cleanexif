@@ -2,10 +2,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Camera, ChevronRight, CreditCard, HelpCircle, Image,
   LockKeyhole, LogOut, Mail, Menu, Settings, ShieldCheck, UserRound, X,
-  Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint, Video
+  Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint, Video, Minimize2
 } from "lucide-react";
 import { cleanexifSupabase, usePlanAccess } from "./planAccess";
-import { SiteHeader } from "./SiteChrome";
+import { SiteHeader, SiteFooter } from "./SiteChrome";
 
 type View = "profile" | "subscription" | "settings" | "help";
 type AuthMode = "signin" | "signup";
@@ -57,6 +57,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const scanner = usePlanAccess("scanner");
   const editor = usePlanAccess("editor");
   const converter = usePlanAccess("converter");
+  const compressor = usePlanAccess("compressor");
 
   useEffect(() => {
     if (!cleanexifSupabase) { setAuthLoading(false); return; }
@@ -151,7 +152,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     window.location.href = "/";
   }
 
-  if (authLoading) return <div className="account-auth-page"><SiteHeader /><div className="account-loading">Loading your secure account…</div></div>;
+  if (authLoading) return <div className="account-auth-page"><SiteHeader /><div className="account-loading">Loading your secure account…</div><SiteFooter /></div>;
 
   if (!user) return <div className="account-auth-page">
     <SiteHeader />
@@ -182,6 +183,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
         <p className="account-auth-foot">By continuing, you agree to use CleanExif responsibly. Your image files are processed locally in your browser.</p>
       </section>
     </main>
+    <SiteFooter />
   </div>;
 
   const usage = [
@@ -190,7 +192,8 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     { label: "GPS Location Remover", value: gps.dailyUsage, loading: gps.loading, email: gps.email, icon: <MapPin size={18}/> },
     { label: "Image Privacy Scanner", value: scanner.dailyUsage, loading: scanner.loading, email: scanner.email, icon: <ScanSearch size={18}/> },
     { label: "EXIF Metadata Editor", value: editor.dailyUsage, loading: editor.loading, email: editor.email, icon: <Fingerprint size={18}/> },
-    { label: "Image & Video Converter", value: converter.dailyUsage, loading: converter.loading, email: converter.email, icon: <Video size={18}/> }
+    { label: "Image & Video Converter", value: converter.dailyUsage, loading: converter.loading, email: converter.email, icon: <Video size={18}/> },
+    { label: "Image Size Reducer", value: compressor.dailyUsage, loading: compressor.loading, email: compressor.email, icon: <Minimize2 size={18}/> }
   ];
   const menuItems: { id: View; label: string; icon: JSX.Element }[] = [
     { id: "profile", label: "Profile", icon: <UserRound size={19}/> },
@@ -256,5 +259,6 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
         </div>}
       </section>
     </main>
+    <SiteFooter />
   </div>;
 }
