@@ -5,7 +5,7 @@ import {
   Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint, Video, Minimize2
 } from "lucide-react";
 import { cleanexifSupabase, usePlanAccess } from "./planAccess";
-import { SiteHeader } from "./SiteChrome";
+import { SiteHeader, SiteFooter } from "./SiteChrome";
 
 type View = "profile" | "subscription" | "settings" | "help";
 type AuthMode = "signin" | "signup";
@@ -152,7 +152,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     window.location.href = "/";
   }
 
-  if (authLoading) return <div className="account-auth-page"><SiteHeader /><div className="account-loading">Loading your secure account…</div></div>;
+  if (authLoading) return <div className="account-auth-page"><SiteHeader /><div className="account-loading">Loading your secure account…</div><SiteFooter /></div>;
 
   if (!user) return <div className="account-auth-page">
     <SiteHeader />
@@ -183,6 +183,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
         <p className="account-auth-foot">By continuing, you agree to use CleanExif responsibly. Your image files are processed locally in your browser.</p>
       </section>
     </main>
+    <SiteFooter />
   </div>;
 
   const usage = [
@@ -258,5 +259,6 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
         </div>}
       </section>
     </main>
+    <SiteFooter />
   </div>;
 }
