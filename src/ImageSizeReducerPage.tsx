@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import JSZip from "jszip";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
-import { usePlanAccess } from "./planAccess";
+import { cleanexifSupabase, usePlanAccess } from "./planAccess";
 import "./image-size-reducer.css";
 import "./mobile-first.css";
 
@@ -28,6 +28,14 @@ type ReducerItem = {
 };
 
 const PLAN_FILE_LIMIT_MB: Record<string, number> = { free: 25, pro: 150, business: 500 };
+type DailyCreditPlan = { code: string; name: string; dailyCredits: number };
+
+const DEFAULT_DAILY_CREDIT_PLANS: DailyCreditPlan[] = [
+  { code: "free", name: "Free", dailyCredits: 10 },
+  { code: "pro", name: "Pro", dailyCredits: 50 },
+  { code: "business", name: "Business", dailyCredits: 200 },
+];
+
 const TARGET_PRESETS = [
   { label: "1 MB", bytes: 1024 * 1024 },
   { label: "500 KB", bytes: 500 * 1024 },
@@ -185,6 +193,7 @@ export default function ImageSizeReducerPage() {
   const { limits, email, loading: planLoading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("compressor");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ReducerItem[]>([]);
+  const [dailyCreditPlans, setDailyCreditPlans] = useState<DailyCreditPlan[]>(DEFAULT_DAILY_CREDIT_PLANS);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -211,6 +220,41 @@ export default function ImageSizeReducerPage() {
       if (active) setAvifSupportChecked(true);
     });
     return () => { active = false; };
+  }, []);
+  
+  useEffect(() => {
+    const supabase = cleanexifSupabase;
+    if (!supabase) return;
+    let cancelled = false;
+    const loadDailyCreditPlans = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("cleanexif_plans")
+          .select("code,name,daily_images_limit,active,sort_order")
+          .eq("active", true)
+          .order("sort_order");
+        if (cancelled || error || !Array.isArray(data) || !data.length) return;
+        const configured = new Map<string, DailyCreditPlan>();
+        for (const row of data as Array<{ code?: string; name?: string; daily_images_limit?: number | null }>) {
+          const code = String(row.code || "").toLowerCase();
+          const fallback = DEFAULT_DAILY_CREDIT_PLANS.find(plan => plan.code === code);
+          if (!fallback) continue;
+          const value = Number(row.daily_images_limit ?? fallback.dailyCredits);
+          configured.set(code, {
+            code,
+            name: String(row.name || fallback.name),
+            dailyCredits: Number.isFinite(value) && value >= 0 ? value : fallback.dailyCredits,
+          });
+        }
+        if (!cancelled && configured.size) {
+          setDailyCreditPlans(DEFAULT_DAILY_CREDIT_PLANS.map(plan => configured.get(plan.code) || plan));
+        }
+      } catch {
+        // Keep the plan limits bundled with the app when public plan data is unavailable.
+      }
+    };
+    void loadDailyCreditPlans();
+    return () => { cancelled = true; };
   }, []);
 
   const maxFileMB = PLAN_FILE_LIMIT_MB[limits.code] ?? PLAN_FILE_LIMIT_MB.free;
@@ -509,6 +553,30 @@ export default function ImageSizeReducerPage() {
           {isLocked && creditRequiredCount > 0 && <small className="size-reducer-locked">Your credits reset in {resetCountdown}.</small>}
           {completedItems.length > 1 && <button type="button" className="button button-outline size-reducer-download-all" onClick={() => void downloadAll()}><Download size={16}/> Download all as ZIP</button>}
         </aside>
+      </section>
+
+      <section className="container size-reducer-credits" aria-labelledby="size-reducer-credits-title">
+        <div className="size-reducer-credits-heading">
+          <span className="eyebrow">DAILY ALLOWANCE</span>
+          <h2 id="size-reducer-credits-title">Daily credits by plan</h2>
+          <p>See how many images you can reduce each day with each CleanExif plan.</p>
+        </div>
+        <div className="size-reducer-credit-grid">
+          {dailyCreditPlans.map(plan => {
+            const isCurrent = limits.code === plan.code;
+            return <article className={"size-reducer-credit-card" + (plan.code === "pro" ? " is-featured" : "") + (isCurrent ? " is-current" : "")} key={plan.code}>
+              <div className="size-reducer-credit-card-top">
+                <b>{plan.name}</b>
+                {isCurrent && <span className="size-reducer-current-badge">Your plan</span>}
+                {!isCurrent && plan.code === "pro" && <span className="size-reducer-popular-badge">POPULAR</span>}
+              </div>
+              <div className="size-reducer-credit-value"><strong>{plan.dailyCredits.toLocaleString()}</strong><span>credits / day</span></div>
+              <p>For Image Size Reducer</p>
+              <small>Separate daily tool balance</small>
+            </article>;
+          })}
+        </div>
+        <p className="size-reducer-credits-note">Each CleanExif tool has its own separate daily credit allowance. One successfully reduced image uses one credit. Unused credits do not roll over; allowances reset at midnight Pakistan time.</p>
       </section>
 
       <section className="container size-reducer-comparison">

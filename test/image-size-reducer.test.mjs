@@ -114,3 +114,20 @@ test("AVIF output is offered only when this browser can really encode AVIF", asy
   assert.match(page, /AVIF encoding isn't available in this browser/);
   assert.match(page, /setOutputFormat\(current => current === "image\/avif" \? "image\/webp" : current\)/);
 });
+
+
+test("Image Size Reducer shows live Free, Pro and Business daily credit allowances", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  const css = await read("../src/image-size-reducer.css");
+  assert.match(page, /DEFAULT_DAILY_CREDIT_PLANS[\s\S]*?dailyCredits: 10[\s\S]*?dailyCredits: 50[\s\S]*?dailyCredits: 200/);
+  assert.match(page, /from\("cleanexif_plans"\)/);
+  assert.match(page, /select\("code,name,daily_images_limit,active,sort_order"\)/);
+  assert.match(page, /setDailyCreditPlans\(DEFAULT_DAILY_CREDIT_PLANS\.map/);
+  assert.match(page, /Daily credits by plan/);
+  assert.match(page, /plan\.dailyCredits\.toLocaleString\(\)/);
+  assert.match(page, /Separate daily tool balance/);
+  assert.match(page, /Your plan/);
+  assert.match(css, /\.size-reducer-credit-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.size-reducer-credit-card\.is-current/);
+  assert.match(css, /@media \(max-width: 640px\)/);
+});
