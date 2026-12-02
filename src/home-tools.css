@@ -407,6 +407,120 @@
   50% { opacity: 1; transform: scale(1.12) rotate(9deg); }
 }
 
+/* Premium motion pass: staggered entrance, floating artwork and tactile hover response. */
+.tool-directory-card:nth-child(1) { --card-order: 0; }
+.tool-directory-card:nth-child(2) { --card-order: 1; }
+.tool-directory-card:nth-child(3) { --card-order: 2; }
+.tool-directory-card:nth-child(4) { --card-order: 3; }
+.tool-directory-card:nth-child(5) { --card-order: 4; }
+.tool-directory-card:nth-child(6) { --card-order: 5; }
+.tool-directory-card:nth-child(7) { --card-order: 6; }
+
+.tool-directory-card {
+  perspective: 900px;
+  transform-style: preserve-3d;
+  animation: tool-card-enter .68s cubic-bezier(.2,.78,.25,1) both;
+  animation-delay: calc(var(--card-order, 0) * 85ms);
+}
+.tool-directory-card:nth-child(2n) .tool-directory-art { animation-delay: -1.6s; }
+.tool-directory-card:nth-child(3n) .tool-directory-art { animation-delay: -3.1s; }
+.tool-directory-icon-wrap {
+  animation: tool-icon-breathe 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--card-order, 0) * -280ms);
+}
+.tool-directory-art {
+  animation: tool-directory-float 5.2s ease-in-out infinite;
+  animation-delay: calc(var(--card-order, 0) * -360ms);
+}
+.tool-directory-art-mark {
+  animation: tool-mark-pop 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--card-order, 0) * -240ms);
+}
+.tool-directory-card:hover {
+  transform: translateY(-7px) rotateX(1.25deg) rotateY(-.65deg);
+}
+.tool-directory-card:hover .tool-directory-icon-wrap {
+  animation-play-state: paused;
+  transform: translateY(-4px) rotate(-7deg) scale(1.04);
+}
+.tool-directory-card:hover .tool-directory-art {
+  animation-play-state: paused;
+  transform: translateY(-7px) rotate(-5deg) scale(1.08);
+}
+.tool-directory-card:hover .tool-directory-art-mark {
+  animation: tool-mark-active .48s cubic-bezier(.2,.8,.2,1);
+}
+.tool-directory-link {
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+}
+.tool-directory-link svg {
+  animation: tool-arrow-rest 3.6s ease-in-out infinite;
+}
+.tool-directory-card:hover .tool-directory-link svg {
+  animation: none;
+  transform: translateX(5px);
+}
+.tool-directory-card:active {
+  transform: translateY(-2px) scale(.99);
+  transition-duration: .1s;
+}
+
+@keyframes tool-card-enter {
+  from { opacity: 0; translate: 0 18px; filter: blur(4px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@keyframes tool-directory-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+@keyframes tool-icon-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}
+@keyframes tool-mark-pop {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.07; }
+}
+@keyframes tool-mark-active {
+  0% { scale: .86; rotate: -10deg; }
+  65% { scale: 1.12; rotate: 5deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+@keyframes tool-arrow-rest {
+  0%, 82%, 100% { translate: 0 0; }
+  90% { translate: 2px 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool-directory-card:hover .tool-directory-link {
+    background-position: 100% 50%;
+  }
+}
+@media (max-width: 760px) {
+  .tool-directory-card {
+    animation-duration: .56s;
+    animation-delay: calc(var(--card-order, 0) * 55ms);
+  }
+  .tool-directory-icon-wrap { animation-duration: 5.4s; }
+  .tool-directory-link svg { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-directory-card,
+  .tool-directory-icon-wrap,
+  .tool-directory-art,
+  .tool-directory-art-mark,
+  .tool-directory-link svg {
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+  }
+  .tool-directory-card:hover,
+  .tool-directory-card:active {
+    transform: none !important;
+  }
+}
+
 /* Keep the three-column directory consistent across desktop, tablet and phones. */
 @media (min-width: 761px) and (max-width: 1080px) {
   .tool-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
