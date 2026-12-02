@@ -50,6 +50,8 @@ test("batch queue offers before/after preview and individual or ZIP downloads", 
   assert.match(page, /saveBlob\(item\.outputBlob!/);
   assert.match(page, /zip\.generateAsync/);
   assert.match(page, /Download all as ZIP/);
+  assert.match(page, /uniqueZipFilename/);
+  assert.match(page, /usedZipNames/);
 });
 
 test("reducer uses a separate compressor credit key and migration allows it", async () => {
@@ -81,4 +83,20 @@ test("redundant plan comparison cards and manual maximum-dimension selector are 
   assert.doesNotMatch(page, /size-reducer-limits-section|size-reducer-plan-grid/);
   assert.match(page, /PLAN_FILE_LIMIT_MB/);
   assert.match(page, /size-reducer-plan-cap/);
+});
+
+
+test("already-small files are reused only when their MIME type matches the selected output", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /normalizedImageMime\(item\.file\) === outputFormat/);
+  assert.match(page, /const canKeepOriginal = item\.file\.size <= itemTargetBytes && normalizedImageMime\(item\.file\) === outputFormat/);
+  assert.match(page, /await compressImage\(item\.file, itemTargetBytes, outputFormat/);
+});
+
+test("quota preflight counts only images that need compression or format conversion", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /const creditRequiredCount = useMemo/);
+  assert.match(page, /creditRequiredCount > dailyUsage\.remaining/);
+  assert.match(page, /creditRequiredCount > 0 && isLocked/);
+  assert.doesNotMatch(page, /pendingItems\.length > dailyUsage\.remaining/);
 });
