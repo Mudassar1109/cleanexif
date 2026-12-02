@@ -23,12 +23,13 @@ test("admin activation form previews the selected website plan limits", () => {
   assert.match(admin, /Credits are separate for each working tool/);
 });
 
-test("admin plan settings show the same six working tools and credit rules as the website", () => {
+test("admin plan settings show the same seven working tools and credit rules as the website", () => {
   const admin = read("../src/AdminPage.tsx");
   const helper = read("../src/planPresentation.ts");
   assert.match(admin, /WORKING_TOOLS\.map/);
   assert.match(admin, /admin-credit-rules/);
   assert.match(helper, /export const WORKING_TOOLS = \[/);
+  assert.match(helper, /name: "Image Size Reducer"/);
   assert.match(admin, /midnight Pakistan time/);
 });
 
