@@ -407,7 +407,7 @@ export default function ImageSizeReducerPage() {
     <main>
       <section className="size-reducer-hero">
         <div className="container">
-          <div className="size-reducer-breadcrumb"><a href="/">Home</a><span>›</span><a href="/#all-tools">More Apps</a><span>›</span><b>Image Size Reducer</b></div>
+          <div className="size-reducer-breadcrumb"><a href="/">Home</a><span>›</span><a href="/#all-tools">More Tools</a><span>›</span><b>Image Size Reducer</b></div>
           <div className="size-reducer-heading">
             <span className="size-reducer-heading-icon"><Minimize2 size={25}/></span>
             <h1>Image Size Reducer</h1>
@@ -529,7 +529,7 @@ export default function ImageSizeReducerPage() {
       </section>
 
       <section className="container size-reducer-privacy"><ShieldCheck size={20}/><p><b>Private by design.</b> Image decoding, resizing and compression run locally in your browser. Files are not uploaded to CleanExif. Large images can require substantial device memory; very high-resolution images may exceed your browser's available memory or the 80-megapixel processing limit.</p></section>
-      <section className="container size-reducer-more-tools"><h2>More CleanExif apps</h2><div><a href="/converter"><FileImage size={16}/> Image &amp; Video Converter</a><a href="/watermark"><ImageIcon size={16}/> Watermark Maker</a><a href="/gps-remover"><ShieldCheck size={16}/> GPS Location Remover</a></div></section>
+      <section className="container size-reducer-more-tools"><h2>More CleanExif tools</h2><div><a href="/converter"><FileImage size={16}/> Image &amp; Video Converter</a><a href="/watermark"><ImageIcon size={16}/> Watermark Maker</a><a href="/gps-remover"><ShieldCheck size={16}/> GPS Location Remover</a></div></section>
     </main>
     <SiteFooter />
   </div>;
