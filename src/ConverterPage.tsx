@@ -812,7 +812,7 @@ export default function ConverterPage() {
     const nextTarget = configuredTarget && configuredTarget.id !== source.id
       ? configuredTarget
       : currentFormats.find(item => item.id === preferredTargetId && item.output &&
-        item.id !== source.id && (item.id !== "avif" || avifSupported) &&
+        item.id !== source.id &&
         (mode !== "video" || item.id !== "webm" || canUseNativeWebM()))
         ?? currentFormats.find(item => item.output && item.id !== source.id &&
           (item.id !== "avif" || avifSupported) &&
