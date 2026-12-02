@@ -696,7 +696,8 @@ export default function ConverterPage() {
   const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
   const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
-  const canConvert = Boolean(file && selectedTo.output && !isLocked && !planLoading && !busy && email && dailyUsage && dailyUsage.remaining > 0);
+  const sameFormatSelected = Boolean(file && selectedFrom.id === selectedTo.id);
+  const canConvert = Boolean(file && selectedTo.output && !sameFormatSelected && !isLocked && !planLoading && !busy && email && dailyUsage && dailyUsage.remaining > 0);
   const activeFileLimitMB = mode === "image" ? limits.maxImageFileMB : limits.maxVideoFileMB;
   const fileLimitBytes = activeFileLimitMB * 1024 * 1024;
   const allowanceUsedPercent = dailyUsage && dailyUsage.limit > 0
@@ -780,7 +781,7 @@ export default function ConverterPage() {
       setToId(imageDefaultTarget);
     } else {
       setFromId("mp4");
-      setToId(canUseNativeWebM() ? videoDefaultTarget : "mp4");
+      setToId(canUseNativeWebM() ? videoDefaultTarget : "mov");
     }
   };
 
@@ -799,20 +800,34 @@ export default function ConverterPage() {
       setMessage("This file is larger than your " + fileLimitLabel(activeFileLimitMB) + " " + mode + " file limit on the " + limits.name + " plan.", "error");
       return;
     }
+
+    // Keep the output format the user selected before uploading. Only choose a
+    // fallback when it is unavailable or identical to the detected source.
+    const configuredTarget = currentFormats.find(item => item.id === toId && item.output &&
+      (item.id !== "avif" || avifSupported) &&
+      (mode !== "video" || item.id !== "webm" || canUseNativeWebM()));
+    const preferredTargetId = mode === "video"
+      ? (canUseNativeWebM() ? videoDefaultTarget : "mp4")
+      : "png";
+    const nextTarget = configuredTarget && configuredTarget.id !== source.id
+      ? configuredTarget
+      : currentFormats.find(item => item.id === preferredTargetId && item.output &&
+        item.id !== source.id &&
+        (mode !== "video" || item.id !== "webm" || canUseNativeWebM()))
+        ?? currentFormats.find(item => item.output && item.id !== source.id &&
+          (item.id !== "avif" || avifSupported) &&
+          (mode !== "video" || item.id !== "webm" || canUseNativeWebM()));
+
     setFile(nextFile);
     setFromId(source.id);
-    const preferredTargetId = mode === "video"
-      ? (canUseNativeWebM() ? "webm" : "mp4")
-      : "png";
-    const nextTarget = currentFormats.find(item => item.id === preferredTargetId && item.output &&
-      (item.id !== source.id || (mode === "video" && item.id === "mp4")))
-      ?? currentFormats.find(item => item.output && item.id !== source.id &&
-        (mode !== "image" || item.id !== "avif" || avifSupported));
     if (nextTarget) setToId(nextTarget.id);
-    if (mode === "video" && nextFile.size > 100 * 1024 * 1024) {
+
+    if (configuredTarget?.id === source.id && nextTarget) {
+      setMessage("Your file is already in " + source.label + " format. Converting it to the same format is unnecessary, so " + nextTarget.label + " was selected instead.", "info");
+    } else if (mode === "video" && nextFile.size > 100 * 1024 * 1024) {
       setMessage(nextFile.name + " is within your plan limit. Large browser-based video conversions can use several times the file size in temporary memory and may fail on some devices.", "info");
     } else {
-      setMessage(nextFile.name + " is ready. Choose an output format and convert.", "success");
+      setMessage(nextFile.name + " is ready. Your selected output format has been kept.", "success");
     }
   };
 
@@ -852,6 +867,11 @@ export default function ConverterPage() {
         if (replacement) setToId(replacement.id);
       }
     } else if (pickerSide === "to") {
+      if (file && format.id === fromId) {
+        setMessage("Choose a different output format. " + format.label + " is already the source format.", "info");
+        setPickerSide(null);
+        return;
+      }
       setToId(format.id);
       setOutput(null);
     }
@@ -862,6 +882,10 @@ export default function ConverterPage() {
   const swapFormats = () => {
     const currentFrom = selectedFrom.id;
     const currentTo = selectedTo.id;
+    if (currentFrom === currentTo) {
+      setMessage("Choose a different output format before swapping. Source and output formats cannot be the same.", "info");
+      return;
+    }
     if (selectedFrom.output && selectedTo.input) {
       setFromId(currentTo);
       setToId(currentFrom);
@@ -905,6 +929,10 @@ export default function ConverterPage() {
 
   const runConversion = async () => {
     if (!file) return;
+    if (selectedFrom.id === selectedTo.id) {
+      setMessage("Your file is already " + selectedFrom.label + ". Choose a different output format; same-format conversion is not needed.", "info");
+      return;
+    }
     if (!email) {
       setMessage("Please sign in from Account before converting. Your selected file remains in this browser tab.", "error");
       return;
@@ -1037,6 +1065,7 @@ export default function ConverterPage() {
   const isFormatAvailable = (format: FormatOption) => {
     if (pickerSide === "to") {
       return format.output &&
+        (!file || format.id !== fromId) &&
         (format.id !== "avif" || avifSupported) &&
         (format.id !== "webm" || canUseNativeWebM());
     }
@@ -1097,7 +1126,8 @@ export default function ConverterPage() {
                           onClick={() => selectFormat(format)}>
                           <b>{format.label}</b>
                           <small className={allowed ? "converter-format-status" : "converter-format-status coming-soon"}>
-                            {!allowed && format.id === "webm" ? "Unavailable in this browser"
+                            {!allowed && pickerSide === "to" && file && format.id === fromId ? "Same as source"
+                              : !allowed && format.id === "webm" ? "Unavailable in this browser"
                               : selected ? "Selected"
                               : allowed ? (pickerSide === "from" ? "Input" : "Output")
                               : "Coming soon"}
@@ -1229,7 +1259,7 @@ export default function ConverterPage() {
             <div className="converter-action-area">
               <button type="button" className="button button-primary converter-action-button" disabled={!canConvert}
                 onClick={() => void runConversion()}>
-                {busy ? <><LoaderCircle className="converter-spin" size={17}/> Converting…</> : <><ArrowRight size={17}/> Convert {selectedFrom.label} to {selectedTo.label}</>}
+                {busy ? <><LoaderCircle className="converter-spin" size={17}/> Converting…</> : sameFormatSelected ? <><CircleAlert size={17}/> Choose a different output</> : <><ArrowRight size={17}/> Convert {selectedFrom.label} to {selectedTo.label}</>}
               </button>
               {output && <button type="button" className="button button-outline converter-download-button" onClick={downloadOutput}><Download size={17}/> Download {selectedTo.label}</button>}
               {!email ? <a href="/account">Sign in to use daily conversions</a> : planLoading ? <small>Checking your allowance…</small> : !dailyUsage ? <small>Daily allowance unavailable · Conversion is disabled</small> : isLocked ? <a href="/plans">Daily limit reached · View plans</a> : <small>{dailyUsage.remaining + " conversions available today"}</small>}
