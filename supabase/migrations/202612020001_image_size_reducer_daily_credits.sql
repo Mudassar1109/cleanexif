@@ -15,7 +15,6 @@ set search_path = public, auth, pg_temp
 as $$
 declare
   v_user_id uuid := auth.uid();
-  v_email text := lower(coalesce(auth.jwt()->>'email',''));
   v_today date := (now() at time zone 'Asia/Karachi')::date;
   v_limit integer;
   v_used integer := 0;
@@ -23,14 +22,14 @@ begin
   if p_tool is null or p_tool not in ('metadata','watermark','gps','scanner','editor','converter','compressor') then
     raise exception 'Invalid CleanExif tool.';
   end if;
-  if v_user_id is null or v_email = '' then
+  if v_user_id is null then
     raise exception 'Sign in is required to use daily image credits.';
   end if;
 
   select p.daily_images_limit into v_limit
   from public.cleanexif_customer_access a
   join public.cleanexif_plans p on p.id = a.plan_id
-  where a.email = v_email and a.status = 'active' and p.active = true
+  where a.user_id = v_user_id and a.status = 'active' and p.active = true
     and a.starts_at <= now() and (a.expires_at is null or a.expires_at > now())
   order by a.created_at desc limit 1;
 
@@ -58,7 +57,6 @@ set search_path = public, auth, pg_temp
 as $$
 declare
   v_user_id uuid := auth.uid();
-  v_email text := lower(coalesce(auth.jwt()->>'email',''));
   v_today date := (now() at time zone 'Asia/Karachi')::date;
   v_limit integer;
   v_used integer := 0;
@@ -67,14 +65,14 @@ begin
   if p_tool is null or p_tool not in ('metadata','watermark','gps','scanner','editor','converter','compressor') then
     raise exception 'Invalid CleanExif tool.';
   end if;
-  if v_user_id is null or v_email = '' then
+  if v_user_id is null then
     raise exception 'Sign in is required to use daily image credits.';
   end if;
 
   select p.daily_images_limit into v_limit
   from public.cleanexif_customer_access a
   join public.cleanexif_plans p on p.id = a.plan_id
-  where a.email = v_email and a.status = 'active' and p.active = true
+  where a.user_id = v_user_id and a.status = 'active' and p.active = true
     and a.starts_at <= now() and (a.expires_at is null or a.expires_at > now())
   order by a.created_at desc limit 1;
 
