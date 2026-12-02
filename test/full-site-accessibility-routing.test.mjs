@@ -14,8 +14,8 @@ test("Vercel does not rewrite unknown paths to the homepage", async () => {
 
 test("unknown client-side routes render a dedicated not-found page", async () => {
   const app = await read("../src/App.tsx");
-  assert.match(app, /function NotFoundPage\(\)/);
-  assert.match(app, /if \(legalPath !== ""\) return <NotFoundPage \/>/);
+  assert.match(app, /const isMetadataCleanerPage = legalPath === "metadata-cleaner"/);
+  assert.ok(app.includes('if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;'));
 });
 
 test("the video quality slider has an accessible name", async () => {

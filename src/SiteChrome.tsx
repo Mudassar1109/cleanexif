@@ -7,7 +7,7 @@ import { cleanexifSupabase } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
 
 const appLinks = [
-  { label: "Image Metadata Cleaner", description: "Inspect and remove common image metadata", href: "/#tool", icon: Eye },
+  { label: "Image Metadata Cleaner", description: "Inspect and remove common image metadata", href: "/metadata-cleaner", icon: Eye },
   { label: "Watermark Maker", description: "Add a visible watermark to your image", href: "/watermark", icon: ImageIcon },
   { label: "GPS Location Remover", description: "Remove embedded location and metadata", href: "/gps-remover", icon: MapPin },
   { label: "Image Privacy Scanner", description: "Find location, device and identity details", href: "/privacy-scanner", icon: ScanSearch },
@@ -48,17 +48,17 @@ export function SiteHeader(){
   return()=>{document.removeEventListener("pointerdown",onPointerDown);document.removeEventListener("keydown",onKeyDown);};
  },[open,moreOpen]);
  const closeMenus=()=>{setOpen(false);setMoreOpen(false);};
- const isActive=(href:string)=>href==="/#tool"?window.location.pathname==="/"&&window.location.hash==="#tool":window.location.pathname===href;
+ const isActive=(href:string)=>window.location.pathname===(href.split("#")[0]||"/");
  return <header className="site-header ce-site-header"><div className="container nav-inner ce-nav-inner">
   <BrandLockup />
   <button ref={toggleRef} className="ce-mobile-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
   <nav ref={navRef} id="cleanexif-main-navigation" className={"ce-nav-links"+(open?" ce-nav-open":"")} aria-label="Main navigation">
    <div className={"ce-more-apps-wrap"+(moreOpen?" is-open":"")}>
-    <button className="ce-more-apps-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-more-apps" aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}>
-     <Grid2X2 size={15}/> More Apps <ChevronDown className="ce-more-apps-chevron" size={15}/>
+    <button className="ce-more-apps-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-more-tools" aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}>
+     <Grid2X2 size={15}/> More Tools <ChevronDown className="ce-more-apps-chevron" size={15}/>
     </button>
-    {moreOpen&&<div className="ce-more-apps-menu" id="cleanexif-more-apps">
-      <span className="ce-more-apps-heading">IMAGE PRIVACY TOOLS</span>
+    {moreOpen&&<div className="ce-more-apps-menu" id="cleanexif-more-tools">
+      <span className="ce-more-apps-heading">ALL CLEANEXIF TOOLS</span>
       {appLinks.map(item=>{const Icon=item.icon;return <a key={item.href} href={item.href} className={isActive(item.href)?"is-active":""} onClick={closeMenus}>
        <span className="ce-more-apps-icon"><Icon size={17}/></span><span className="ce-more-apps-copy"><b>{item.label}</b><small>{item.description}</small></span><ArrowRight className="ce-more-apps-arrow" size={14}/>
       </a>;})}
@@ -68,7 +68,7 @@ export function SiteHeader(){
    <a href="/privacy" onClick={closeMenus}>Privacy</a>
    <a href="/faq" onClick={closeMenus}>FAQ</a>
    <a href="/plans" onClick={closeMenus}>Plans</a>
-   <a className="button button-primary ce-nav-cta" href="/#tool" onClick={closeMenus}>Start cleaning <ArrowRight size={15}/></a>
+   <a className="button button-primary ce-nav-cta" href="/metadata-cleaner#tool" onClick={closeMenus}>Start cleaning <ArrowRight size={15}/></a>
    <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense>
   </nav>
  </div></header>;
