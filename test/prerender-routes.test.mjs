@@ -73,3 +73,13 @@ test("Image Size Reducer has a dedicated SEO route", () => {
   assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/image-size-reducer"'));
   assert.ok(html.includes("custom file size"));
 });
+
+
+test("Image Metadata Cleaner has its own dedicated SEO route", () => {
+  const route = routeMetadata.find((item) => item.path === "metadata-cleaner");
+  assert.ok(route);
+  assert.ok(route.title.includes("Image Metadata Cleaner"));
+  const html = renderRouteHtml(template, route);
+  assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/metadata-cleaner"'));
+  assert.ok(html.includes("Inspect readable GPS, camera and capture details"));
+});
