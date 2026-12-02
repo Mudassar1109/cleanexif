@@ -13,7 +13,7 @@ export type InfoPageType = "how-it-works" | "privacy" | "faq";
 const workingTools = [
   {
     name: "Image Metadata Cleaner",
-    href: "/#tool",
+    href: "/metadata-cleaner",
     formats: "JPEG · PNG · WebP",
     icon: Eye,
     intro: "Inspect readable metadata, create a fresh cleaned copy and re-check the export.",
