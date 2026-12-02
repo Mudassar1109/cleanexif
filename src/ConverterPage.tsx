@@ -1099,7 +1099,7 @@ export default function ConverterPage() {
                   <b>{selectedFrom.label}</b><ChevronDown size={16}/>
                 </button>
               </div>
-              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy} style={{ transform: "none" }}><ArrowRight size={21} style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .24s ease" }}/></button>
+              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy} style={{ transform: "none" }}><span className="converter-swap-arrow" style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)" }}><ArrowRight className="converter-swap-arrow-icon" size={21}/></span></button>
               <div className="converter-format-side">
                 <span className="converter-format-label">TO</span>
                 <button type="button" className="converter-format-card is-target" aria-expanded={pickerSide === "to"} onClick={() => openPicker("to")}>

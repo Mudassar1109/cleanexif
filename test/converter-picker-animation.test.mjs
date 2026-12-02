@@ -44,7 +44,7 @@ test("center swap arrows animate only while a conversion is running", () => {
   const css = read("../src/converter.css");
   assert.match(page, /className=\{"converter-swap" \+ \(busy \? " is-converting" : ""\)\}/);
   assert.match(page, /aria-busy=\{busy\} disabled=\{busy\}/);
-  assert.match(css, /\.converter-swap\.is-converting > svg\s*\{\s*animation:\s*converter-swap-cycle 1\.6s ease-in-out infinite/);
+  assert.match(css, /\.converter-swap\.is-converting \.converter-swap-arrow-icon\s*\{\s*animation:\s*converter-swap-cycle 1\.6s ease-in-out infinite/);
   assert.match(css, /@keyframes converter-swap-cycle/);
 });
 
@@ -78,5 +78,5 @@ test("OGV conversion warns about slower Theora encoding and recommends the realt
 
 test("converter arrow animation respects reduced-motion preferences", () => {
   const css = read("../src/converter.css");
-  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting > svg,\s*\.converter-progress-message\.is-video,[\s\S]*?animation:\s*none/);
+  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting \.converter-swap-arrow-icon,[\s\S]*?\.converter-swap:hover \.converter-swap-arrow-icon,[\s\S]*?animation:\s*none/);
 });
