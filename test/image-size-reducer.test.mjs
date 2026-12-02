@@ -61,6 +61,9 @@ test("reducer uses a separate compressor credit key and migration allows it", as
   assert.match(access, /"converter" \| "compressor"/);
   assert.match(migration, /'compressor'/);
   assert.match(migration, /cleanexif_consume_daily_image/);
+  assert.equal((migration.match(/a\\.user_id = v_user_id/g) || []).length, 2);
+  assert.match(migration, /auth\\.uid\\(\\)/);
+  assert.doesNotMatch(migration, /v_email\\s*text/);
 });
 
 test("the shared plan and admin tool registry includes Image Size Reducer", async () => {
