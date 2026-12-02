@@ -567,3 +567,35 @@
  .pricing-price-row{align-items:flex-start;flex-direction:column;gap:8px}
  .pricing-market-inline{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
 }
+
+
+/* Bank QR payment options on the Plans page */
+.plans-payment-section{max-width:1100px;margin:38px auto 0;padding:27px;border:1px solid #dce8f7;border-radius:20px;background:#fff;box-shadow:0 14px 36px rgba(24,72,130,.07)}
+.plans-payment-heading{max-width:700px;margin:0 auto 22px;text-align:center}
+.plans-payment-heading .eyebrow{display:inline-flex;align-items:center;gap:7px;color:#2477b5}
+.plans-payment-heading h2{margin:10px 0 8px;color:#193654;font-size:clamp(22px,3vw,29px);letter-spacing:-.7px}
+.plans-payment-heading p{margin:0;color:#71849a;font-size:11px;line-height:1.75}
+.plans-payment-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.plans-payment-card{min-width:0;padding:14px;border:1px solid #e1eaf4;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fbff 100%)}
+.plans-payment-recipient{display:flex;align-items:flex-start;gap:10px;min-height:62px}
+.plans-payment-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:#eaf5ff;color:#126cae}
+.plans-payment-recipient>div{min-width:0;display:grid;gap:3px}
+.plans-payment-recipient h3{margin:0;color:#244565;font-size:12px;font-weight:850;line-height:1.4}
+.plans-payment-recipient span:not(.plans-payment-icon){color:#8797aa;font-size:9px}
+.plans-payment-recipient strong{color:#365b7e;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.plans-payment-qr{margin-top:12px;padding:9px;border:1px solid #e6edf6;border-radius:11px;background:#fff;text-align:center}
+.plans-payment-qr img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.plans-payment-qr>span{display:block;margin-top:7px;color:#7e91a8;font-size:9px;font-weight:750;letter-spacing:.04em}
+.plans-payment-guidance{display:flex;align-items:flex-start;gap:11px;margin-top:17px;padding:14px 15px;border:1px solid #dcebf7;border-radius:12px;background:#f3f9fe;color:#53718e}
+.plans-payment-guidance>svg{flex:none;margin-top:1px;color:#1475b7}
+.plans-payment-guidance p{margin:0;font-size:10px;line-height:1.8}
+.plans-payment-guidance strong{color:#2c567b}
+@media(max-width:900px){.plans-payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.plans-payment-section{margin-top:28px;padding:19px 14px;border-radius:16px}.plans-payment-grid{grid-template-columns:1fr;gap:11px}.plans-payment-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,42%);align-items:center;gap:12px;padding:12px}.plans-payment-recipient{min-height:0}.plans-payment-qr{margin:0;padding:6px}.plans-payment-qr>span{margin-top:4px;font-size:8px}.plans-payment-guidance{padding:12px}.plans-payment-guidance p{font-size:10px}}
+
+
+/* USD plan prices include a daily-cached indicative PKR equivalent */
+.pricing-price-current .pricing-pkr-equivalent{display:block;flex-basis:100%;margin-top:-2px;color:#126a9e;font-size:10px;font-weight:800;line-height:1.5;letter-spacing:0}
+@media(max-width:650px){.pricing-price-current .pricing-pkr-equivalent{font-size:10px}}
+
+.plans-fx-rate-note{max-width:920px;margin:12px auto 0;color:#7e91a7;font-size:9px;line-height:1.6;text-align:center}

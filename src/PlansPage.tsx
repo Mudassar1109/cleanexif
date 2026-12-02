@@ -1,21 +1,23 @@
 import { useEffect,useState,type FormEvent } from "react";
-import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole } from "lucide-react";
+import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole,CreditCard } from "lucide-react";
 import {cleanexifSupabase,usePlanAccess} from "./planAccess";
 import { getPlanPresentation, WORKING_TOOLS } from "./planPresentation";
+import { formatPkr, loadUsdPkrRate, type UsdPkrRate } from "./currency";
 import "./plans.css";
 import "./mobile-first.css";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 
-const WA="https://wa.me/923197013743";
 type PricingPlan={id?:string;code:string;name:string;description:string|null;price_monthly:number;watermark_images_per_batch:number;watermark_total_mb:number;max_file_mb:number;max_image_file_mb:number;max_video_file_mb:number;daily_images_limit:number;active:boolean;sort_order:number};
 const DEFAULT_PLANS:PricingPlan[]=[
  {code:"free",name:"Free",description:"For personal image privacy, essential cleanup and everyday media conversions.",price_monthly:0,watermark_images_per_batch:10,watermark_total_mb:100,max_file_mb:25,max_image_file_mb:25,max_video_file_mb:100,daily_images_limit:10,active:true,sort_order:0},
  {code:"pro",name:"Pro",description:"For creators who need more daily credits and larger media files.",price_monthly:4.99,watermark_images_per_batch:50,watermark_total_mb:500,max_file_mb:50,max_image_file_mb:50,max_video_file_mb:500,daily_images_limit:50,active:true,sort_order:1},
  {code:"business",name:"Business",description:"For professional workflows with the highest available limits.",price_monthly:12.99,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:1024,daily_images_limit:200,active:true,sort_order:2}
 ];
+
 export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
- const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
+ const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [fxRate,setFxRate]=useState<UsdPkrRate|null>(null);const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
  const [mode,setMode]=useState<"signin"|"signup">("signup"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ useEffect(()=>{let active=true;void loadUsdPkrRate().then(rate=>{if(active)setFxRate(rate);});return()=>{active=false;};},[]);
  const requestedUpgrade=new URLSearchParams(window.location.search).get("upgrade");
  const requestedUpgradeNotice=requestedUpgrade==="pro"||requestedUpgrade==="business"
   ?email&&emailVerified?<p className="plans-notice" role="status">Your email {email} is verified. Continue with the {requestedUpgrade==="pro"?"Pro":"Business"} activation button below.</p>
@@ -88,39 +90,6 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
   }catch(err){setError(err instanceof Error?err.message:"Password reset request failed. Please try again.");}
   finally{setBusy(false);}
  }
- async function startUpgrade(code:string){
-  if(!cleanexifSupabase){setError("Account service is not configured. Please contact support.");return;}
-  setBusy(true);setError("");setNotice("");
-  const returnPath="/plans?upgrade="+encodeURIComponent(code);
-  const accountPath="/account?returnTo="+encodeURIComponent(returnPath);
-  try{
-   const {data,error:lookupError}=await cleanexifSupabase.auth.getUser();
-   const user=data.user;
-   if(lookupError||!user){window.location.assign(accountPath);return;}
-   const verified=Boolean(user.email_confirmed_at||user.confirmed_at);
-   if(!user.email||!verified){
-    if(!user.email){setError("Your account does not have a confirmed email address. Please contact support.");return;}
-    const {error:resendError}=await cleanexifSupabase.auth.resend({
-     type:"signup",email:user.email,
-     options:{emailRedirectTo:window.location.origin+accountPath}
-    });
-    if(resendError)setError("Email verification could not be resent: "+resendError.message);
-    else setNotice("Please verify "+user.email+" using the confirmation link in your inbox. After verification, return to Plans and continue your WhatsApp request.");
-    return;
-   }
-   const selectedPlan=displayPlans.find(item=>item.code===code);
-   if(!selectedPlan){setError("This plan is not currently available.");return;}
-   const message=[
-    "Hi CleanExif, I want to request the "+selectedPlan.name+" plan.",
-    "Verified CleanExif account email: "+user.email,
-    "Plan price: $"+Number(selectedPlan.price_monthly).toFixed(2)+" / month",
-    "Please share payment instructions. I understand paid access starts only after payment is verified and my account is activated by CleanExif."
-   ].join("\n");
-   window.location.assign(WA+"?text="+encodeURIComponent(message));
-  }catch(err){
-   setError(err instanceof Error?err.message:"Could not verify your CleanExif account. Please sign in and try again.");
-  }finally{setBusy(false);}
- }
  return <div className="plans-page"><SiteHeader />
  <main className="container plans-main"><div className="plans-intro"><span className="eyebrow"><Sparkles size={14}/> SIMPLE, PRIVATE MEDIA TOOLS</span><h1>{accountOnly?"Your CleanExif account":<>Choose the plan that <span>fits your workflow.</span></>}</h1><p>{accountOnly?"Sign in or create an account to manage your CleanExif access.":"Choose the daily credit allowance and file sizes that match your workflow. Every working tool has its own separate daily balance. Supported image and video processing stays in your browser."}</p><div className="plans-trust-row"><span><ShieldCheck size={15}/> Private browser processing</span><span><Check size={15}/> No auto-renewal</span><span><MessageCircle size={15}/> WhatsApp-assisted activation</span></div></div>
  {!accountOnly&&<><div className="current-plan"><ShieldCheck size={18}/><span>{email?<>Signed in as <b>{email}</b> · Current access: <b>{limits.name}</b>{expiryCountdown&&<> · {isPlanExpired?"Previous subscription expired":"Plan expires in"}: <b>{expiryCountdown}</b></>}</>:<>You are using the <b>Free plan</b>. Create an account to connect a manually activated subscription.</>}</span></div>
@@ -136,7 +105,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
    {presentation.popularBadge&&<span className="pricing-tag">{presentation.popularBadge}</span>}
    <div className="pricing-topline"><span className="pricing-name">{title}</span>{presentation.cornerBadge&&<span className="pricing-current">{presentation.cornerBadge}</span>}</div>
       <div className="pricing-price-row">
-       <div className="pricing-price-current"><h2>{presentation.price}</h2><small>{presentation.pricePeriod}</small></div>
+       <div className="pricing-price-current"><h2>{presentation.price}</h2><small>{presentation.pricePeriod}</small><span className="pricing-pkr-equivalent">{fxRate? "≈ PKR "+formatPkr(Number(plan.price_monthly)*fxRate.rate)+" / month":"PKR conversion loading…"}</span></div>
        {presentation.marketBenchmark&&<div className="pricing-market-inline">
         <span className="pricing-market-discount">{presentation.marketBenchmark.label}</span>
         <span className="pricing-market-was"><s>{presentation.marketBenchmark.formattedPrice}</s><small>vs {presentation.marketBenchmark.name}</small></span>
@@ -148,12 +117,13 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
    {loading?<button className="button button-secondary" type="button" disabled>Checking current plan…</button>
     :isIncluded?<button className="button button-secondary" type="button" disabled aria-current={code===limits.code?"true":undefined}><LockKeyhole size={16}/>{code===limits.code?"Current plan":"Included in "+limits.name}</button>
     :code==="free"?<a className="button button-secondary" href="/watermark">Continue free</a>
-    :<button className="button button-primary" type="button" onClick={()=>void startUpgrade(code)} disabled={busy}>
-      <svg className="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.27-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.49-8.43ZM12.08 21.8h-.01a9.88 9.88 0 0 1-5.03-1.37l-.36-.21-3.72.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.27c0-5.46 4.44-9.9 9.9-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.44 9.9-9.9 9.9Zm5.43-7.41c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
-      {busy?"Checking account…":email?(emailVerified?"Upgrade via WhatsApp":"Verify email to upgrade"):"Sign in to request activation"}
+    :<button className="button button-primary" type="button" onClick={()=>window.location.assign("/payment?plan="+encodeURIComponent(code))} disabled={busy}>
+      <CreditCard size={16}/>
+      {"Choose bank & pay"}
     </button>}
   </article>;
  })}{!displayPlans.length&&<p className="plans-note">No plans are currently available. Please contact support.</p>}</section>
+ {fxRate&&<p className="plans-fx-rate-note">Indicative USD/PKR reference rate: 1 USD = PKR {fxRate.rate.toFixed(2)} · {fxRate.date} · {fxRate.source}. The final PKR amount is confirmed before payment.</p>}
  <section className="plans-working-tools">
    <div className="plans-section-heading"><span className="eyebrow">WHAT IS INCLUDED</span><h2>Tools that are working today</h2><p>Plan credits apply only to features currently available in CleanExif.</p></div>
    <div className="plans-working-grid">{WORKING_TOOLS.map(tool=><article className="plans-working-card" key={tool.name}>
