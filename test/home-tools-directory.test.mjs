@@ -56,3 +56,16 @@ test("all cards reset legacy staggered grid placement and avoid oversized empty 
   assert.match(styles, /grid-template-rows:\s*auto auto auto/);
   assert.doesNotMatch(styles, /grid-template-rows:\s*auto minmax\(0, 1fr\) auto/);
 });
+
+
+test("tool cards animate their entrance, floating illustrations and hover response", async () => {
+  const styles = await read("../src/home-tools.css");
+  assert.match(styles, /@keyframes tool-card-enter/);
+  assert.match(styles, /@keyframes tool-directory-float/);
+  assert.match(styles, /@keyframes tool-icon-breathe/);
+  assert.match(styles, /@keyframes tool-mark-active/);
+  assert.match(styles, /\.tool-directory-card:hover\s*\{[\s\S]*?rotateX/);
+  assert.match(styles, /\.tool-directory-card:hover \.tool-directory-link svg/);
+  assert.match(styles, /animation-delay:\s*calc\(var\(--card-order, 0\) \* 85ms\)/);
+  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
+});
