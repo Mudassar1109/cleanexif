@@ -44,6 +44,18 @@ const formatBytes = (bytes: number) => bytes < 1024
 
 const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || "image";
 const extensionForMime = (mime: OutputFormat) => mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
+const normalizedImageMime = (file: File) => file.type.toLowerCase() === "image/jpg" ? "image/jpeg" : file.type.toLowerCase();
+
+function uniqueZipFilename(original: string, used: Set<string>): string {
+  const dot = original.lastIndexOf(".");
+  const base = dot > 0 ? original.slice(0, dot) : original;
+  const extension = dot > 0 ? original.slice(dot) : "";
+  let candidate = original;
+  let counter = 2;
+  while (used.has(candidate.toLowerCase())) candidate = base + "-" + counter++ + extension;
+  used.add(candidate.toLowerCase());
+  return candidate;
+}
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -180,6 +192,14 @@ export default function ImageSizeReducerPage() {
     return presetBytes;
   }
 
+  const creditRequiredCount = useMemo(() => pendingItems.filter(item => {
+    try {
+      return item.file.size > targetBytesFor(item.file) || normalizedImageMime(item.file) !== outputFormat;
+    } catch {
+      return true;
+    }
+  }).length, [pendingItems, targetMode, reductionPercent, customValue, customUnit, presetBytes, outputFormat]);
+
   function showNotice(message: string, type: "info" | "success" | "error" = "info") {
     setNotice(message);
     setNoticeType(type);
@@ -261,16 +281,8 @@ export default function ImageSizeReducerPage() {
       return;
     }
     if (planLoading) return;
-    if (isLocked) {
-      showNotice("Your daily Image Size Reducer credits are used. They reset in " + resetCountdown + ".", "error");
-      return;
-    }
     if (!pendingItems.length) {
       showNotice("Add at least one image that still needs compression.", "info");
-      return;
-    }
-    if (dailyUsage && pendingItems.length > dailyUsage.remaining) {
-      showNotice("You have " + dailyUsage.remaining + " reducer credits remaining today. Remove some images or continue after your credits reset.", "error");
       return;
     }
 
@@ -283,6 +295,15 @@ export default function ImageSizeReducerPage() {
       return;
     }
 
+    if (creditRequiredCount > 0 && isLocked) {
+      showNotice("Your daily Image Size Reducer credits are used. They reset in " + resetCountdown + ".", "error");
+      return;
+    }
+    if (dailyUsage && creditRequiredCount > dailyUsage.remaining) {
+      showNotice("You have " + dailyUsage.remaining + " reducer credits remaining today. Remove some images or continue after your credits reset.", "error");
+      return;
+    }
+
     setBusy(true);
     setProgress({ done: 0, total: pendingItems.length });
     let successCount = 0;
@@ -292,10 +313,9 @@ export default function ImageSizeReducerPage() {
       const item = pendingItems[index];
       setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry));
       try {
-        const itemTargetBytes = targetMode === "percent"
-          ? targetBytesFor(item.file)
-          : targetBytes;
-        if (item.file.size <= itemTargetBytes) {
+        const itemTargetBytes = targetMode === "percent" ? targetBytesFor(item.file) : targetBytes;
+        const canKeepOriginal = item.file.size <= itemTargetBytes && normalizedImageMime(item.file) === outputFormat;
+        if (canKeepOriginal) {
           setItems(previous => previous.map(entry => entry.id === item.id
             ? { ...entry, status: "already-small", outputBlob: item.file, outputUrl: item.previewUrl, outputName: item.file.name, width: undefined, height: undefined }
             : entry));
@@ -340,7 +360,8 @@ export default function ImageSizeReducerPage() {
     const ready = items.filter(item => item.outputBlob && item.outputName);
     if (!ready.length) return;
     const zip = new JSZip();
-    ready.forEach(item => zip.file(item.outputName!, item.outputBlob!));
+    const usedZipNames = new Set<string>();
+    ready.forEach(item => zip.file(uniqueZipFilename(item.outputName!, usedZipNames), item.outputBlob!));
     const blob = await zip.generateAsync({ type: "blob" });
     saveBlob(blob, "cleanexif-compressed-images.zip");
   }
@@ -444,11 +465,11 @@ export default function ImageSizeReducerPage() {
 
           <div className="size-reducer-plan-cap"><div><LockKeyhole size={16}/><b>Current plan · {limits.name}</b></div><strong>Up to {maxFileMB} MB <small>per image</small></strong><span>{maxBatchImages} images per batch · {dailyUsage ? dailyUsage.remaining + " reducer credits left today" : "Separate daily reducer credits"}</span></div>
 
-          <button type="button" className="button button-primary size-reducer-action" onClick={() => void reduceImages()} disabled={busy || planLoading || !items.length || !email || isLocked || !pendingItems.length}>
-            <Minimize2 size={17}/>{busy ? "Compressing…" : !email ? "Sign in to reduce size" : isLocked ? "Daily credits used" : "Reduce image size"}
+          <button type="button" className="button button-primary size-reducer-action" onClick={() => void reduceImages()} disabled={busy || planLoading || !items.length || !email || !pendingItems.length}>
+            <Minimize2 size={17}/>{busy ? "Compressing…" : !email ? "Sign in to reduce size" : isLocked && creditRequiredCount > 0 ? "Daily credits used" : "Reduce image size"}
           </button>
           {!email && <a className="size-reducer-signin" href="/login">Sign in to use this tool <ArrowRight size={14}/></a>}
-          {isLocked && <small className="size-reducer-locked">Your credits reset in {resetCountdown}.</small>}
+          {isLocked && creditRequiredCount > 0 && <small className="size-reducer-locked">Your credits reset in {resetCountdown}.</small>}
           {completedItems.length > 1 && <button type="button" className="button button-outline size-reducer-download-all" onClick={() => void downloadAll()}><Download size={16}/> Download all as ZIP</button>}
         </aside>
       </section>
