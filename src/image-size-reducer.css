@@ -114,9 +114,9 @@
 .size-reducer-comparison-details b { overflow: hidden; color: #536d8b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .size-reducer-comparison-details span { display: flex; align-items: center; gap: 5px; color: #304b68; font-size: 10px; font-weight: 750; }
 .size-reducer-comparison-details strong { flex: none; color: #198052; font-size: 10px; }
-.size-reducer-limits-section { padding-top: 54px; }
-.size-reducer-plan-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.size-reducer-plan-card { display: grid; gap: 6px; padding: 17px; border: 1px solid #e1eaf4; border-radius: 12px; background: white; text-align: center; }
+
+
+
 .size-reducer-plan-card span { color: #536f8d; font-size: 11px; font-weight: 850; }
 .size-reducer-plan-card b { color: #263f60; font-size: 22px; letter-spacing: -.6px; }
 .size-reducer-plan-card small { color: #8d9caf; font-size: 9px; }
