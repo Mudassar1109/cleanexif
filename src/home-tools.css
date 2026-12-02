@@ -115,6 +115,17 @@
   transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .25s ease, box-shadow .28s ease, background .25s ease;
   backface-visibility: hidden;
 }
+/* Explicitly neutralise the legacy staggered placement still present in site-polish.css. */
+.tool-directory-card:nth-child(4),
+.tool-directory-card:nth-child(5),
+.tool-directory-card:nth-child(6),
+.tool-directory-card:nth-child(7) {
+  grid-column: auto;
+  grid-row: auto;
+  width: 100%;
+  min-width: 0;
+}
+
 .tool-directory-card[data-tone="watermark"] { --tool-accent:#3558c9; --tool-accent-2:#6f8aff; --tool-soft:#eef0ff; --tool-glow:rgba(74,93,210,.2); }
 .tool-directory-card[data-tone="location"] { --tool-accent:#0875b9; --tool-accent-2:#46b5e7; --tool-soft:#e8f7ff; --tool-glow:rgba(25,145,202,.19); }
 .tool-directory-card[data-tone="scanner"] { --tool-accent:#075cae; --tool-accent-2:#38a4dc; --tool-soft:#e8f5ff; --tool-glow:rgba(12,122,190,.2); }
