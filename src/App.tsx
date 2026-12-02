@@ -450,7 +450,7 @@ function DemoPage() {
         </div>
       </section>
       <div className="demo-disclaimer"><ShieldCheck size={17}/><span><b>Demonstration only.</b> Metadata and coordinates are synthetic examples. The walkthrough illustrates the workflow; it does not process or upload a real photo.</span></div>
-      <div className="demo-bottom-link"><a href="/#tool">Ready to inspect your own image? Start cleaning <ArrowRight size={16}/></a></div>
+      <div className="demo-bottom-link"><a href="/metadata-cleaner#tool">Ready to inspect your own image? Start cleaning <ArrowRight size={16}/></a></div>
     </main>
     <SiteFooter />
   </div>;
@@ -780,6 +780,7 @@ function NotFoundPage() {
 function App() {
   const { limits, email, loading: planLoading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("metadata");
   const legalPath = window.location.pathname.replace(/^\/|\/$/g, "");
+  const isMetadataCleanerPage = legalPath === "metadata-cleaner";
   if (legalPath === "admin") return <Suspense fallback={<div className="container" role="status">Loading admin…</div>}><AdminPage /></Suspense>;
   if (legalPath === "plans") return <Suspense fallback={<div className="container" role="status">Loading plans…</div>}><PlansPage /></Suspense>;
   if (legalPath === "payment") return <Suspense fallback={<div className="container" role="status">Loading payment page…</div>}><PaymentPage /></Suspense>;
@@ -795,7 +796,7 @@ function App() {
   if (legalPath === "blog") return <BlogPage />;
   if (legalPath.startsWith("blog/")) return <BlogPage slug={legalPath.slice(5)} />;
   if (["privacy-policy", "terms", "disclaimer", "cookie-policy"].includes(legalPath)) return <LegalPage type={legalPath} />;
-  if (legalPath !== "") return <NotFoundPage />;
+  if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ImageRecord[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -1032,6 +1033,18 @@ function App() {
         
       </section>
 
+      {!isMetadataCleanerPage && (
+      <section className="tool-directory-section section-pad" id="all-tools"><div className="container"><div className="tool-directory-heading"><span className="eyebrow">MORE TOOLS</span><h2>Explore all CleanExif tools</h2><p>Choose the right tool for your task. Every tool opens on its own dedicated page, with its own workflow and daily credit allowance.</p></div><div className="tool-directory-grid">
+<a className="tool-directory-card" href="/metadata-cleaner"><span className="tool-directory-icon"><Eye/></span><b>Image Metadata Cleaner</b><small>Inspect readable GPS, camera and capture details, create a separate clean copy, verify readable fields and export a batch ZIP.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Open metadata cleaner <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/watermark"><span className="tool-directory-icon"><ImageIcon/></span><b>Watermark Maker</b><small>Apply repeating text across images. Customize opacity, size, spacing, rotation and colour, then export images individually or in a ZIP.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Open watermark maker <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/gps-remover"><span className="tool-directory-icon"><MapPin/></span><b>GPS Location Remover</b><small>Review readable location tags and re-encode a separate image copy to remove common embedded metadata, including GPS fields.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Remove GPS metadata <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/privacy-scanner"><span className="tool-directory-icon"><ScanSearch/></span><b>Image Privacy Scanner</b><small>Run a read-only scan for parser-readable GPS, camera, author and capture details. Download the findings as a TXT report.</small><span className="tool-directory-formats">JPEG · PNG · WebP · TXT</span><span className="tool-directory-link">Scan image privacy <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/metadata-editor"><span className="tool-directory-icon"><Fingerprint/></span><b>EXIF Metadata Editor</b><small>Edit Description, Artist / Author, Copyright and Date &amp; Time in a JPEG, with optional GPS-tag removal on save.</small><span className="tool-directory-formats">JPEG only</span><span className="tool-directory-link">Edit JPEG metadata <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/converter"><span className="tool-directory-icon"><Video/></span><b>Image &amp; Video Converter</b><small>Choose Images or Video, select From and To formats, adjust quality where available and download a converted copy.</small><span className="tool-directory-formats">JPG · PNG · WebP · AVIF* · MP4 · MOV · WebM · MKV · OGV · GIF</span><span className="tool-directory-link">Open media converter <ArrowRight size={15}/></span></a>
+<a className="tool-directory-card" href="/image-size-reducer"><span className="tool-directory-icon"><Minimize2/></span><b>Image Size Reducer</b><small>Compress images to preset or custom KB / MB targets, resize dimensions, compare results, and download smaller copies.</small><span className="tool-directory-formats">JPG · PNG · WebP · AVIF · Browser-supported images</span><span className="tool-directory-link">Reduce image size <ArrowRight size={15}/></span></a>
+</div><p className="tool-directory-footnote">* AVIF export depends on browser support. Formats marked Coming Soon in the converter are not yet enabled. Processing happens in your browser; always review exported files when handling sensitive media.</p></div></section>
+      )}
+
       {items.length > 0 && <section className="tool-workspace" aria-live="polite"><div className="container">
         <div className="workspace-heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
           <div className="workspace-actions"><button className="button button-outline" onClick={() => inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={16} /> Add images</button>{failedItems.length > 0 && <button className="button button-outline" onClick={() => void cleanAll(failedItems)} disabled={!email || busy} title={!email ? "Sign in to use daily image credits" : undefined}><RefreshCw size={15} /> Retry failed ({failedItems.length})</button>}<button className="button button-primary" onClick={() => void cleanAll()} disabled={!email || busy || addingFiles || items.length === 0 || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}><Download size={16} /> {busy ? "Cleaning…" : !email ? "Sign in to clean images" : isLocked ? "Daily limit reached" : "Clean all & download ZIP"}</button><button className="icon-button" aria-label="Clear all images" onClick={clearAll} disabled={busy}><Trash2 size={17} /></button></div></div>
@@ -1059,17 +1072,7 @@ function App() {
 
       
 
-      <section className="tool-directory-section section-pad" id="all-tools"><div className="container"><div className="tool-directory-heading"><span className="eyebrow">ONE PRIVATE MEDIA WORKSPACE</span><h2>Seven tools for your <span>media workflow</span></h2><p>Inspect, clean, watermark, scan, edit, convert or compress with focused browser-based tools. Each tool has its own daily credit allowance.</p></div><div className="tool-directory-grid">
-<a className="tool-directory-card" href="/#tool"><span className="tool-directory-icon"><Eye/></span><b>Image Metadata Cleaner</b><small>Inspect readable GPS, camera and capture details, create a separate clean copy, verify readable fields and export a batch ZIP.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Open metadata cleaner <ArrowRight size={15}/></span></a>
-<a className="tool-directory-card" href="/watermark"><span className="tool-directory-icon"><ImageIcon/></span><b>Watermark Maker</b><small>Apply repeating text across images. Customize opacity, size, spacing, rotation and colour, then export images individually or in a ZIP.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Open watermark maker <ArrowRight size={15}/></span></a>
-<a className="tool-directory-card" href="/gps-remover"><span className="tool-directory-icon"><MapPin/></span><b>GPS Location Remover</b><small>Review readable location tags and re-encode a separate image copy to remove common embedded metadata, including GPS fields.</small><span className="tool-directory-formats">JPEG · PNG · WebP</span><span className="tool-directory-link">Remove GPS metadata <ArrowRight size={15}/></span></a>
-<a className="tool-directory-card" href="/privacy-scanner"><span className="tool-directory-icon"><ScanSearch/></span><b>Image Privacy Scanner</b><small>Run a read-only scan for parser-readable GPS, camera, author and capture details. Download the findings as a TXT report.</small><span className="tool-directory-formats">JPEG · PNG · WebP · TXT</span><span className="tool-directory-link">Scan image privacy <ArrowRight size={15}/></span></a>
-<a className="tool-directory-card" href="/metadata-editor"><span className="tool-directory-icon"><Fingerprint/></span><b>EXIF Metadata Editor</b><small>Edit Description, Artist / Author, Copyright and Date &amp; Time in a JPEG, with optional GPS-tag removal on save.</small><span className="tool-directory-formats">JPEG only</span><span className="tool-directory-link">Edit JPEG metadata <ArrowRight size={15}/></span></a>
-<a className="tool-directory-card" href="/converter"><span className="tool-directory-icon"><Video/></span><b>Image &amp; Video Converter</b><small>Choose Images or Video, select From and To formats, adjust quality where available and download a converted copy.</small><span className="tool-directory-formats">JPG · PNG · WebP · AVIF* · MP4 · MOV · WebM · MKV · OGV · GIF</span><span className="tool-directory-link">Open media converter <ArrowRight size={15}/></span></a>
-<a className="tool-directory-card" href="/image-size-reducer"><span className="tool-directory-icon"><Minimize2/></span><b>Image Size Reducer</b><small>Compress images to preset or custom KB / MB targets, resize dimensions, compare results, and download smaller copies.</small><span className="tool-directory-formats">JPG · PNG · WebP · AVIF · Browser-supported images</span><span className="tool-directory-link">Reduce image size <ArrowRight size={15}/></span></a>
-</div><p className="tool-directory-footnote">* AVIF export depends on browser support. Formats marked Coming Soon in the converter are not yet enabled. Processing happens in your browser; always review exported files when handling sensitive media.</p></div></section>
-
-      <section className="final-cta"><div className="container final-cta-inner"><div><span className="eyebrow">YOUR PHOTOS, YOUR CHOICE</span><h2>Share the photo.<br /><span>Not the hidden details.</span></h2><p>Clean supported image metadata in a few clicks, right in your browser.</p></div><a className="button button-primary" href="#tool">Start with your images <ArrowRight size={17} /></a></div></section>
+      {!isMetadataCleanerPage && <section className="final-cta"><div className="container final-cta-inner"><div><span className="eyebrow">YOUR PHOTOS, YOUR CHOICE</span><h2>Share the photo.<br /><span>Not the hidden details.</span></h2><p>Clean supported image metadata in a few clicks, right in your browser.</p></div><a className="button button-primary" href="/metadata-cleaner#tool">Start with your images <ArrowRight size={17} /></a></div></section>}
     </main>
     <Footer />
   </div>;
