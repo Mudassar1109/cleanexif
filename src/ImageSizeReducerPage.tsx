@@ -12,7 +12,6 @@ import "./mobile-first.css";
 
 type TargetMode = "preset" | "custom" | "percent";
 type OutputFormat = "image/webp" | "image/jpeg" | "image/png" | "image/avif";
-type ResizePreset = "original" | "2560" | "1920" | "1600" | "1280" | "1080" | "800";
 type ReducerItem = {
   id: string;
   file: File;
@@ -79,8 +78,7 @@ async function compressImage(
   file: File,
   targetBytes: number,
   mime: OutputFormat,
-  maxQuality: number,
-  resizePreset: ResizePreset
+  maxQuality: number
 ): Promise<{ blob: Blob; width: number; height: number }> {
   let bitmap: ImageBitmap;
   try {
@@ -94,10 +92,8 @@ async function compressImage(
       throw new Error("This image exceeds the browser's safe 80-megapixel processing limit. Resize it first, then try again.");
     }
 
-    const maxDimension = resizePreset === "original" ? Infinity : Number(resizePreset);
-    const initialScale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
-    let width = Math.max(1, Math.round(bitmap.width * initialScale));
-    let height = Math.max(1, Math.round(bitmap.height * initialScale));
+    let width = bitmap.width;
+    let height = bitmap.height;
 
     for (let attempt = 0; attempt < 9; attempt++) {
       const canvas = document.createElement("canvas");
@@ -168,7 +164,6 @@ export default function ImageSizeReducerPage() {
   const [reductionPercent, setReductionPercent] = useState(70);
   const [quality, setQuality] = useState(82);
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp");
-  const [resizePreset, setResizePreset] = useState<ResizePreset>("original");
 
   const maxFileMB = PLAN_FILE_LIMIT_MB[limits.code] ?? PLAN_FILE_LIMIT_MB.free;
   const maxBatchImages = Math.max(1, limits.maxImages || 10);
@@ -305,7 +300,7 @@ export default function ImageSizeReducerPage() {
             ? { ...entry, status: "already-small", outputBlob: item.file, outputUrl: item.previewUrl, outputName: item.file.name, width: undefined, height: undefined }
             : entry));
         } else {
-          const result = await compressImage(item.file, itemTargetBytes, outputFormat, quality / 100, resizePreset);
+          const result = await compressImage(item.file, itemTargetBytes, outputFormat, quality / 100);
           await consumeImage();
           const outputUrl = URL.createObjectURL(result.blob);
           const outputName = fileStem(item.file.name) + "-compressed." + extensionForMime(outputFormat);
@@ -447,19 +442,6 @@ export default function ImageSizeReducerPage() {
             <small className="size-reducer-help">{outputFormat === "image/png" ? "PNG is lossless, so the quality setting is disabled. Dimensions may be reduced to meet your target." : "Higher quality can produce a larger file. CleanExif selects the best quality that fits your target."}</small>
           </fieldset>
 
-          <fieldset className="size-reducer-fieldset">
-            <legend>Maximum dimensions <span>Optional</span></legend>
-            <div className="size-reducer-select-wrap"><select value={resizePreset} onChange={event => setResizePreset(event.target.value as ResizePreset)} disabled={busy}>
-              <option value="original">Keep original dimensions</option>
-              <option value="2560">Up to 2560 px wide / tall</option>
-              <option value="1920">Up to 1920 px wide / tall</option>
-              <option value="1600">Up to 1600 px wide / tall</option>
-              <option value="1280">Up to 1280 px wide / tall</option>
-              <option value="1080">Up to 1080 px wide / tall</option>
-              <option value="800">Up to 800 px wide / tall</option>
-            </select><ChevronDown size={15}/></div>
-          </fieldset>
-
           <div className="size-reducer-plan-cap"><div><LockKeyhole size={16}/><b>Current plan · {limits.name}</b></div><strong>Up to {maxFileMB} MB <small>per image</small></strong><span>{maxBatchImages} images per batch · {dailyUsage ? dailyUsage.remaining + " reducer credits left today" : "Separate daily reducer credits"}</span></div>
 
           <button type="button" className="button button-primary size-reducer-action" onClick={() => void reduceImages()} disabled={busy || planLoading || !items.length || !email || isLocked || !pendingItems.length}>
@@ -481,19 +463,6 @@ export default function ImageSizeReducerPage() {
             </div>
           </article>)}</div>
           : <div className="size-reducer-comparison-empty"><ImageIcon size={23}/><span>Your before-and-after previews will appear here after compression.</span></div>}
-      </section>
-
-      <section className="container size-reducer-limits-section">
-        <div className="size-reducer-section-heading"><span className="eyebrow">PLAN FILE LIMITS</span><h2>Choose the right file size allowance</h2><p>Maximum upload size is applied to each image separately.</p></div>
-        <div className="size-reducer-plan-grid">
-          {[
-            { code: "free", name: "Free", mb: 25 },
-            { code: "pro", name: "Pro", mb: 150 },
-            { code: "business", name: "Business", mb: 500 },
-          ].map(plan => <article className={"size-reducer-plan-card" + (limits.code === plan.code ? " is-current" : "")} key={plan.code}>
-            <span>{plan.name}{limits.code === plan.code ? " · Current plan" : ""}</span><b>{plan.mb} MB</b><small>Maximum per image</small>
-          </article>)}
-        </div>
       </section>
 
       <section className="container size-reducer-how">
