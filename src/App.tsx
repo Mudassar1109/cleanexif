@@ -993,7 +993,7 @@ function App() {
       setBatchProgress({ done: 0, total: 0 });
     }
   };
-  return <div className="app-shell">
+  return <div className={"app-shell" + (isMetadataCleanerPage ? " metadata-cleaner-page" : "")}>
     <SiteHeader />
     {notice && <div className={"toast-notice" + (noticeIsError ? " toast-error" : " toast-success")} role={noticeIsError ? "alert" : "status"} aria-live="assertive"><span className="toast-icon">{noticeIsError ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}</span><span className="toast-message">{notice}</span><button className="toast-close" type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={17} /></button></div>}
 
