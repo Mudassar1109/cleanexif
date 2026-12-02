@@ -10,7 +10,7 @@ test("homepage shows all seven tools directly after the main hero", async () => 
   const directoryIndex = app.indexOf('<section className="tool-directory-section section-pad" id="all-tools">');
   const workspaceIndex = app.indexOf('{items.length > 0 && <section className="tool-workspace"');
   assert.ok(heroIndex >= 0 && directoryIndex > heroIndex && workspaceIndex > directoryIndex);
-  assert.ok(app.includes("<h2>Explore all <span>CleanExif</span> tools</h2>"));
+  assert.ok(app.includes("<h2>Every tool you need to work with images</h2>"));
   const paths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of paths) assert.ok(app.includes('href="' + path + '"'), "homepage card missing " + path);
   assert.equal((app.match(/className="tool-directory-card"/g) || []).length, 7);
@@ -22,7 +22,9 @@ test("every homepage tool card opens a dedicated tool page", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   assert.ok(app.includes('const isMetadataCleanerPage = legalPath === "metadata-cleaner"'));
   assert.ok(app.includes('if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;'));
-  assert.ok(chrome.includes('href: "/metadata-cleaner", icon: Eye'));
+  assert.ok(chrome.includes('label: "Image Metadata Cleaner"'));
+  assert.ok(chrome.includes('title: "PRIVACY"'));
+  assert.ok(chrome.includes('title: "OPTIMIZE"'));
   assert.ok(chrome.includes("> More Tools <"));
 });
 
@@ -68,4 +70,23 @@ test("tool cards animate their entrance, floating illustrations and hover respon
   assert.match(styles, /\.tool-directory-card:hover \.tool-directory-link svg/);
   assert.match(styles, /animation-delay:\s*calc\(var\(--card-order, 0\) \* 85ms\)/);
   assert.match(styles, /prefers-reduced-motion:\s*reduce/);
+});
+
+
+test("homepage category chips filter the real seven CleanExif tools", async () => {
+  const app = await read("../src/App.tsx");
+  assert.match(app, /\["All","Privacy","Create","Edit","Convert","Optimize"\]/);
+  assert.match(app, /aria-pressed=\{activeToolFilter===filter\}/);
+  assert.equal((app.match(/data-category=/g) || []).length, 7);
+  assert.match(app, /hidden=\{activeToolFilter!==/);
+});
+
+test("homepage supporting sections use CleanExif-only privacy, workflow and plan messaging", async () => {
+  const app = await read("../src/App.tsx");
+  assert.ok(app.includes("A simple workflow for every image task"));
+  assert.ok(app.includes("Get more with CleanExif Pro and Business"));
+  assert.ok(app.includes("Your media stays in your browser"));
+  assert.ok(app.includes('href="/plans"'));
+  assert.ok(app.includes('href="/privacy"'));
+  assert.doesNotMatch(app, /iLoveIMG|iLovePDF|Google Drive|Dropbox|App Store|Facebook SSO/);
 });
