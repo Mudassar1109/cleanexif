@@ -86,6 +86,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
+  grid-auto-flow: row;
   align-items: stretch;
   gap: 18px;
 }
@@ -97,13 +98,16 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 13px;
+  grid-column: auto;
+  grid-row: auto;
+  grid-template-rows: auto auto auto;
+  align-content: space-between;
+  gap: 9px;
   min-width: 0;
-  min-height: 258px;
+  min-height: 210px;
   height: 100%;
   overflow: hidden;
-  padding: 18px;
+  padding: 15px;
   border: 1px solid rgba(179, 207, 239, .72);
   border-radius: 23px;
   background: linear-gradient(145deg, rgba(255,255,255,.97) 0%, rgba(249,252,255,.93) 62%, rgba(239,247,255,.93) 100%);
@@ -395,7 +399,19 @@
 /* Keep the three-column directory consistent across desktop, tablet and phones. */
 @media (min-width: 761px) and (max-width: 1080px) {
   .tool-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .tool-directory-card { min-height: 266px; padding: 13px; gap: 11px; border-radius: 19px; }
+  .tool-directory-card,
+  .tool-directory-card:nth-child(4),
+  .tool-directory-card:nth-child(5),
+  .tool-directory-card:nth-child(6),
+  .tool-directory-card:nth-child(7) {
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
+    min-height: 222px;
+    padding: 12px;
+    gap: 8px;
+    border-radius: 19px;
+  }
   .tool-directory-main { grid-template-columns: 46px minmax(0,1fr) 47px; gap: 8px; }
   .tool-directory-icon-wrap { width: 46px; height: 46px; border-radius: 14px; }
   .tool-directory-icon { width: 37px; height: 37px; border-radius: 11px; }
@@ -405,16 +421,28 @@
   .tool-directory-art-image svg { width: 26px; height: 26px; }
   .tool-directory-art-mark { width: 23px; height: 23px; border-radius: 8px; }
   .tool-directory-art-mark svg { width: 15px; height: 15px; }
-  .tool-directory-copy > b { font-size: 12px; }
-  .tool-directory-copy > small { font-size: 9.5px; min-height: 57px; }
-  .tool-directory-footer { align-items: stretch; flex-direction: column; gap: 8px; }
+  .tool-directory-copy > b { min-height: 31px; font-size: 12px; }
+  .tool-directory-copy > small { min-height: 43px; font-size: 9.5px; -webkit-line-clamp: 3; }
+  .tool-directory-footer { align-items: stretch; flex-direction: column; gap: 6px; padding-top: 8px; }
   .tool-directory-link { width: 100%; min-width: 0; min-height: 38px; }
   .tool-directory-formats i { min-height: 20px; font-size: 7px; padding-inline: 6px; }
 }
 @media (max-width: 760px) {
   .tool-directory-section { padding-block: 42px; }
-  .tool-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-  .tool-directory-card { min-height: 224px; padding: 10px 9px; gap: 9px; border-radius: 16px; }
+  .tool-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 9px; }
+  .tool-directory-card,
+  .tool-directory-card:nth-child(4),
+  .tool-directory-card:nth-child(5),
+  .tool-directory-card:nth-child(6),
+  .tool-directory-card:nth-child(7) {
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
+    min-height: 194px;
+    padding: 8px;
+    gap: 7px;
+    border-radius: 15px;
+  }
   .tool-directory-card-top { align-items: flex-start; }
   .tool-directory-category { min-height: 21px; max-width: 100%; gap: 4px; padding: 4px 6px; font-size: 7px; letter-spacing: -.12px; }
   .tool-directory-category svg { width: 10px; height: 10px; }
@@ -425,9 +453,9 @@
   .tool-directory-icon svg { width: 19px; height: 19px; }
   .tool-directory-art { display: none; }
   .tool-directory-copy { gap: 5px; align-content: start; }
-  .tool-directory-copy > b { min-height: 33px; font-size: 9px; line-height: 1.25; letter-spacing: -.2px; }
-  .tool-directory-copy > small { min-height: 48px; font-size: 8px; line-height: 1.45; -webkit-line-clamp: 3; }
-  .tool-directory-footer { align-items: stretch; flex-direction: column; gap: 7px; padding-top: 8px; }
+  .tool-directory-copy > b { min-height: 24px; font-size: 9px; line-height: 1.22; letter-spacing: -.2px; }
+  .tool-directory-copy > small { min-height: 36px; font-size: 8px; line-height: 1.4; -webkit-line-clamp: 3; }
+  .tool-directory-footer { align-items: stretch; flex-direction: column; gap: 5px; padding-top: 6px; }
   .tool-directory-formats { display: none; }
   .tool-directory-link { width: 100%; min-width: 0; min-height: 33px; gap: 4px; padding: 6px 4px; font-size: 8px; }
   .tool-directory-link svg { width: 12px; height: 12px; }
@@ -438,7 +466,11 @@
 }
 @media (max-width: 360px) {
   .tool-directory-grid { gap: 7px; }
-  .tool-directory-card { min-height: 216px; padding: 8px 7px; }
+  .tool-directory-card,
+  .tool-directory-card:nth-child(4),
+  .tool-directory-card:nth-child(5),
+  .tool-directory-card:nth-child(6),
+  .tool-directory-card:nth-child(7) { min-height: 188px; padding: 7px 6px; }
   .tool-directory-category { padding-inline: 5px; font-size: 6.6px; }
   .tool-directory-copy > b { font-size: 8.5px; }
   .tool-directory-copy > small { font-size: 7.5px; }
