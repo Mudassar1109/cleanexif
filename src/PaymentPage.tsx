@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, ChevronRight, Clock3, LockKeyhole, MessageCircle, QrCode, ShieldCheck, WalletCards } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Clock3, LockKeyhole, QrCode, ShieldCheck, WalletCards } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
+import { WhatsAppBrandIcon } from "./WhatsAppFloat";
 import { cleanexifSupabase } from "./planAccess";
 import { formatPkr, loadUsdPkrRate, type UsdPkrRate } from "./currency";
 import "./payment.css";
@@ -148,7 +149,7 @@ export default function PaymentPage() {
           <div><span>Payment method</span><strong>{selectedMethod?.available ? selectedMethod.name : "Select a bank above"}</strong></div>
         </div>
         <button type="button" className="payment-whatsapp-button" onClick={sharePaymentProof} disabled={!selectedMethod?.available || authLoading}>
-          <MessageCircle size={18} /> {!email || !emailVerified ? "Sign in to send payment proof" : "Send screenshot on WhatsApp"}
+          <WhatsAppBrandIcon className="payment-whatsapp-brand-icon" /> {!email || !emailVerified ? "Sign in to send payment proof" : "Send screenshot on WhatsApp"}
         </button>
         <p className="payment-attach-note">WhatsApp will open with your plan and registered Gmail prepared. Attach the payment screenshot before sending the message.</p>
         <p className="payment-activation-note"><Clock3 size={16} /> After payment is received and verified, activation is usually completed within 2–3 minutes during support hours.</p>
