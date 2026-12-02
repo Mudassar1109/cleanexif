@@ -668,6 +668,7 @@ export default function ConverterPage() {
   const [fromId, setFromId] = useState("jpg");
   const [toId, setToId] = useState(imageDefaultTarget);
   const [swapReversed, setSwapReversed] = useState(false);
+  const [swapAnimationKey, setSwapAnimationKey] = useState(0);
   const [pickerSide, setPickerSide] = useState<PickerSide | null>(null);
   const [pickerCategory, setPickerCategory] = useState<MediaMode>("image");
   const [formatSearch, setFormatSearch] = useState("");
@@ -891,6 +892,7 @@ export default function ConverterPage() {
       setFromId(currentTo);
       setToId(currentFrom);
       setSwapReversed(current => !current);
+      setSwapAnimationKey(current => current + 1);
       setFile(null);
       setOutput(null);
     } else {
@@ -1099,7 +1101,7 @@ export default function ConverterPage() {
                   <b>{selectedFrom.label}</b><ChevronDown size={16}/>
                 </button>
               </div>
-              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy} style={{ transform: "none" }}><span className="converter-swap-arrow" style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)" }}><ArrowRight className="converter-swap-arrow-icon" size={21}/></span></button>
+              <button type="button" className={"converter-swap" + (busy ? " is-converting" : "")} onClick={swapFormats} aria-label="Swap source and target formats" aria-busy={busy} disabled={busy} style={{ transform: "none" }}><span className="converter-swap-arrow" style={{ transform: swapReversed ? "rotate(180deg)" : "rotate(0deg)" }}><ArrowRight key={swapAnimationKey} className={"converter-swap-arrow-icon" + (swapAnimationKey > 0 ? " is-swapping" : "")} size={21}/></span></button>
               <div className="converter-format-side">
                 <span className="converter-format-label">TO</span>
                 <button type="button" className="converter-format-card is-target" aria-expanded={pickerSide === "to"} onClick={() => openPicker("to")}>
