@@ -10,7 +10,7 @@ test("homepage shows all seven tools directly after the main hero", async () => 
   const directoryIndex = app.indexOf('<section className="tool-directory-section section-pad" id="all-tools">');
   const workspaceIndex = app.indexOf('{items.length > 0 && <section className="tool-workspace"');
   assert.ok(heroIndex >= 0 && directoryIndex > heroIndex && workspaceIndex > directoryIndex);
-  assert.ok(app.includes("<h2>Explore all CleanExif tools</h2>"));
+  assert.ok(app.includes("<h2>Explore all <span>CleanExif</span> tools</h2>"));
   const paths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of paths) assert.ok(app.includes('href="' + path + '"'), "homepage card missing " + path);
   assert.equal((app.match(/className="tool-directory-card"/g) || []).length, 7);
