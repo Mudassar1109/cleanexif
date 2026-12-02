@@ -34,7 +34,7 @@ test("compression runs in the browser and supports quality, dimensions and outpu
   assert.match(page, /createImageBitmap\(file/);
   assert.match(page, /canvas\.toBlob/);
   assert.match(page, /quality \/ 100/);
-  assert.match(page, /Maximum dimensions/);
+  assert.doesNotMatch(page, /Maximum dimensions/);
   assert.match(page, /image\/webp/);
   assert.match(page, /image\/jpeg/);
   assert.match(page, /image\/png/);
@@ -72,4 +72,13 @@ test("the shared plan and admin tool registry includes Image Size Reducer", asyn
   assert.match(helper, /name: "Image Size Reducer"/);
   assert.match(admin, /seven working tools/);
   assert.match(admin, /Image Size Reducer/);
+});
+
+
+test("redundant plan comparison cards and manual maximum-dimension selector are removed", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.doesNotMatch(page, /PLAN FILE LIMITS|Choose the right file size allowance|Maximum dimensions|ResizePreset|resizePreset/);
+  assert.doesNotMatch(page, /size-reducer-limits-section|size-reducer-plan-grid/);
+  assert.match(page, /PLAN_FILE_LIMIT_MB/);
+  assert.match(page, /size-reducer-plan-cap/);
 });
