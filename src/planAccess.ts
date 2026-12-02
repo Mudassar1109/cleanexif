@@ -56,7 +56,7 @@ function mapAccessLimits(row:any):PlanLimits {
 }
 
 type DailyUsage = { used: number; limit: number; remaining: number; resetsAt: string };
-export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter";
+export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter" | "compressor";
 type PlanAccessOptions = { trackUsage?: boolean };
 
 export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAccessOptions = {}) {
