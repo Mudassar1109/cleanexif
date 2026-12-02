@@ -105,4 +105,9 @@ export const WORKING_TOOLS = [
     description: "Export images as JPG/JPEG, PNG and WebP, with AVIF where the browser supports it. Video outputs include MP4, MOV, WebM, MKV, OGV and GIF.",
     formats: "Browser-supported image & video outputs",
   },
+  {
+    name: "Image Size Reducer",
+    description: "Compress image batches to preset, custom KB / MB or percentage targets, adjust dimensions and download optimized copies locally in the browser.",
+    formats: "JPG · PNG · WebP · AVIF · Browser-supported images",
+  },
 ] as const;
