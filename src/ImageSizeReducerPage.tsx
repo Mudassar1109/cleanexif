@@ -1,0 +1,514 @@
+import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  AlertCircle, ArrowRight, CheckCircle2, ChevronDown, Download, FileImage,
+  FilePlus2, Gauge, Image as ImageIcon, LockKeyhole, Minimize2, ShieldCheck,
+  Trash2, UploadCloud, X, Zap
+} from "lucide-react";
+import JSZip from "jszip";
+import { SiteHeader, SiteFooter } from "./SiteChrome";
+import { usePlanAccess } from "./planAccess";
+import "./image-size-reducer.css";
+import "./mobile-first.css";
+
+type TargetMode = "preset" | "custom" | "percent";
+type OutputFormat = "image/webp" | "image/jpeg" | "image/png" | "image/avif";
+type ResizePreset = "original" | "2560" | "1920" | "1600" | "1280" | "1080" | "800";
+type ReducerItem = {
+  id: string;
+  file: File;
+  previewUrl: string;
+  outputUrl?: string;
+  outputBlob?: Blob;
+  outputName?: string;
+  status: "ready" | "processing" | "done" | "already-small" | "error";
+  error?: string;
+  width?: number;
+  height?: number;
+  outputWidth?: number;
+  outputHeight?: number;
+};
+
+const PLAN_FILE_LIMIT_MB: Record<string, number> = { free: 25, pro: 150, business: 500 };
+const TARGET_PRESETS = [
+  { label: "1 MB", bytes: 1024 * 1024 },
+  { label: "500 KB", bytes: 500 * 1024 },
+  { label: "200 KB", bytes: 200 * 1024 },
+  { label: "100 KB", bytes: 100 * 1024 },
+];
+const MAX_DECODE_PIXELS = 80_000_000;
+
+const formatBytes = (bytes: number) => bytes < 1024
+  ? bytes + " B"
+  : bytes < 1024 * 1024
+    ? (bytes / 1024).toFixed(0) + " KB"
+    : (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
+const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || "image";
+const extensionForMime = (mime: OutputFormat) => mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function canvasBlob(canvas: HTMLCanvasElement, mime: OutputFormat, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        reject(new Error("Your browser could not export this image. Try WebP or JPEG output."));
+        return;
+      }
+      if (blob.type !== mime) {
+        reject(new Error(mime === "image/avif"
+          ? "AVIF export is not supported by this browser. Choose WebP or JPEG."
+          : "Your browser could not create the selected output format."));
+        return;
+      }
+      resolve(blob);
+    }, mime, quality);
+  });
+}
+
+async function compressImage(
+  file: File,
+  targetBytes: number,
+  mime: OutputFormat,
+  maxQuality: number,
+  resizePreset: ResizePreset
+): Promise<{ blob: Blob; width: number; height: number }> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error("This image format could not be decoded by your browser. Try JPG, PNG or WebP.");
+  }
+
+  try {
+    if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > MAX_DECODE_PIXELS) {
+      throw new Error("This image exceeds the browser's safe 80-megapixel processing limit. Resize it first, then try again.");
+    }
+
+    const maxDimension = resizePreset === "original" ? Infinity : Number(resizePreset);
+    const initialScale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    let width = Math.max(1, Math.round(bitmap.width * initialScale));
+    let height = Math.max(1, Math.round(bitmap.height * initialScale));
+
+    for (let attempt = 0; attempt < 9; attempt++) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
+      if (!context) throw new Error("Your browser could not prepare the image for compression.");
+
+      if (mime === "image/jpeg") {
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, width, height);
+      }
+      context.drawImage(bitmap, 0, 0, width, height);
+
+      if (mime === "image/png") {
+        const blob = await canvasBlob(canvas, mime, 1);
+        if (blob.size <= targetBytes) return { blob, width, height };
+        const scale = Math.min(0.9, Math.sqrt(targetBytes / blob.size) * 0.92);
+        if (Math.min(width, height) <= 320 || scale < 0.12) break;
+        width = Math.max(1, Math.floor(width * scale));
+        height = Math.max(1, Math.floor(height * scale));
+        continue;
+      }
+
+      const minQuality = 0.18;
+      let low = minQuality;
+      let high = Math.max(minQuality, Math.min(0.95, maxQuality));
+      let best: Blob | null = null;
+      for (let step = 0; step < 8; step++) {
+        const quality = (low + high) / 2;
+        const candidate = await canvasBlob(canvas, mime, quality);
+        if (candidate.size <= targetBytes) {
+          best = candidate;
+          low = quality;
+        } else {
+          high = quality;
+        }
+      }
+
+      if (best) return { blob: best, width, height };
+
+      const lowestQualityBlob = await canvasBlob(canvas, mime, minQuality);
+      const scale = Math.min(0.88, Math.sqrt(targetBytes / lowestQualityBlob.size) * 0.9);
+      if (Math.min(width, height) <= 320 || scale < 0.12) break;
+      width = Math.max(1, Math.floor(width * scale));
+      height = Math.max(1, Math.floor(height * scale));
+    }
+
+    throw new Error("This target size could not be reached while keeping the selected image dimensions and quality. Choose a larger target or a smaller dimension preset.");
+  } finally {
+    bitmap.close();
+  }
+}
+
+export default function ImageSizeReducerPage() {
+  const { limits, email, loading: planLoading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("compressor");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [items, setItems] = useState<ReducerItem[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [notice, setNotice] = useState("");
+  const [noticeType, setNoticeType] = useState<"info" | "success" | "error">("info");
+  const [targetMode, setTargetMode] = useState<TargetMode>("preset");
+  const [presetBytes, setPresetBytes] = useState(TARGET_PRESETS[0].bytes);
+  const [customValue, setCustomValue] = useState("1");
+  const [customUnit, setCustomUnit] = useState<"KB" | "MB">("MB");
+  const [reductionPercent, setReductionPercent] = useState(70);
+  const [quality, setQuality] = useState(82);
+  const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp");
+  const [resizePreset, setResizePreset] = useState<ResizePreset>("original");
+
+  const maxFileMB = PLAN_FILE_LIMIT_MB[limits.code] ?? PLAN_FILE_LIMIT_MB.free;
+  const maxBatchImages = Math.max(1, limits.maxImages || 10);
+  const completedItems = useMemo(() => items.filter(item => item.outputBlob), [items]);
+  const pendingItems = useMemo(() => items.filter(item => item.status === "ready" || item.status === "error"), [items]);
+  const activeTargetLabel = targetMode === "percent"
+    ? reductionPercent + "% smaller than each original"
+    : targetMode === "custom"
+      ? customValue + " " + customUnit
+      : formatBytes(presetBytes);
+
+  function targetBytesFor(file: File) {
+    if (targetMode === "percent") return Math.max(1024, Math.floor(file.size * (1 - reductionPercent / 100)));
+    if (targetMode === "custom") {
+      const value = Number(customValue);
+      if (!Number.isFinite(value) || value <= 0) throw new Error("Enter a valid custom target size greater than zero.");
+      return Math.floor(value * (customUnit === "MB" ? 1024 * 1024 : 1024));
+    }
+    return presetBytes;
+  }
+
+  function showNotice(message: string, type: "info" | "success" | "error" = "info") {
+    setNotice(message);
+    setNoticeType(type);
+  }
+
+  function addFiles(fileList: FileList | File[]) {
+    const incoming = Array.from(fileList);
+    if (!incoming.length) return;
+    const remainingSlots = Math.max(0, maxBatchImages - items.length);
+    if (!remainingSlots) {
+      showNotice("Your " + limits.name + " plan allows up to " + maxBatchImages + " images in one batch.", "error");
+      return;
+    }
+
+    const additions: ReducerItem[] = [];
+    const rejected: string[] = [];
+    incoming.forEach(file => {
+      if (additions.length >= remainingSlots) return;
+      if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|avif|bmp|gif|tiff?|heic|heif|svg)$/i.test(file.name)) {
+        rejected.push(file.name + " is not a recognised image file.");
+        return;
+      }
+      if (file.size > maxFileMB * 1024 * 1024) {
+        rejected.push(file.name + " exceeds your " + maxFileMB + " MB per-image limit.");
+        return;
+      }
+      if (file.size === 0) {
+        rejected.push(file.name + " is empty.");
+        return;
+      }
+      additions.push({
+        id: crypto.randomUUID(),
+        file,
+        previewUrl: URL.createObjectURL(file),
+        status: "ready",
+      });
+    });
+
+    if (additions.length) setItems(previous => [...previous, ...additions]);
+    if (rejected.length) showNotice(rejected.slice(0, 3).join(" "), "error");
+    else if (additions.length) showNotice(additions.length + " image" + (additions.length === 1 ? "" : "s") + " added. Files remain on this device.", "success");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+    if (event.target.files) addFiles(event.target.files);
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (event.dataTransfer.files) addFiles(event.dataTransfer.files);
+  }
+
+  function removeItem(id: string) {
+    if (busy) return;
+    setItems(previous => {
+      const item = previous.find(entry => entry.id === id);
+      if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      if (item?.outputUrl && item.outputUrl !== item.previewUrl) URL.revokeObjectURL(item.outputUrl);
+      return previous.filter(entry => entry.id !== id);
+    });
+  }
+
+  function clearAll() {
+    if (busy) return;
+    items.forEach(item => {
+      URL.revokeObjectURL(item.previewUrl);
+      if (item.outputUrl && item.outputUrl !== item.previewUrl) URL.revokeObjectURL(item.outputUrl);
+    });
+    setItems([]);
+    setProgress({ done: 0, total: 0 });
+    setNotice("");
+  }
+
+  async function reduceImages() {
+    if (!email) {
+      showNotice("Sign in to use your separate Image Size Reducer daily credits.", "error");
+      return;
+    }
+    if (planLoading) return;
+    if (isLocked) {
+      showNotice("Your daily Image Size Reducer credits are used. They reset in " + resetCountdown + ".", "error");
+      return;
+    }
+    if (!pendingItems.length) {
+      showNotice("Add at least one image that still needs compression.", "info");
+      return;
+    }
+    if (dailyUsage && pendingItems.length > dailyUsage.remaining) {
+      showNotice("You have " + dailyUsage.remaining + " reducer credits remaining today. Remove some images or continue after your credits reset.", "error");
+      return;
+    }
+
+    let targetBytes: number;
+    try {
+      targetBytes = targetBytesFor(pendingItems[0].file);
+      if (targetBytes < 1024) throw new Error("The minimum target size is 1 KB.");
+    } catch (error) {
+      showNotice(error instanceof Error ? error.message : "Enter a valid target size.", "error");
+      return;
+    }
+
+    setBusy(true);
+    setProgress({ done: 0, total: pendingItems.length });
+    let successCount = 0;
+    let failureCount = 0;
+
+    for (let index = 0; index < pendingItems.length; index++) {
+      const item = pendingItems[index];
+      setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry));
+      try {
+        const itemTargetBytes = targetMode === "percent"
+          ? targetBytesFor(item.file)
+          : targetBytes;
+        if (item.file.size <= itemTargetBytes) {
+          setItems(previous => previous.map(entry => entry.id === item.id
+            ? { ...entry, status: "already-small", outputBlob: item.file, outputUrl: item.previewUrl, outputName: item.file.name, width: undefined, height: undefined }
+            : entry));
+        } else {
+          const result = await compressImage(item.file, itemTargetBytes, outputFormat, quality / 100, resizePreset);
+          await consumeImage();
+          const outputUrl = URL.createObjectURL(result.blob);
+          const outputName = fileStem(item.file.name) + "-compressed." + extensionForMime(outputFormat);
+          setItems(previous => previous.map(entry => {
+            if (entry.id !== item.id) return entry;
+            if (entry.outputUrl && entry.outputUrl !== entry.previewUrl) URL.revokeObjectURL(entry.outputUrl);
+            return {
+              ...entry,
+              status: "done",
+              outputBlob: result.blob,
+              outputUrl,
+              outputName,
+              width: entry.width,
+              height: entry.height,
+              outputWidth: result.width,
+              outputHeight: result.height,
+            };
+          }));
+        }
+        successCount++;
+      } catch (error) {
+        failureCount++;
+        const message = error instanceof Error ? error.message : "Compression failed. Try another image.";
+        setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
+      } finally {
+        setProgress(previous => ({ ...previous, done: Math.min(previous.total, previous.done + 1) }));
+      }
+    }
+
+    setBusy(false);
+    if (successCount && !failureCount) showNotice(successCount + " image" + (successCount === 1 ? "" : "s") + " ready. Download your smaller copies below.", "success");
+    else if (successCount) showNotice(successCount + " image" + (successCount === 1 ? "" : "s") + " completed; " + failureCount + " could not be compressed. Review the error beside each file.", "info");
+    else showNotice("No images were compressed. Review the file errors and try again.", "error");
+  }
+
+  async function downloadAll() {
+    const ready = items.filter(item => item.outputBlob && item.outputName);
+    if (!ready.length) return;
+    const zip = new JSZip();
+    ready.forEach(item => zip.file(item.outputName!, item.outputBlob!));
+    const blob = await zip.generateAsync({ type: "blob" });
+    saveBlob(blob, "cleanexif-compressed-images.zip");
+  }
+
+  return <div className="app-shell size-reducer-page">
+    <SiteHeader />
+    <main>
+      <section className="size-reducer-hero">
+        <div className="container">
+          <div className="size-reducer-breadcrumb"><a href="/">Home</a><span>›</span><a href="/#all-tools">More Apps</a><span>›</span><b>Image Size Reducer</b></div>
+          <div className="size-reducer-heading">
+            <span className="size-reducer-heading-icon"><Minimize2 size={25}/></span>
+            <h1>Image Size Reducer</h1>
+            <p>Reduce image file size to a target that fits your upload form, website or document — privately in your browser.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="container size-reducer-workspace" aria-label="Image size reducer">
+        <div className="size-reducer-main-column">
+          <div className={"size-reducer-upload" + (dragging ? " is-dragging" : "")}
+            role="button" tabIndex={0}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInputRef.current?.click(); } }}
+            onDragOver={event => { event.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}>
+            <span className="size-reducer-upload-icon"><UploadCloud size={34}/></span>
+            <b>Drag &amp; drop your images here</b>
+            <span>or click to browse</span>
+            <button type="button" className="button button-outline" onClick={event => { event.stopPropagation(); fileInputRef.current?.click(); }} disabled={busy}><FilePlus2 size={16}/> Choose images</button>
+            <small>JPG · PNG · WebP · AVIF · BMP · GIF · Other browser-supported image formats</small>
+            <input ref={fileInputRef} className="size-reducer-file-input" type="file" accept="image/*" multiple onChange={onFileChange} disabled={busy}/>
+          </div>
+
+          {notice && <p className={"size-reducer-notice is-" + noticeType} role="status" aria-live="polite"><AlertCircle size={15}/>{notice}</p>}
+
+          <div className="size-reducer-file-list">
+            <div className="size-reducer-list-heading"><div><b>Your images</b><span>{items.length} / {maxBatchImages} selected · up to {maxFileMB} MB each</span></div><button type="button" className="size-reducer-text-button" onClick={clearAll} disabled={!items.length || busy}><Trash2 size={14}/> Clear all</button></div>
+            {!items.length
+              ? <div className="size-reducer-empty"><ImageIcon size={24}/><b>No images selected yet</b><span>Choose one image or add a batch. Each file is checked against your plan limit.</span></div>
+              : items.map(item => <article className="size-reducer-file-row" key={item.id}>
+                <img src={item.previewUrl} alt="" />
+                <div className="size-reducer-file-copy"><b title={item.file.name}>{item.file.name}</b><span>{formatBytes(item.file.size)}{item.width && item.height ? " · " + item.width + " × " + item.height : ""}</span>
+                  {item.status === "processing" && <small className="is-processing">Compressing in your browser…</small>}
+                  {item.status === "done" && item.outputBlob && <small className="is-success">{formatBytes(item.outputBlob.size)} · Reduced {Math.max(0, Math.round((1 - item.outputBlob.size / item.file.size) * 100))}%</small>}
+                  {item.status === "already-small" && <small className="is-success">Already below your target size</small>}
+                  {item.status === "error" && <small className="is-error">{item.error}</small>}
+                </div>
+                {item.outputBlob && item.outputName
+                  ? <button type="button" className="size-reducer-icon-button" aria-label={"Download " + item.outputName} onClick={() => saveBlob(item.outputBlob!, item.outputName!)}><Download size={17}/></button>
+                  : <span className={"size-reducer-status-dot" + (item.status === "processing" ? " is-processing" : "")}/>}
+                <button type="button" className="size-reducer-icon-button is-remove" aria-label={"Remove " + item.file.name} onClick={() => removeItem(item.id)} disabled={busy}><X size={17}/></button>
+              </article>)}
+          </div>
+
+          {busy && <div className="size-reducer-progress" role="status" aria-live="polite">
+            <div><b>Compressing images locally</b><strong>{progress.done} / {progress.total}</strong></div>
+            <span><i style={{ width: (progress.total ? progress.done / progress.total * 100 : 0) + "%" }}/></span>
+          </div>}
+        </div>
+
+        <aside className="size-reducer-settings">
+          <div className="size-reducer-card-heading"><Gauge size={18}/><h2>Compression Settings</h2></div>
+          <fieldset className="size-reducer-fieldset">
+            <legend>Target size <span className="size-reducer-required">Required</span></legend>
+            <div className="size-reducer-mode-tabs">
+              <button type="button" className={targetMode === "preset" ? "active" : ""} onClick={() => setTargetMode("preset")} disabled={busy}>Presets</button>
+              <button type="button" className={targetMode === "custom" ? "active" : ""} onClick={() => setTargetMode("custom")} disabled={busy}>Custom</button>
+              <button type="button" className={targetMode === "percent" ? "active" : ""} onClick={() => setTargetMode("percent")} disabled={busy}>% Reduce</button>
+            </div>
+            {targetMode === "preset" && <div className="size-reducer-presets">
+              {TARGET_PRESETS.map(preset => <button type="button" key={preset.bytes} className={presetBytes === preset.bytes ? "active" : ""} onClick={() => setPresetBytes(preset.bytes)} disabled={busy}>{preset.label}</button>)}
+            </div>}
+            {targetMode === "custom" && <div className="size-reducer-custom-size">
+              <input type="number" min="0.001" step="any" value={customValue} onChange={event => setCustomValue(event.target.value)} aria-label="Custom target image size" disabled={busy}/>
+              <select value={customUnit} onChange={event => setCustomUnit(event.target.value as "KB" | "MB")} aria-label="Custom target unit" disabled={busy}><option>KB</option><option>MB</option></select>
+            </div>}
+            {targetMode === "percent" && <div className="size-reducer-percent-control">
+              <input type="range" min="5" max="95" step="5" value={reductionPercent} onChange={event => setReductionPercent(Number(event.target.value))} disabled={busy}/>
+              <b>{reductionPercent}%</b>
+            </div>}
+            <small className="size-reducer-help">Target is a maximum output size. A smaller result is okay; a browser cannot guarantee every image can reach every target without visible quality loss.</small>
+          </fieldset>
+
+          <fieldset className="size-reducer-fieldset">
+            <legend>Output format</legend>
+            <div className="size-reducer-select-wrap"><select value={outputFormat} onChange={event => setOutputFormat(event.target.value as OutputFormat)} disabled={busy}>
+              <option value="image/webp">WebP · Recommended</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG · Lossless</option>
+              <option value="image/avif">AVIF · Browser support required</option>
+            </select><ChevronDown size={15}/></div>
+          </fieldset>
+
+          <fieldset className="size-reducer-fieldset">
+            <legend>Quality <b>{quality}%</b></legend>
+            <input className="size-reducer-range" type="range" min="20" max="95" step="1" value={quality} onChange={event => setQuality(Number(event.target.value))} disabled={busy || outputFormat === "image/png"}/>
+            <small className="size-reducer-help">{outputFormat === "image/png" ? "PNG is lossless, so the quality setting is disabled. Dimensions may be reduced to meet your target." : "Higher quality can produce a larger file. CleanExif selects the best quality that fits your target."}</small>
+          </fieldset>
+
+          <fieldset className="size-reducer-fieldset">
+            <legend>Maximum dimensions <span>Optional</span></legend>
+            <div className="size-reducer-select-wrap"><select value={resizePreset} onChange={event => setResizePreset(event.target.value as ResizePreset)} disabled={busy}>
+              <option value="original">Keep original dimensions</option>
+              <option value="2560">Up to 2560 px wide / tall</option>
+              <option value="1920">Up to 1920 px wide / tall</option>
+              <option value="1600">Up to 1600 px wide / tall</option>
+              <option value="1280">Up to 1280 px wide / tall</option>
+              <option value="1080">Up to 1080 px wide / tall</option>
+              <option value="800">Up to 800 px wide / tall</option>
+            </select><ChevronDown size={15}/></div>
+          </fieldset>
+
+          <div className="size-reducer-plan-cap"><div><LockKeyhole size={16}/><b>Current plan · {limits.name}</b></div><strong>Up to {maxFileMB} MB <small>per image</small></strong><span>{maxBatchImages} images per batch · {dailyUsage ? dailyUsage.remaining + " reducer credits left today" : "Separate daily reducer credits"}</span></div>
+
+          <button type="button" className="button button-primary size-reducer-action" onClick={() => void reduceImages()} disabled={busy || planLoading || !items.length || !email || isLocked || !pendingItems.length}>
+            <Minimize2 size={17}/>{busy ? "Compressing…" : !email ? "Sign in to reduce size" : isLocked ? "Daily credits used" : "Reduce image size"}
+          </button>
+          {!email && <a className="size-reducer-signin" href="/login">Sign in to use this tool <ArrowRight size={14}/></a>}
+          {isLocked && <small className="size-reducer-locked">Your credits reset in {resetCountdown}.</small>}
+          {completedItems.length > 1 && <button type="button" className="button button-outline size-reducer-download-all" onClick={() => void downloadAll()}><Download size={16}/> Download all as ZIP</button>}
+        </aside>
+      </section>
+
+      <section className="container size-reducer-comparison">
+        <div className="size-reducer-section-heading"><span className="eyebrow">SEE THE DIFFERENCE</span><h2>Before and after compression</h2><p>Compare the original image with its optimized copy. Your source file is never overwritten.</p></div>
+        {completedItems.length
+          ? <div className="size-reducer-comparison-grid">{completedItems.map(item => <article className="size-reducer-comparison-card" key={item.id}>
+            <div className="size-reducer-comparison-images"><div><span>Before</span><img src={item.previewUrl} alt={"Original " + item.file.name}/></div><div><span>After</span><img src={item.outputUrl || item.previewUrl} alt={"Compressed " + item.file.name}/></div></div>
+            <div className="size-reducer-comparison-details"><div><b>{item.file.name}</b><span>{formatBytes(item.file.size)} <ArrowRight size={13}/> {item.outputBlob ? formatBytes(item.outputBlob.size) : formatBytes(item.file.size)}</span></div>
+              <strong>{item.outputBlob && item.file.size > item.outputBlob.size ? Math.round((1 - item.outputBlob.size / item.file.size) * 100) + "% smaller" : "Already within target"}</strong>
+            </div>
+          </article>)}</div>
+          : <div className="size-reducer-comparison-empty"><ImageIcon size={23}/><span>Your before-and-after previews will appear here after compression.</span></div>}
+      </section>
+
+      <section className="container size-reducer-limits-section">
+        <div className="size-reducer-section-heading"><span className="eyebrow">PLAN FILE LIMITS</span><h2>Choose the right file size allowance</h2><p>Maximum upload size is applied to each image separately.</p></div>
+        <div className="size-reducer-plan-grid">
+          {[
+            { code: "free", name: "Free", mb: 25 },
+            { code: "pro", name: "Pro", mb: 150 },
+            { code: "business", name: "Business", mb: 500 },
+          ].map(plan => <article className={"size-reducer-plan-card" + (limits.code === plan.code ? " is-current" : "")} key={plan.code}>
+            <span>{plan.name}{limits.code === plan.code ? " · Current plan" : ""}</span><b>{plan.mb} MB</b><small>Maximum per image</small>
+          </article>)}
+        </div>
+      </section>
+
+      <section className="container size-reducer-how">
+        <div><span className="eyebrow">SIMPLE BY DESIGN</span><h2>How it works</h2><p>Make a smaller copy in three simple steps.</p></div>
+        <ol><li><span>1</span><div><b>Upload images</b><small>Add one image or a batch within your plan limit.</small></div></li><li><span>2</span><div><b>Choose target size</b><small>Pick a preset, enter a custom KB / MB target or reduce by percentage.</small></div></li><li><span>3</span><div><b>Download smaller copies</b><small>Compare the result, download one file or export the batch as a ZIP.</small></div></li></ol>
+      </section>
+
+      <section className="container size-reducer-privacy"><ShieldCheck size={20}/><p><b>Private by design.</b> Image decoding, resizing and compression run locally in your browser. Files are not uploaded to CleanExif. Large images can require substantial device memory; very high-resolution images may exceed your browser's available memory or the 80-megapixel processing limit.</p></section>
+      <section className="container size-reducer-more-tools"><h2>More CleanExif apps</h2><div><a href="/converter"><FileImage size={16}/> Image &amp; Video Converter</a><a href="/watermark"><ImageIcon size={16}/> Watermark Maker</a><a href="/gps-remover"><ShieldCheck size={16}/> GPS Location Remover</a></div></section>
+    </main>
+    <SiteFooter />
+  </div>;
+}
