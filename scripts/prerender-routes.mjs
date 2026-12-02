@@ -6,7 +6,7 @@ export const SITE_URL = "https://cleanexif.vercel.app";
 export const routeMetadata = [
   { path: "how-it-works", title: "How CleanExif Works | Seven Image and Video Tools", description: "Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result." },
   { path: "privacy", title: "Your Privacy at CleanExif | Local Browser Processing", description: "Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources." },
-  { path: "faq", title: "CleanExif FAQ | Tools, Formats, Credits and Privacy", description: "Find answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor and Converter." },
+  { path: "faq", title: "CleanExif FAQ | Tools, Formats, Credits and Privacy", description: "Find answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter and Image Size Reducer." },
   { path: "plans", title: "CleanExif Pricing | Free, Pro and Business Plans", description: "Compare CleanExif Free, Pro and Business plans, including daily image credits, batch sizes and file limits." },
   { path: "payment", title: "Complete Your CleanExif Payment", description: "Choose a CleanExif paid plan, select an available local QR payment method and send payment proof for manual activation.", noindex: true },
   { path: "metadata-cleaner", title: "Image Metadata Cleaner | Inspect and Remove EXIF Data | CleanExif", description: "Inspect readable GPS, camera and capture details, then create and verify a clean image copy privately in your browser." },
@@ -40,7 +40,7 @@ function escapeHtml(value) {
 
 const routeFaqs = {
   faq: [
-    ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with six working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor and Image & Video Converter."],
+    ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer."],
     ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
     ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own separate daily counter."],
     ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
