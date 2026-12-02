@@ -41,3 +41,13 @@ test("each successful format swap reverses the center arrow direction", async ()
   assert.match(converter, /<ArrowRight size=\{21\} style=\{\{ transform: swapReversed \? "rotate\(180deg\)" : "rotate\(0deg\)"/);
   assert.match(converter, /style=\{\{ transform: "none" \}\}/);
 });
+
+test("swap arrow keeps its click direction and animates independently on hover", async () => {
+  const converter = await read("../src/ConverterPage.tsx");
+  const styles = await read("../src/converter.css");
+  assert.match(converter, /<span className="converter-swap-arrow" style=\{\{ transform: swapReversed \? "rotate\\(180deg\\)" : "rotate\\(0deg\\)" \}\}>/);
+  assert.match(converter, /<ArrowRight className="converter-swap-arrow-icon" size=\{21\}\\/>/);
+  assert.match(styles, /\.converter-swap:not\\(:disabled\\):hover \.converter-swap-arrow-icon \\{ animation: converter-swap-hover/);
+  assert.match(styles, /@keyframes converter-swap-hover/);
+  assert.match(styles, /prefers-reduced-motion: reduce/);
+});
