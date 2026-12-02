@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("Image Size Reducer has a dedicated route and More Apps entry", async () => {
+test("Image Size Reducer has a dedicated route and More Tools entry", async () => {
   const app = await read("../src/App.tsx");
   const chrome = await read("../src/SiteChrome.tsx");
   assert.match(app, /legalPath === "image-size-reducer"/);
