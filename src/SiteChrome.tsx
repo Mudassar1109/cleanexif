@@ -1,24 +1,49 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Image as ImageIcon, MapPin,
-  Menu, Minimize2, ScanSearch, Video, X
+  ArrowRight, ChevronDown, Eye, Fingerprint, Image as ImageIcon, MapPin,
+  Menu, Minimize2, ScanSearch, Video, X, ShieldCheck, WandSparkles
 } from "lucide-react";
 import { cleanexifSupabase } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
 
-const appLinks = [
-  { label: "Image Metadata Cleaner", description: "Inspect and remove common image metadata", href: "/metadata-cleaner", icon: Eye },
-  { label: "Watermark Maker", description: "Add a visible watermark to your image", href: "/watermark", icon: ImageIcon },
-  { label: "GPS Location Remover", description: "Remove embedded location and metadata", href: "/gps-remover", icon: MapPin },
-  { label: "Image Privacy Scanner", description: "Find location, device and identity details", href: "/privacy-scanner", icon: ScanSearch },
-  { label: "EXIF Metadata Editor", description: "Edit common EXIF fields in JPEG images", href: "/metadata-editor", icon: Fingerprint },
-  { label: "Image & Video Converter", description: "Convert supported image and video formats", href: "/converter", icon: Video },
-  { label: "Image Size Reducer", description: "Compress images to a custom KB or MB target", href: "/image-size-reducer", icon: Minimize2 }
+const toolGroups = [
+  {
+    title: "PRIVACY",
+    items: [
+      { label: "Image Metadata Cleaner", description: "Inspect and clean readable image metadata", href: "/metadata-cleaner", icon: Eye },
+      { label: "GPS Location Remover", description: "Remove common embedded location tags", href: "/gps-remover", icon: MapPin },
+      { label: "Image Privacy Scanner", description: "Review camera, GPS and identity fields", href: "/privacy-scanner", icon: ScanSearch }
+    ]
+  },
+  {
+    title: "CREATE",
+    items: [
+      { label: "Watermark Maker", description: "Add repeating text to image batches", href: "/watermark", icon: WandSparkles }
+    ]
+  },
+  {
+    title: "MODIFY",
+    items: [
+      { label: "EXIF Metadata Editor", description: "Edit supported JPEG metadata fields", href: "/metadata-editor", icon: Fingerprint }
+    ]
+  },
+  {
+    title: "CONVERT",
+    items: [
+      { label: "Image & Video Converter", description: "Convert supported image and video formats", href: "/converter", icon: Video }
+    ]
+  },
+  {
+    title: "OPTIMIZE",
+    items: [
+      { label: "Image Size Reducer", description: "Compress images to a custom KB or MB target", href: "/image-size-reducer", icon: Minimize2 }
+    ]
+  }
 ];
 
 export function BrandLockup({ compact = false }: { compact?: boolean }) {
  return <a className={"brand"+(compact?" brand--compact":"")} href="/" aria-label="CleanExif home">
-  <img className="brand-logo-image" src="/favicon.ico?v=2" alt="" aria-hidden="true" width={48} height={48} decoding="async"/>
+  <img className="brand-logo-image" src="/favicon.ico?v=2" alt="" aria-hidden="true" width={44} height={44} decoding="async"/>
   <span className="brand-wordmark"><span>Clean</span><span className="brand-wordmark-accent">Exif</span></span>
  </a>;
 }
@@ -49,30 +74,55 @@ export function SiteHeader(){
  },[open,moreOpen]);
  const closeMenus=()=>{setOpen(false);setMoreOpen(false);};
  const isActive=(href:string)=>window.location.pathname===(href.split("#")[0]||"/");
- return <header className="site-header ce-site-header"><div className="container nav-inner ce-nav-inner">
+ const featuredLinks = [
+  {label:"Metadata Cleaner",href:"/metadata-cleaner"},
+  {label:"Image Size Reducer",href:"/image-size-reducer"},
+  {label:"Converter",href:"/converter"}
+ ];
+ return <header className="site-header ce-site-header reference-header"><div className="container nav-inner ce-nav-inner">
   <BrandLockup />
   <button ref={toggleRef} className="ce-mobile-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
   <nav ref={navRef} id="cleanexif-main-navigation" className={"ce-nav-links"+(open?" ce-nav-open":"")} aria-label="Main navigation">
+   {featuredLinks.map(item=><a key={item.href} className={"ce-featured-nav"+(isActive(item.href)?" is-active":"")} href={item.href} onClick={closeMenus}>{item.label}</a>)}
    <div className={"ce-more-apps-wrap"+(moreOpen?" is-open":"")}>
     <button className="ce-more-apps-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-more-tools" aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}>
-     <Grid2X2 size={15}/> More Tools <ChevronDown className="ce-more-apps-chevron" size={15}/>
+     More Tools <ChevronDown className="ce-more-apps-chevron" size={15}/>
     </button>
-    {moreOpen&&<div className="ce-more-apps-menu" id="cleanexif-more-tools">
-      <span className="ce-more-apps-heading">ALL CLEANEXIF TOOLS</span>
-      {appLinks.map(item=>{const Icon=item.icon;return <a key={item.href} href={item.href} className={isActive(item.href)?"is-active":""} onClick={closeMenus}>
-       <span className="ce-more-apps-icon"><Icon size={17}/></span><span className="ce-more-apps-copy"><b>{item.label}</b><small>{item.description}</small></span><ArrowRight className="ce-more-apps-arrow" size={14}/>
-      </a>;})}
+    {moreOpen&&<div className="ce-more-apps-menu reference-mega-menu" id="cleanexif-more-tools">
+      {toolGroups.map(group=><section className="ce-mega-group" key={group.title}>
+        <h3>{group.title}</h3>
+        {group.items.map(item=>{const Icon=item.icon;return <a key={item.href} href={item.href} className={isActive(item.href)?"is-active":""} onClick={closeMenus}>
+          <span className="ce-more-apps-icon"><Icon size={17}/></span>
+          <span className="ce-more-apps-copy"><b>{item.label}</b><small>{item.description}</small></span>
+        </a>;})}
+      </section>)}
+      <a className="ce-mega-all-tools" href="/#all-tools" onClick={closeMenus}>Browse all seven tools <ArrowRight size={15}/></a>
     </div>}
    </div>
    <a href="/how-it-works" onClick={closeMenus}>How it works</a>
-   <a href="/privacy" onClick={closeMenus}>Privacy</a>
+   <a href="/plans" onClick={closeMenus}>Pricing</a>
    <a href="/faq" onClick={closeMenus}>FAQ</a>
-   <a href="/plans" onClick={closeMenus}>Plans</a>
-   <a className="button button-primary ce-nav-cta" href="/metadata-cleaner#tool" onClick={closeMenus}>Start cleaning <ArrowRight size={15}/></a>
-   <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense>
+   <div className="ce-account-actions">
+    {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <><a className="ce-login-link" href="/login" onClick={closeMenus}>Login</a><a className="ce-signup-link" href="/signup" onClick={closeMenus}>Sign up</a></>}
+   </div>
   </nav>
  </div></header>;
 }
+
 export function SiteFooter(){
- return <footer className="ce-site-footer"><div className="container ce-footer-inner"><div className="ce-footer-brand"><BrandLockup compact/><span>© 2026 CleanExif</span></div><nav aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></nav></div></footer>;
+ return <footer className="ce-site-footer reference-footer">
+  <div className="container">
+   <div className="ce-footer-columns">
+    <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/#all-tools">All tools</a><a href="/plans">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
+    <section><h3>TOOLS</h3><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Location Remover</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/metadata-editor">EXIF Editor</a><a href="/converter">Converter</a><a href="/image-size-reducer">Image Size Reducer</a></section>
+    <section><h3>RESOURCES</h3><a href="/privacy">Privacy by design</a><a href="/blog">Photo privacy guides</a><a href="/account?tab=help">Account help</a><a href="/payment">Payment & activation</a></section>
+    <section><h3>LEGAL</h3><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></section>
+   </div>
+   <div className="ce-footer-bottom">
+    <BrandLockup compact/>
+    <span>© 2026 CleanExif · Private image processing in your browser</span>
+    <span className="ce-footer-bottom-links"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></span>
+   </div>
+  </div>
+ </footer>;
 }
