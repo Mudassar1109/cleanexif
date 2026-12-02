@@ -43,9 +43,13 @@ export function AccountMenu({ email }: { email: string | null }) {
   }, []);
   const name = String(user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? "");
   const avatar = avatarOf(user);
+  // The converter uses COEP=require-corp for FFmpeg SharedArrayBuffer support.
+  // Third-party profile photos (for example Google avatars) often omit CORP/CORS
+  // headers, so do not request them in an isolated document; show initials instead.
+  const canLoadRemoteAvatar = typeof window !== "undefined" && window.crossOriginIsolated !== true;
   return <div className="account-menu-wrap">
     <button ref={triggerRef} className="account-avatar-trigger" type="button" aria-label={open ? "Close account menu" : "Open account menu"} aria-haspopup="true" aria-controls="cleanexif-account-popover" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-      {avatar ? <img src={avatar} alt="" /> : <span>{email ? initials(name, email) : <UserRound size={19}/>}</span>}
+      {avatar && canLoadRemoteAvatar ? <img src={avatar} alt="" /> : <span>{email ? initials(name, email) : <UserRound size={19}/>}</span>}
     </button>
     {open && <div id="cleanexif-account-popover" className="account-popover">
       {email ? <>
