@@ -10,6 +10,7 @@ import "./site-polish.css";
 import "./more-apps-tools.css";
 import "./mobile-first.css";
 import "./accessibility-fixes.css";
+import "./home-tools.css";
 
 const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
 
