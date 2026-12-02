@@ -51,7 +51,9 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
     assert.ok(css.includes(selector), "missing shared tool layout " + selector);
   }
   assert.match(css, /--tool-page-bg:\s*#f5f5fa/);
-  assert.match(css, /--tool-page-blue:\s*#4d8df5/);
+  assert.match(css, /--tool-page-blue:\\s*#4d8df5/);
+  assert.ok(css.includes(".converter-page .converter-hero"), "converter rules must outrank lazy-loaded page CSS");
+  assert.ok(css.includes(".size-reducer-page .size-reducer-heading"), "reducer rules must outrank lazy-loaded page CSS");
   assert.match(css, /@media \(max-width: 680px\)/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(entry, /import "\.\/tool-pages-theme\.css"/);
