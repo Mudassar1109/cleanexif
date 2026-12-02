@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import {
   AlertCircle, ArrowRight, ChevronDown, Download, FileImage,
   FilePlus2, Gauge, Image as ImageIcon, LockKeyhole, Minimize2, ShieldCheck,
@@ -66,6 +66,27 @@ function saveBlob(blob: Blob, filename: string) {
   anchor.click();
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function supportsCanvasEncoding(mime: OutputFormat): Promise<boolean> {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  if (typeof canvas.toBlob !== "function") return false;
+
+  try {
+    const blob = await new Promise<Blob | null>(resolve => {
+      try {
+        canvas.toBlob(resolve, mime, 0.8);
+      } catch {
+        resolve(null);
+      }
+    });
+    // Some browsers silently fall back to PNG when the requested encoder is missing.
+    return blob?.type === mime;
+  } catch {
+    return false;
+  }
 }
 
 function canvasBlob(canvas: HTMLCanvasElement, mime: OutputFormat, quality: number): Promise<Blob> {
@@ -176,6 +197,21 @@ export default function ImageSizeReducerPage() {
   const [reductionPercent, setReductionPercent] = useState(70);
   const [quality, setQuality] = useState(82);
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp");
+  const [avifSupported, setAvifSupported] = useState(false);
+  const [avifSupportChecked, setAvifSupportChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void supportsCanvasEncoding("image/avif").then(supported => {
+      if (!active) return;
+      setAvifSupported(supported);
+      setAvifSupportChecked(true);
+      if (!supported) setOutputFormat(current => current === "image/avif" ? "image/webp" : current);
+    }).catch(() => {
+      if (active) setAvifSupportChecked(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   const maxFileMB = PLAN_FILE_LIMIT_MB[limits.code] ?? PLAN_FILE_LIMIT_MB.free;
   const maxBatchImages = Math.max(1, limits.maxImages || 10);
@@ -453,8 +489,9 @@ export default function ImageSizeReducerPage() {
               <option value="image/webp">WebP · Recommended</option>
               <option value="image/jpeg">JPEG</option>
               <option value="image/png">PNG · Lossless</option>
-              <option value="image/avif">AVIF · Browser support required</option>
+              <option value="image/avif" disabled={!avifSupported}>AVIF · {avifSupported ? "Supported" : avifSupportChecked ? "Not supported in this browser" : "Checking support…"}</option>
             </select><ChevronDown size={15}/></div>
+            {avifSupportChecked && !avifSupported && <small className="size-reducer-help">AVIF encoding isn't available in this browser. Choose WebP or JPEG instead; the other formats remain available.</small>}
           </fieldset>
 
           <fieldset className="size-reducer-fieldset">
