@@ -31,3 +31,13 @@ test("video defaults do not suggest MP4-to-MP4 when native WebM recording is una
   const converter = await read("../src/ConverterPage.tsx");
   assert.match(converter, /setToId\(canUseNativeWebM\(\) \? videoDefaultTarget : "mov"\)/);
 });
+
+test("each successful format swap reverses the center arrow direction", async () => {
+  const converter = await read("../src/ConverterPage.tsx");
+  assert.match(converter, /const \[swapReversed, setSwapReversed\] = useState\(false\)/);
+  const swapHandler = converter.match(/const swapFormats = \(\) => \{([\s\S]*?)\n  \};/);
+  assert.ok(swapHandler, "swap handler should exist");
+  assert.match(swapHandler[1], /setSwapReversed\(current => !current\)/);
+  assert.match(converter, /<ArrowRight size=\{21\} style=\{\{ transform: swapReversed \? "rotate\(180deg\)" : "rotate\(0deg\)"/);
+  assert.match(converter, /style=\{\{ transform: "none" \}\}/);
+});
