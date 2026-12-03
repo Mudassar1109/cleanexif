@@ -661,6 +661,7 @@
   .ce-feature-row .ce-feature-arrow > span { width:38px; height:38px; }
   .ce-feature-row .ce-feature-arrow > span svg { transform:rotate(90deg); }
   .ce-feature-row.is-reversed .ce-feature-arrow > span svg { transform:rotate(90deg); }
+  .ce-feature-arrow > i { top:0; right:auto; bottom:0; left:50%; width:1px; height:auto; }
   .ce-feature-arrow > i { top:50%; right:calc(50% + 24px); left:calc(50% + 24px); width:auto; }
   .ce-feature-row .ce-feature-copy,
   .ce-feature-row.is-reversed .ce-feature-copy { grid-column:1; grid-row:3; padding:5px 3px 4px; }
