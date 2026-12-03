@@ -24,7 +24,7 @@ test("desktop header uses hover categories and keeps all seven original tool rou
 
 test("footer uses CleanExif product, tool, resource and legal sections", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
-  for (const label of ["PRODUCT", "TOOLS", "RESOURCES", "LEGAL"]) assert.ok(chrome.includes("<h3>" + label + "</h3>"));
+  for (const label of ["PRODUCT", "TOOLS", "RESOURCES", "LEGAL"]) assert.ok(chrome.includes("<h2>" + label + "</h2>"));
   assert.ok(chrome.includes("Private image processing in your browser"));
   assert.doesNotMatch(chrome, /iLoveIMG|iLovePDF|Google Play|App Store|Microsoft Store/);
 });
