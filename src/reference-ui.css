@@ -1474,3 +1474,251 @@ body { color: var(--ref-ink); background: #fff; }
   .reference-header .ce-rail-link { transition:none; }
   .reference-header .ce-nav-backdrop { backdrop-filter:none; }
 }
+
+
+/* Header and mobile menu regression fixes.
+   Desktop: render only the horizontal header. Mobile: show the launcher first,
+   then slide the rail and full navigation in only after the launcher is tapped. */
+.reference-header .ce-mobile-rail,
+.reference-header .ce-mobile-launcher {
+  display:none !important;
+}
+@media (min-width:851px) {
+  body { padding-left:0 !important; }
+  .site-header.reference-header {
+    width:100% !important;
+    margin-left:0 !important;
+  }
+  .reference-header .ce-mobile-rail,
+  .reference-header .ce-mobile-launcher,
+  .reference-header .ce-nav-backdrop {
+    display:none !important;
+  }
+  .reference-header .ce-nav-links {
+    position:relative !important;
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    transform:none !important;
+    pointer-events:auto !important;
+  }
+  .reference-header .ce-header-account { display:flex !important; }
+}
+@media (max-width:850px) {
+  body { padding-left:0 !important; }
+  .site-header.reference-header {
+    width:100% !important;
+    margin-left:0 !important;
+    height:64px !important;
+    min-height:64px !important;
+  }
+  .reference-header .ce-nav-inner {
+    width:100% !important;
+    height:64px !important;
+    min-height:64px !important;
+    padding:0 14px !important;
+  }
+  .reference-header .ce-nav-inner > .brand {
+    display:flex !important;
+    margin-right:auto;
+  }
+  .reference-header .ce-nav-links {
+    position:fixed !important;
+    top:64px !important;
+    right:auto !important;
+    bottom:0 !important;
+    left:64px !important;
+    z-index:1510 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    width:min(390px,calc(100vw - 64px)) !important;
+    max-width:calc(100vw - 64px) !important;
+    height:calc(100dvh - 64px) !important;
+    max-height:calc(100dvh - 64px) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:17px 15px max(20px,env(safe-area-inset-bottom)) !important;
+    border:1px solid #e4e8f1 !important;
+    border-top:0 !important;
+    border-left:0 !important;
+    border-radius:0 14px 0 0 !important;
+    background:#fff !important;
+    box-shadow:14px 10px 35px rgba(33,42,65,.13) !important;
+    opacity:0 !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+    transform:translateX(calc(-100% - 8px)) !important;
+    transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .18s ease,visibility 0s linear .24s !important;
+  }
+  .reference-header .ce-nav-links.ce-nav-open {
+    display:flex !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    pointer-events:auto !important;
+    transform:translateX(0) !important;
+    transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .18s ease,visibility 0s !important;
+  }
+  .reference-header .ce-mobile-launcher {
+    position:fixed !important;
+    top:73px !important;
+    left:10px !important;
+    z-index:1530 !important;
+    display:grid !important;
+    place-items:center !important;
+    width:44px !important;
+    height:44px !important;
+    min-width:44px !important;
+    min-height:44px !important;
+    padding:0 !important;
+    border:1px solid #e1e6f0 !important;
+    border-radius:11px !important;
+    background:#fff !important;
+    color:#27364d !important;
+    box-shadow:0 3px 12px rgba(32,47,75,.11) !important;
+  }
+  .reference-header .ce-mobile-rail {
+    position:fixed !important;
+    top:64px !important;
+    bottom:0 !important;
+    left:0 !important;
+    z-index:1520 !important;
+    display:flex !important;
+    width:64px !important;
+    height:auto !important;
+    max-height:none !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    gap:9px !important;
+    padding:0 7px max(9px,env(safe-area-inset-bottom)) !important;
+    overflow:visible !important;
+    border-right:1px solid #e3e7f0 !important;
+    background:linear-gradient(180deg,#fff 0%,#f8faff 100%) !important;
+    box-shadow:3px 0 12px rgba(35,48,75,.055) !important;
+    opacity:0 !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+    transform:translateX(-105%) !important;
+    transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .18s ease,visibility 0s linear .24s !important;
+  }
+  .reference-header .ce-mobile-rail.is-open {
+    opacity:1 !important;
+    visibility:visible !important;
+    pointer-events:auto !important;
+    transform:translateX(0) !important;
+    transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .18s ease,visibility 0s !important;
+  }
+  .reference-header .ce-rail-primary { margin-top:57px !important; }
+  .reference-header .ce-rail-profile { margin-top:auto !important; }
+  .reference-header .ce-nav-backdrop {
+    position:fixed !important;
+    inset:64px 0 0 64px !important;
+    z-index:1500 !important;
+    display:block !important;
+    padding:0 !important;
+    border:0 !important;
+    background:rgba(29,39,59,.18) !important;
+    backdrop-filter:blur(1.5px);
+  }
+  .reference-header .ce-header-account { display:none !important; }
+
+  /* The profile popover is anchored beside the bottom avatar and keeps every action visible. */
+  .reference-header .ce-rail-profile .account-menu-wrap {
+    position:relative !important;
+    z-index:1540 !important;
+    display:grid !important;
+    place-items:center !important;
+    width:48px !important;
+    height:48px !important;
+  }
+  .reference-header .ce-rail-profile .account-avatar-trigger {
+    display:grid !important;
+    place-items:center !important;
+    flex:0 0 44px !important;
+    width:44px !important;
+    min-width:44px !important;
+    max-width:44px !important;
+    height:44px !important;
+    min-height:44px !important;
+    max-height:44px !important;
+    aspect-ratio:1 / 1 !important;
+    padding:2px !important;
+    overflow:hidden !important;
+    border:2px solid #dce8fb !important;
+    border-radius:50% !important;
+    background:#fff !important;
+    box-sizing:border-box !important;
+  }
+  .reference-header .ce-rail-profile .account-avatar-trigger > img,
+  .reference-header .ce-rail-profile .account-avatar-trigger > span {
+    display:grid !important;
+    place-items:center !important;
+    width:100% !important;
+    min-width:0 !important;
+    height:100% !important;
+    min-height:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+    border-radius:50% !important;
+    object-fit:cover !important;
+  }
+  .reference-header .ce-rail-profile .account-popover {
+    position:fixed !important;
+    top:auto !important;
+    right:auto !important;
+    bottom:max(14px,env(safe-area-inset-bottom)) !important;
+    left:74px !important;
+    z-index:1600 !important;
+    display:grid !important;
+    grid-auto-rows:min-content !important;
+    gap:3px !important;
+    width:min(270px,calc(100vw - 90px)) !important;
+    max-height:calc(100dvh - 92px) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:10px !important;
+    border:1px solid #e2e6ee !important;
+    border-radius:13px !important;
+    background:#fff !important;
+    box-shadow:0 16px 42px rgba(25,39,65,.2) !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    transform:none !important;
+  }
+  .reference-header .ce-rail-profile .account-popover-user {
+    display:grid !important;
+    gap:4px !important;
+    padding:10px 11px 12px !important;
+    border-bottom:1px solid #eceef3 !important;
+  }
+  .reference-header .ce-rail-profile .account-popover > a,
+  .reference-header .ce-rail-profile .account-popover > button {
+    display:flex !important;
+    align-items:center !important;
+    min-height:42px !important;
+    width:100% !important;
+    padding:10px 11px !important;
+    border:0 !important;
+    border-radius:8px !important;
+    background:transparent !important;
+    color:#39485e !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+    text-align:left !important;
+  }
+  .reference-header .ce-rail-profile .account-popover > a:hover,
+  .reference-header .ce-rail-profile .account-popover > button:hover {
+    background:#f0f4fc !important;
+    color:#2f6fd8 !important;
+  }
+}
+@media (max-width:390px) {
+  .reference-header .ce-mobile-rail { width:60px !important; }
+  .reference-header .ce-nav-links { left:60px !important; width:calc(100vw - 60px) !important; max-width:calc(100vw - 60px) !important; }
+  .reference-header .ce-nav-backdrop { left:60px !important; }
+  .reference-header .ce-rail-profile .account-popover { left:70px !important; width:calc(100vw - 82px) !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .reference-header .ce-mobile-rail,
+  .reference-header .ce-nav-links { transition:none !important; }
+}

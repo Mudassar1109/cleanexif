@@ -112,10 +112,10 @@ export function SiteHeader(){
     </div>
    </nav>
    {open&&<button className="ce-nav-backdrop" type="button" aria-label="Close navigation menu" onClick={closeMenus}/>}
-   <aside ref={railRef} className="ce-mobile-rail" aria-label="Quick navigation">
-    <button ref={toggleRef} className="ce-rail-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>
-     {open?<X size={21}/>:<Menu size={21}/>}
-    </button>
+   <button ref={toggleRef} className="ce-mobile-launcher" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>
+    {open?<X size={21}/>:<Menu size={21}/>}
+   </button>
+   <aside ref={railRef} className={"ce-mobile-rail"+(open?" is-open":"")} aria-label="Quick navigation">
     <div className="ce-rail-primary">
      {featuredLinks.map(item=>{const Icon=item.icon;return <a key={item.href} href={item.href} className={"ce-rail-link"+(isActive(item.href)?" is-active":"")} aria-label={item.label} title={item.label} onClick={closeMenus}><Icon size={21}/></a>;})}
     </div>

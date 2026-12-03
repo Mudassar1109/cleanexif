@@ -98,3 +98,29 @@ test("mobile rail account avatar and the nested user photo are perfectly circula
   assert.match(css, /aspect-ratio:1 \/ 1/);
   assert.match(css, /overflow:hidden/);
 });
+
+
+test("desktop hides the mobile rail and launcher so icons never overflow beside the header", async () => {
+  const css = await read("../src/reference-ui.css");
+  assert.match(css, /\.reference-header \.ce-mobile-rail,[\s\S]*?\.reference-header \.ce-mobile-launcher\s*\{\s*display:none !important/);
+  assert.match(css, /@media \(min-width:851px\)[\s\S]*?\.reference-header \.ce-mobile-rail,[\s\S]*?display:none !important/);
+  assert.match(css, /\.site-header\.reference-header\s*\{\s*width:100% !important/);
+});
+
+test("mobile main menu and rail stay hidden until the hamburger launcher is clicked", async () => {
+  const chrome = await read("../src/SiteChrome.tsx");
+  const css = await read("../src/reference-ui.css");
+  assert.ok(chrome.includes('className="ce-mobile-launcher"'));
+  assert.match(chrome, /className=\{"ce-mobile-rail"\+\(open\?" is-open":""\)\}/);
+  assert.match(css, /\.reference-header \.ce-mobile-rail\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?transform:translateX\(-105%\)/);
+  assert.match(css, /\.reference-header \.ce-mobile-rail\.is-open\s*\{[\s\S]*?visibility:visible !important[\s\S]*?transform:translateX\(0\)/);
+  assert.match(css, /\.reference-header \.ce-nav-links\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?pointer-events:none !important/);
+});
+
+test("profile popover displays profile, subscription, settings and sign-out actions beside the bottom avatar", async () => {
+  const menu = await read("../src/AccountMenu.tsx");
+  const css = await read("../src/reference-ui.css");
+  for (const label of ["Profile", "Subscription", "Settings", "Sign out"]) assert.ok(menu.includes("> " + label + "</a>") || menu.includes("> " + label + "</button>") || menu.includes(" " + label + "</a>") || menu.includes(" " + label + "</button>"));
+  assert.match(css, /\.ce-rail-profile \.account-popover\s*\{[\s\S]*?display:grid !important[\s\S]*?max-height:calc\(100dvh - 92px\)/);
+  assert.match(css, /\.ce-rail-profile \.account-popover > a,[\s\S]*?\.ce-rail-profile \.account-popover > button\s*\{[\s\S]*?display:flex !important/);
+});
