@@ -73,6 +73,8 @@ test("mobile bottom navigation replaces the slide-out menu with five CleanExif s
   for (const label of ["Home", "Metadata", "Reducer", "Converter", "Profile"]) assert.ok(chrome.includes('"' + label + '"'));
   assert.ok(chrome.includes('className="ce-bottom-nav"'));
   assert.ok(chrome.includes('aria-label="Mobile navigation"'));
+  assert.ok(chrome.indexOf('<nav className="ce-bottom-nav"') > chrome.indexOf("</header>"));
+  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
   assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
   assert.doesNotMatch(chrome, /ce-mobile-launcher|ce-mobile-rail|ce-nav-backdrop/);
   assert.ok(css.includes(".ce-bottom-nav {"));
