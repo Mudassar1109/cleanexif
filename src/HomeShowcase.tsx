@@ -1,7 +1,7 @@
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
   Image as ImageIcon, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Sparkles, Video, Zap
+  ScanSearch, ShieldCheck, Video, Zap
 } from "lucide-react";
 
 
