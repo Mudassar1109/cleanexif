@@ -257,7 +257,6 @@
   top: auto !important;
   right: auto !important;
   bottom: calc(88px + env(safe-area-inset-bottom)) !important;
-  left: auto !important;
   right: 12px !important;
   z-index: 2000 !important;
   display: grid !important;
