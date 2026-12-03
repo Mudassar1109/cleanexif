@@ -83,3 +83,12 @@ test("mobile navigation keeps the account avatar in the header and renders a whi
   assert.ok(css.includes("background:#fff"));
   assert.ok(!css.includes("ce-browser-dots"));
 });
+
+
+test("header profile button and its image/initials are clipped into a true circle", async () => {
+  const css = await read("../src/reference-ui.css");
+  assert.match(css, /\.ce-header-account \.account-avatar-trigger[\s\S]*?border-radius:\s*50%\s*!important/);
+  assert.match(css, /\.account-avatar-trigger > img,[\s\S]*?border-radius:\s*50%\s*!important/);
+  assert.match(css, /aspect-ratio:\s*1\s*\/\s*1/);
+  assert.match(css, /overflow:\s*hidden/);
+});
