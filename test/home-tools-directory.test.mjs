@@ -25,7 +25,8 @@ test("every homepage tool card opens a dedicated tool page", async () => {
   assert.ok(chrome.includes('label: "Image Metadata Cleaner"'));
   assert.ok(chrome.includes('title: "PRIVACY"'));
   assert.ok(chrome.includes('title: "OPTIMIZE"'));
-  assert.ok(chrome.includes("More Tools <ChevronDown"));
+  assert.ok(chrome.includes("ce-more-tools-label"));
+  assert.ok(chrome.includes("<ChevronDown className=\"ce-more-apps-chevron\""));
 });
 
 test("home tool directory is hidden on the dedicated Metadata Cleaner page", async () => {

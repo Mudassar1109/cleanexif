@@ -23,7 +23,7 @@ test("footer uses CleanExif product, tool, resource and legal sections", async (
 
 test("shared visual system includes reference navigation, compact tool cards, account, plans and footer layouts", async () => {
   const css = await read("../src/reference-ui.css");
-  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".plans-grid", ".info-faq-list"]) {
+  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".pricing-card", ".info-faq-item"]) {
     assert.ok(css.includes(selector), "missing visual system selector " + selector);
   }
   assert.match(css, /#f5f5fa/);
@@ -51,7 +51,7 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
     assert.ok(css.includes(selector), "missing shared tool layout " + selector);
   }
   assert.match(css, /--tool-page-bg:\s*#f5f5fa/);
-  assert.match(css, /--tool-page-blue:\\s*#4d8df5/);
+  assert.match(css, /--tool-page-blue:\s*#4d8df5/);
   assert.ok(css.includes(".converter-page .converter-hero"), "converter rules must outrank lazy-loaded page CSS");
   assert.ok(css.includes(".size-reducer-page .size-reducer-heading"), "reducer rules must outrank lazy-loaded page CSS");
   assert.match(css, /@media \(max-width: 680px\)/);
@@ -63,4 +63,38 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
   assert.match(app, /legalPath === "gps-remover"/);
   assert.match(app, /legalPath === "privacy-scanner"/);
   assert.match(app, /legalPath === "metadata-editor"/);
+});
+
+
+test("mobile navigation uses a logo header, left icon rail, right-side drawer and bottom profile", async () => {
+  const chrome = await read("../src/SiteChrome.tsx");
+  const css = await read("../src/reference-ui.css");
+  const navStart = chrome.indexOf('<nav ref={navRef}');
+  const navEnd = chrome.indexOf('</nav>', navStart);
+  const railStart = chrome.indexOf('<aside ref={railRef} className="ce-mobile-rail"');
+  const railEnd = chrome.indexOf('</aside>', railStart);
+  assert.ok(navStart > 0 && navEnd > navStart);
+  assert.ok(railStart > navEnd && railEnd > railStart);
+  assert.ok(chrome.includes('className="ce-rail-toggle"'));
+  assert.ok(chrome.includes("ce-rail-more"));
+  assert.ok(chrome.includes('className="ce-rail-profile"'));
+  assert.ok(chrome.includes('<AccountMenu email={email}/>'));
+  assert.ok(chrome.includes('aria-label="Quick navigation"'));
+  assert.ok(css.includes(".reference-header .ce-mobile-rail"));
+  assert.ok(css.includes(".reference-header .ce-rail-profile .account-avatar-trigger"));
+  assert.ok(css.includes("border-radius:50% !important"));
+  assert.ok(css.includes(".reference-header .ce-nav-links {"));
+  assert.ok(css.includes("left:64px"));
+  assert.ok(css.includes("body {\n    padding-left:64px;"));
+  assert.ok(css.includes("background:#fff"));
+  assert.ok(!css.includes("ce-browser-dots"));
+});
+
+
+test("mobile rail account avatar and the nested user photo are perfectly circular", async () => {
+  const css = await read("../src/reference-ui.css");
+  assert.match(css, /\.ce-rail-profile \.account-avatar-trigger[\s\S]*?border-radius:50% !important/);
+  assert.match(css, /\.ce-rail-profile \.account-avatar-trigger > img,[\s\S]*?border-radius:50% !important/);
+  assert.match(css, /aspect-ratio:1 \/ 1/);
+  assert.match(css, /overflow:hidden/);
 });
