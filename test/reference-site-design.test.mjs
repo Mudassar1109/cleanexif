@@ -4,14 +4,22 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("reference-inspired navigation groups all seven existing tools without adding external products", async () => {
+test("desktop header uses hover categories and keeps all seven original tool routes", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
-  const groups = ["PRIVACY", "CREATE", "MODIFY", "CONVERT", "OPTIMIZE"];
+  const css = await read("../src/premium-home.css");
+  const groups = ["Privacy & Metadata", "Convert & Optimize", "Edit & Enhance", "All Tools"];
   for (const group of groups) assert.ok(chrome.includes('title: "' + group + '"'));
   const toolPaths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of toolPaths) assert.ok(chrome.includes('href: "' + path + '"'));
-  assert.ok(chrome.includes("Browse all seven tools"));
-  assert.doesNotMatch(chrome, /iLoveIMG|iLovePDF|Dropbox|Google Drive|Facebook|App Store/);
+  for (const label of ["Home", "Categories", "Pricing", "How It Works", "Blog", "FAQ", "Login", "Get Started"]) assert.ok(chrome.includes(label));
+  assert.ok(chrome.includes('onMouseEnter={()=>setCategoriesOpen(true)}'));
+  assert.ok(chrome.includes('onMouseLeave={()=>setCategoriesOpen(false)}'));
+  assert.ok(chrome.includes('aria-label="CleanExif tool categories"'));
+  assert.ok(chrome.includes('href="/#all-tools"'));
+  assert.doesNotMatch(chrome, /More Tools|Browse all seven tools|ce-more-apps/);
+  assert.ok(css.includes(".ce-categories-menu"));
+  assert.ok(css.includes("grid-template-columns:minmax(245px,1.08fr) repeat(4,minmax(0,1fr))"));
+  assert.ok(css.includes(".ce-categories-wrap.is-open"));
 });
 
 test("footer uses CleanExif product, tool, resource and legal sections", async () => {
