@@ -30,7 +30,7 @@ test("all seven tools remain accessible through navigation and the footer", asyn
   assert.doesNotMatch(home, /ShapeToolCard|ce-shape-tool-card/);
 });
 
-test("homepage links the tool icon banner to the separate tool guide", async () => {
+test("homepage links the tool guide banner to the separate tool guide", async () => {
   const home = await read("../src/HomeShowcase.tsx");
   const css = await read("../src/premium-home.css");
   assert.ok(home.includes('href="/tools-guide"'));
@@ -40,7 +40,7 @@ test("homepage links the tool icon banner to the separate tool guide", async () 
   assert.ok(css.includes(".ce-tool-guide-banner"));
 });
 
-test("the three featured tools use custom desktop banners and readable mobile artwork", async () => {
+test("each featured workflow is a single full-width linked banner image with no external split-copy block", async () => {
   const home = await read("../src/HomeShowcase.tsx");
   const bannerCss = await read("../src/home-feature-banners.css");
   const files = [
@@ -55,21 +55,20 @@ test("the three featured tools use custom desktop banners and readable mobile ar
   }
   assert.ok(home.includes('className="ce-featured-tools-list ce-featured-banners"'));
   assert.ok(home.includes("src={item.banner}"));
-  assert.ok(home.includes('ce-feature-banner-mobile-art ce-feature-banner-mobile-art--"+item.id'));
-  assert.ok(home.includes("ce-feature-mobile-copy"));
-  assert.ok(home.includes("mobileFromInfo"));
-  assert.ok(bannerCss.includes(".ce-feature-mobile-file"));
+  assert.ok(home.includes("<img"));
+  assert.doesNotMatch(home, /ce-feature-mobile-copy|ce-feature-mobile-cta|mobileFrom|mobileTo|ce-feature-banner-mobile-art/);
+  assert.ok(bannerCss.includes(".ce-feature-banner img"));
+  assert.ok(bannerCss.includes("width:100%"));
   assert.ok(bannerCss.includes("@media (max-width:680px)"));
   assert.ok(bannerCss.includes(":focus-visible"));
-
-  const assets = [
+  assert.ok(bannerCss.includes("aspect-ratio:16 / 9"));
+  for (const path of [
     "../public/homepage-banners/homepage-metadata.svg",
     "../public/homepage-banners/homepage-converter.svg",
     "../public/homepage-banners/homepage-reducer.svg"
-  ];
-  for (const asset of assets) {
-    const data = await readFile(new URL(asset, import.meta.url));
-    assert.ok(data.length > 500, "missing or empty banner asset " + asset);
+  ]) {
+    const data = await readFile(new URL(path, import.meta.url));
+    assert.ok(data.length > 500, "missing or empty banner asset " + path);
   }
 });
 

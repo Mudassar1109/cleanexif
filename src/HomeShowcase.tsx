@@ -22,45 +22,21 @@ function ToolGuideBanner(){
 const featured = [
   {
     id:"metadata",
-    eyebrow:"01 · INSPECT & CLEAN",
-    title:"Know what your photos carry before you share.",
-    description:"Photos can contain readable camera, date, author and location details. Inspect what is present, create a separate clean copy and review the exported result.",
-    cta:"Explore Metadata Cleaner",
     href:"/metadata-cleaner",
     banner:"/homepage-banners/homepage-metadata.svg",
-    bannerAlt:"CleanExif metadata cleaner banner showing a photo with readable EXIF and GPS details alongside a clean and private copy.",
-    mobileFrom:"WITH METADATA",
-    mobileFromInfo:"GPS · Camera · EXIF",
-    mobileTo:"CLEAN & PRIVATE",
-    mobileToInfo:"Separate clean copy"
+    alt:"CleanExif full-width banner: View and Remove Hidden Metadata, with the EXIF photo comparison and privacy call to action."
   },
   {
     id:"converter",
-    eyebrow:"02 · CONVERT MEDIA",
-    title:"Move between supported formats with control.",
-    description:"Choose an image or video workflow, select an available output format and export a separate result from your browser.",
-    cta:"Explore Image & Video Converter",
     href:"/converter",
     banner:"/homepage-banners/homepage-converter.svg",
-    bannerAlt:"CleanExif image and video converter banner showing image and video files converted into supported formats in the browser.",
-    mobileFrom:"JPG · PNG",
-    mobileFromInfo:"Image & video",
-    mobileTo:"WEBP · AVIF",
-    mobileToInfo:"15+ formats"
+    alt:"CleanExif full-width banner: Convert Images and Videos with Ease, showing the format conversion visual and converter call to action."
   },
   {
     id:"reducer",
-    eyebrow:"03 · OPTIMIZE FILES",
-    title:"Make image files easier to upload and share.",
-    description:"Set a preset or custom maximum size, adjust output quality and dimensions, then compare the result before downloading.",
-    cta:"Explore Image Size Reducer",
     href:"/image-size-reducer",
     banner:"/homepage-banners/homepage-reducer.svg",
-    bannerAlt:"CleanExif image size reducer banner showing an original image, an optimized copy, target size and quality controls.",
-    mobileFrom:"ORIGINAL FILE",
-    mobileFromInfo:"Full-size image",
-    mobileTo:"OPTIMIZED COPY",
-    mobileToInfo:"Custom size + quality"
+    alt:"CleanExif full-width banner: Reduce Image Size for Easier Sharing, showing original and optimized image previews with size and quality controls."
   }
 ];
 
@@ -73,38 +49,21 @@ function FeaturedTools(){
         <p>A closer look at the workflows CleanExif is built around.</p>
       </div>
       <div className="ce-featured-tools-list ce-featured-banners">
-        {featured.map(item=><a
+        {featured.map((item,index)=><a
           className="ce-feature-banner"
           href={item.href}
-          aria-label={item.cta}
+          aria-label={item.alt}
           key={item.id}
         >
           <img
-            className="ce-feature-banner-desktop"
             src={item.banner}
-            alt={item.bannerAlt}
+            alt={item.alt}
             width={1600}
             height={900}
-            loading="lazy"
+            loading={index===0?"eager":"lazy"}
+            fetchPriority={index===0?"high":"auto"}
             decoding="async"
           />
-          <span className={"ce-feature-banner-mobile-art ce-feature-banner-mobile-art--"+item.id} aria-hidden="true">
-            <span className="ce-feature-mobile-file ce-feature-mobile-file--from">
-              <strong>{item.mobileFrom}</strong>
-              <small>{item.mobileFromInfo}</small>
-            </span>
-            <span className="ce-feature-mobile-arrow"><ArrowRight size={19}/></span>
-            <span className="ce-feature-mobile-file ce-feature-mobile-file--to">
-              <strong>{item.mobileTo}</strong>
-              <small>{item.mobileToInfo}</small>
-            </span>
-          </span>
-          <span className="ce-feature-mobile-copy">
-            <span className="eyebrow">{item.eyebrow}</span>
-            <strong>{item.title}</strong>
-            <span>{item.description}</span>
-            <span className="ce-feature-mobile-cta">{item.cta}<ArrowRight size={16}/></span>
-          </span>
         </a>)}
       </div>
     </div>
