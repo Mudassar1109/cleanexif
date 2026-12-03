@@ -64,3 +64,22 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
   assert.match(app, /legalPath === "privacy-scanner"/);
   assert.match(app, /legalPath === "metadata-editor"/);
 });
+
+
+test("mobile navigation keeps the account avatar in the header and renders a white icon drawer", async () => {
+  const chrome = await read("../src/SiteChrome.tsx");
+  const css = await read("../src/reference-ui.css");
+  const navStart = chrome.indexOf('<nav ref={navRef}');
+  const navEnd = chrome.indexOf('</nav>', navStart);
+  const accountActions = chrome.indexOf('className="ce-account-actions ce-header-account"');
+  assert.ok(navStart > 0 && navEnd > navStart);
+  assert.ok(accountActions > navEnd, "account actions must sit outside the mobile drawer");
+  assert.ok(chrome.includes("ce-nav-backdrop"));
+  assert.ok(chrome.includes("ce-mobile-nav-heading"));
+  assert.ok(chrome.includes("ce-mobile-nav-icon"));
+  assert.ok(css.includes(".reference-header .ce-header-account"));
+  assert.ok(css.includes(".reference-header .ce-nav-links.ce-nav-open"));
+  assert.ok(css.includes(".reference-header .ce-nav-backdrop"));
+  assert.ok(css.includes("background:#fff"));
+  assert.ok(!css.includes("ce-browser-dots"));
+});
