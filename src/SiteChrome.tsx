@@ -97,7 +97,7 @@ export function SiteHeader(){
       onFocus={()=>setCategoriesOpen(true)}
       onBlur={(event)=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setCategoriesOpen(false);}}
     >
-     <button className="ce-categories-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-categories-menu" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(v=>!v)}>
+     <button className="ce-categories-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-categories-menu" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(true)}>
       <span>Categories</span><ChevronDown className="ce-categories-chevron" size={17}/>
      </button>
      {categoriesOpen&&<div className="ce-categories-menu" id="cleanexif-categories-menu" role="region" aria-label="CleanExif tool categories">
