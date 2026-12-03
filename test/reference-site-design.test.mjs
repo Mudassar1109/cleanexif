@@ -105,7 +105,7 @@ test("mobile slide-out drawer and hamburger are removed while desktop navigation
   assert.doesNotMatch(chrome, /ce-mobile-launcher|ce-mobile-rail|ce-nav-backdrop/);
   assert.ok(chrome.includes('aria-label="Main navigation"'));
   assert.ok(chrome.includes('aria-label="Mobile navigation"'));
-  for (const label of ["How it works", "Pricing", "FAQ"]) assert.ok(chrome.includes(">" + label + "</span>"));
+  for (const link of ['href="/how-it-works">How It Works</a>', 'href="/plans">Pricing</a>', 'href="/blog">Blog</a>', 'href="/faq">FAQ</a>']) assert.ok(chrome.includes(link));
   assert.ok(css.includes(".reference-header .ce-nav-links,"));
   assert.ok(css.includes("display:none !important"));
   assert.ok(css.includes("@media (min-width:851px)"));
