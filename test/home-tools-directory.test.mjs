@@ -4,31 +4,30 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("homepage has an announcement, animated hero and the premium shape-tool showcase", async () => {
+test("homepage keeps the animated hero and tool guides without the organic tool-card section", async () => {
   const app = await read("../src/App.tsx");
   const home = await read("../src/HomeShowcase.tsx");
   const css = await read("../src/premium-home.css");
   assert.ok(app.includes("ce-announcement-bar"));
   assert.ok(app.includes("<HomeShowcase />"));
-  assert.ok(home.includes('id="all-tools"'));
-  assert.ok(home.includes("ce-shape-tool-card"));
+  assert.doesNotMatch(home, /ce-shape-tools-section|ce-shape-tool-card|id="all-tools"/);
+  assert.doesNotMatch(css, /ce-shape-tools-section|ce-shape-tool-card/);
   assert.ok(home.includes("ce-tool-guide-banner"));
+  assert.ok(home.includes("ce-featured-tools-section"));
   assert.ok(css.includes("@keyframes ce-upload-scan"));
   assert.ok(css.includes("@keyframes ce-hero-visual-float"));
-  assert.match(css, /grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
-test("all seven shape tools use the existing real tool routes", async () => {
+test("all seven tools remain accessible through navigation and the footer", async () => {
+  const chrome = await read("../src/SiteChrome.tsx");
   const home = await read("../src/HomeShowcase.tsx");
   const paths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
-  for (const path of paths) assert.ok(home.includes('href:"' + path + '"'), "missing shape-card route " + path);
-  const toolsBlock = home.slice(home.indexOf("const tools = ["), home.indexOf("function ShapeToolCard"));
-  assert.equal((toolsBlock.match(/\{ id:/g) || []).length, 7);
-  assert.ok(home.includes('className="ce-shape-tool-card"'));
-  assert.ok(home.includes("ce-shape-tool-svg"));
-  assert.ok(home.includes("Explore tool"));
-  assert.match(home, /tool\.href/);
+  for (const path of paths) assert.ok(chrome.includes('href: "' + path + '"'), "missing category route " + path);
+  for (const name of ["Metadata Cleaner", "Watermark Maker", "GPS Location Remover", "Privacy Scanner", "EXIF Editor", "Converter", "Image Size Reducer"]) {
+    assert.ok(chrome.includes(name), "missing tool navigation label " + name);
+  }
+  assert.ok(chrome.includes('href="/tools-guide"'));
+  assert.doesNotMatch(home, /ShapeToolCard|ce-shape-tool-card/);
 });
 
 test("homepage links the non-interactive tool icon banner to the separate tool guide", async () => {
@@ -75,7 +74,7 @@ test("dedicated tool guide page covers all seven tools and their usage and secur
 
 test("footer preserves original routes and uses the requested 2027 copyright", async () => {
   const footer = await read("../src/SiteChrome.tsx");
-  const paths = ["/", "/#all-tools", "/plans", "/how-it-works", "/faq", "/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/privacy", "/blog", "/account?tab=help", "/payment", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy", "/tools-guide"];
+  const paths = ["/", "/tools-guide", "/plans", "/how-it-works", "/faq", "/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/privacy", "/blog", "/account?tab=help", "/payment", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy", "/tools-guide"];
   for (const path of paths) assert.ok(footer.includes('href="' + path + '"'), "missing footer route " + path);
   assert.ok(footer.includes("© 2027 CleanExif · Private image processing in your browser"));
   assert.ok(footer.includes('<a href="/privacy-policy">Privacy</a>'));
