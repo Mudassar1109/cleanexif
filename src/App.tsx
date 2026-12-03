@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useEffect, type ChangeEvent } from "react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
+import HomeShowcase from "./HomeShowcase";
 import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
@@ -789,7 +790,7 @@ function App() {
   if (legalPath === "watermark") return <WatermarkPage />;
   if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "image-size-reducer") return <Suspense fallback={<div className="container" role="status">Loading Image Size Reducer…</div>}><ImageSizeReducerPage /></Suspense>;
-  if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
+  if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq" || legalPath === "tools-guide") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
   if (legalPath === "metadata-editor") return <Suspense fallback={<div className="container" role="status">Loading EXIF editor…</div>}><PrivacyTools mode="editor" /></Suspense>;
@@ -994,6 +995,7 @@ function App() {
     }
   };
   return <div className={"app-shell" + (isMetadataCleanerPage ? " metadata-cleaner-page" : "")}>
+    {!isMetadataCleanerPage && <div className="ce-announcement-bar"><span><ShieldCheck size={14}/> Your media stays in your browser. Your files are not uploaded for processing.</span><a href="/privacy">See our privacy approach <ArrowRight size={13}/></a></div>}
     <SiteHeader />
     {notice && <div className={"toast-notice" + (noticeIsError ? " toast-error" : " toast-success")} role={noticeIsError ? "alert" : "status"} aria-live="assertive"><span className="toast-icon">{noticeIsError ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}</span><span className="toast-message">{notice}</span><button className="toast-close" type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={17} /></button></div>}
 
@@ -1034,107 +1036,7 @@ function App() {
         
       </section>
 
-      {!isMetadataCleanerPage && (
-      <section className="tool-directory-section section-pad" id="all-tools"><div className="container"><div className="tool-directory-heading"><span className="eyebrow"><Sparkles size={13}/> ALL TOOLS</span><h2>Every tool you need to work with images</h2><p>Choose a focused CleanExif tool, process locally in your browser and download a separate result.</p></div>
-        <div className="tool-category-filters" role="group" aria-label="Filter CleanExif tools">
-          {["All","Privacy","Create","Edit","Convert","Optimize"].map(filter=><button key={filter} type="button" className={activeToolFilter===filter?"active":""} aria-pressed={activeToolFilter===filter} onClick={()=>setActiveToolFilter(filter)}>{filter}</button>)}
-        </div>
-        <div className="tool-directory-grid">
-          <a className="tool-directory-card" data-tone="privacy" data-category="Privacy" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Privacy"} href="/metadata-cleaner" aria-label="Open Image Metadata Cleaner">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><ShieldCheck size={12}/> Privacy Tool</span><span className="tool-directory-number">01 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><Eye size={27}/></span></span><span className="tool-directory-copy"><b>Image Metadata Cleaner</b><small>Inspect GPS and camera details, then create a clean image copy.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><ImageIcon size={35}/></span><span className="tool-directory-art-mark"><ShieldCheck size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPEG</i><i>PNG</i><i>WebP</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-          <a className="tool-directory-card" data-tone="watermark" data-category="Create" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Create"} href="/watermark" aria-label="Open Watermark Maker">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><Sparkles size={12}/> Branding Tool</span><span className="tool-directory-number">02 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><ImageIcon size={27}/></span></span><span className="tool-directory-copy"><b>Watermark Maker</b><small>Apply repeating text. Control opacity, size, spacing and rotation.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><ImageIcon size={35}/></span><span className="tool-directory-art-mark"><Fingerprint size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPEG</i><i>PNG</i><i>WebP</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-          <a className="tool-directory-card" data-tone="location" data-category="Privacy" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Privacy"} href="/gps-remover" aria-label="Open GPS Location Remover">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><MapPin size={12}/> Location Tool</span><span className="tool-directory-number">03 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><MapPin size={27}/></span></span><span className="tool-directory-copy"><b>GPS Location Remover</b><small>Remove embedded GPS and common location metadata from a copy.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><MapPin size={35}/></span><span className="tool-directory-art-mark"><ShieldCheck size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPEG</i><i>PNG</i><i>WebP</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-          <a className="tool-directory-card" data-tone="scanner" data-category="Privacy" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Privacy"} href="/privacy-scanner" aria-label="Open Image Privacy Scanner">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><ScanSearch size={12}/> Security Tool</span><span className="tool-directory-number">04 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><ScanSearch size={27}/></span></span><span className="tool-directory-copy"><b>Image Privacy Scanner</b><small>Scan readable GPS, camera, author and capture details.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><FilePlus2 size={35}/></span><span className="tool-directory-art-mark"><ScanSearch size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPEG</i><i>PNG</i><i>WebP</i><i>TXT</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-          <a className="tool-directory-card" data-tone="editor" data-category="Edit" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Edit"} href="/metadata-editor" aria-label="Open EXIF Metadata Editor">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><Fingerprint size={12}/> Edit Tool</span><span className="tool-directory-number">05 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><Fingerprint size={27}/></span></span><span className="tool-directory-copy"><b>EXIF Metadata Editor</b><small>Edit description, author, copyright and date in JPEG files.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><Fingerprint size={35}/></span><span className="tool-directory-art-mark"><Camera size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPEG only</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-          <a className="tool-directory-card" data-tone="converter" data-category="Convert" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Convert"} href="/converter" aria-label="Open Image and Video Converter">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><Video size={12}/> Converter Tool</span><span className="tool-directory-number">06 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><Video size={27}/></span></span><span className="tool-directory-copy"><b>Image &amp; Video Converter</b><small>Convert image and video files between supported formats.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><Video size={35}/></span><span className="tool-directory-art-mark"><ImageIcon size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPG</i><i>PNG</i><i>WebP</i><i>AVIF*</i><i>Video +5</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-          <a className="tool-directory-card" data-tone="reducer" data-category="Optimize" hidden={activeToolFilter!=="All"&&activeToolFilter!=="Optimize"} href="/image-size-reducer" aria-label="Open Image Size Reducer">
-            <span className="tool-directory-card-top"><span className="tool-directory-category"><Minimize2 size={12}/> Utility Tool</span><span className="tool-directory-number">07 <i>/ 07</i></span></span>
-            <span className="tool-directory-main"><span className="tool-directory-icon-wrap"><span className="tool-directory-icon"><Minimize2 size={27}/></span></span><span className="tool-directory-copy"><b>Image Size Reducer</b><small>Compress images to a custom KB / MB target and download smaller copies.</small></span><span className="tool-directory-art" aria-hidden="true"><span className="tool-directory-art-image"><ImageIcon size={35}/></span><span className="tool-directory-art-mark"><Minimize2 size={20}/></span><Sparkles className="tool-directory-art-spark" size={15}/></span></span>
-            <span className="tool-directory-footer"><span className="tool-directory-formats" aria-label="Supported formats"><i>JPG</i><i>PNG</i><i>WebP</i><i>AVIF*</i></span><span className="tool-directory-link">Open Tool <ArrowRight size={16}/></span></span>
-          </a>
-        </div><p className="tool-directory-footnote">* AVIF export depends on browser support. Formats marked Coming Soon in the converter are not yet enabled. Processing happens in your browser; always review exported files when handling sensitive media.</p></div></section>
-      )}
-      
-      {!isMetadataCleanerPage && <>
-        <section className="reference-workflow-section">
-          <div className="container">
-            <div className="reference-section-heading">
-              <span className="eyebrow">WORK YOUR WAY</span>
-              <h2>A simple workflow for every image task</h2>
-              <p>Start with the job you need. CleanExif keeps each tool focused, clear and easy to use.</p>
-            </div>
-            <div className="reference-workflow-grid">
-              <a className="reference-workflow-card" href="/metadata-cleaner">
-                <div className="reference-workflow-preview reference-preview-inspect"><div className="reference-preview-window"><span/><span/><span/><b><Fingerprint size={25}/> EXIF details</b><i>Camera · Date · Location</i></div></div>
-                <div className="reference-workflow-copy"><small>01 · REVIEW</small><h3>Know what is inside your photo</h3><p>Inspect readable GPS, camera, date and other metadata before sharing.</p><span>Inspect metadata <ArrowRight size={15}/></span></div>
-              </a>
-              <a className="reference-workflow-card" href="/watermark">
-                <div className="reference-workflow-preview reference-preview-watermark"><div className="reference-preview-image"><ImageIcon size={38}/><b>YOUR BRAND</b></div><span className="reference-preview-stamp">© CleanExif</span></div>
-                <div className="reference-workflow-copy"><small>02 · CUSTOMIZE</small><h3>Prepare images for publishing</h3><p>Add repeating text, adjust its appearance and export a batch of watermarked copies.</p><span>Open Watermark Maker <ArrowRight size={15}/></span></div>
-              </a>
-              <a className="reference-workflow-card" href="/converter">
-                <div className="reference-workflow-preview reference-preview-convert"><div className="reference-format-tile">JPG</div><ArrowRight size={22}/><div className="reference-format-tile">WEBP</div></div>
-                <div className="reference-workflow-copy"><small>03 · OPTIMIZE</small><h3>Convert and reduce file sizes</h3><p>Choose a supported output format or set a custom image-size target.</p><span>Explore media tools <ArrowRight size={15}/></span></div>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="reference-premium-section">
-          <div className="container">
-            <div className="reference-premium-card">
-              <div className="reference-premium-copy">
-                <span className="eyebrow">MORE ROOM FOR YOUR WORKFLOW</span>
-                <h2>Get more with CleanExif Pro and Business</h2>
-                <p>Choose a plan with daily credits, file allowances and batch capacity that suit the way you work.</p>
-                <ul><li><CheckCircle2 size={16}/> More daily credits for each working tool</li><li><CheckCircle2 size={16}/> Higher file and batch allowances</li><li><CheckCircle2 size={16}/> Separate usage balances across tools</li></ul>
-                <a className="button button-primary" href="/plans">Compare plans <ArrowRight size={16}/></a>
-              </div>
-              <div className="reference-premium-art" aria-hidden="true"><div className="reference-premium-sheet"><ShieldCheck size={29}/><b>Private by design</b><span>Local image processing</span><i/><i/><i/></div><div className="reference-premium-orbit"><LockKeyhole size={22}/></div><div className="reference-premium-spark"><Sparkles size={21}/></div></div>
-            </div>
-          </div>
-        </section>
-
-        <section className="reference-trust-section">
-          <div className="container">
-            <div className="reference-section-heading">
-              <span className="eyebrow">YOUR FILES, YOUR CHOICE</span>
-              <h2>Private processing. Clear controls.</h2>
-              <p>CleanExif separates browser-based media work from the account services used to manage access and daily credits.</p>
-            </div>
-            <div className="reference-trust-grid">
-              <article><span><LockKeyhole size={20}/></span><h3>Your media stays in your browser</h3><p>Selected images and videos are processed locally. They are not uploaded to CleanExif for processing.</p></article>
-              <article><span><RefreshCw size={20}/></span><h3>Your original stays unchanged</h3><p>Tools create a separate output copy, so your selected source file is not overwritten.</p></article>
-              <article><span><Gauge size={20}/></span><h3>Daily usage stays transparent</h3><p>Each working tool has its own daily allowance, current usage and reset information.</p></article>
-            </div>
-            <div className="reference-trust-link"><a href="/privacy">Learn how CleanExif handles your files <ArrowRight size={15}/></a></div>
-          </div>
-        </section>
-      </>}
-
+      {!isMetadataCleanerPage && <HomeShowcase />}
 
       {items.length > 0 && <section className="tool-workspace" aria-live="polite"><div className="container">
         <div className="workspace-heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
@@ -1163,7 +1065,6 @@ function App() {
 
       
 
-      {!isMetadataCleanerPage && <section className="final-cta"><div className="container final-cta-inner"><div><span className="eyebrow">YOUR PHOTOS, YOUR CHOICE</span><h2>Share the photo.<br /><span>Not the hidden details.</span></h2><p>Clean supported image metadata in a few clicks, right in your browser.</p></div><a className="button button-primary" href="/metadata-cleaner#tool">Start with your images <ArrowRight size={17} /></a></div></section>}
     </main>
     <Footer />
   </div>;
