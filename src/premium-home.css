@@ -1115,6 +1115,7 @@
   }
   .reference-header .ce-nav-inner { width:100% !important; min-height:64px !important; height:64px !important; padding:0 14px !important; }
   .reference-header .brand-tagline { display:none !important; }
+  .reference-footer .brand--compact .brand-tagline { display:none !important; }
   .reference-header .ce-desktop-nav { display:none !important; visibility:hidden !important; pointer-events:none !important; }
 }
 @media (prefers-reduced-motion:reduce) {
