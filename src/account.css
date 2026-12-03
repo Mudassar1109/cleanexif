@@ -249,3 +249,60 @@
     padding: 8px;
   }
 }
+
+/* Mobile profile menu: render into <body> to escape the sticky header's
+   backdrop-filter containing block and prevent the actions being clipped. */
+.account-popover-mobile-portal {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  left: 74px !important;
+  z-index: 2000 !important;
+  display: grid !important;
+  grid-auto-rows: min-content !important;
+  gap: 3px !important;
+  width: min(270px, calc(100vw - 90px)) !important;
+  max-height: calc(100dvh - 92px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding: 10px !important;
+  border: 1px solid #e2e6ee !important;
+  border-radius: 13px !important;
+  background: #fff !important;
+  box-shadow: 0 16px 42px rgba(25,39,65,.2) !important;
+}
+.account-popover-mobile-portal .account-popover-user {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 11px 12px;
+  border-bottom: 1px solid #eceef3;
+}
+.account-popover-mobile-portal > a,
+.account-popover-mobile-portal > button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #39485e;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+.account-popover-mobile-portal > a:hover,
+.account-popover-mobile-portal > button:hover {
+  background: #f0f4fc;
+  color: #2f6fd8;
+}
+@media (max-width: 390px) {
+  .account-popover-mobile-portal {
+    left: 70px !important;
+    width: calc(100vw - 82px) !important;
+  }
+}
