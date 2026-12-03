@@ -1904,13 +1904,11 @@ body { color: var(--ref-ink); background: #fff; }
   body { padding-bottom:0 !important; }
 }
 @media (max-width:390px) {
-  @media (max-width:850px) {
-    .site-header.reference-header,
-    .reference-header.site-header { width:100% !important; margin-left:0 !important; }
-    .ce-bottom-nav { padding-left:4px !important; padding-right:4px !important; }
-    .ce-bottom-nav-item { font-size:9px !important; }
-    .ce-bottom-nav-label { font-size:9px !important; }
-  }
+  .site-header.reference-header,
+  .reference-header.site-header { width:100% !important; margin-left:0 !important; }
+  .ce-bottom-nav { padding-left:4px !important; padding-right:4px !important; }
+  .ce-bottom-nav-item { font-size:9px !important; }
+  .ce-bottom-nav-label { font-size:9px !important; }
 }
 @media (prefers-reduced-motion:reduce) {
   .ce-bottom-nav-icon { transition:none !important; }
