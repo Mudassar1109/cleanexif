@@ -1722,3 +1722,196 @@ body { color: var(--ref-ink); background: #fff; }
   .reference-header .ce-mobile-rail,
   .reference-header .ce-nav-links { transition:none !important; }
 }
+
+
+/* Mobile bottom navigation — replacing the previous slide-out menu and rail. */
+.ce-bottom-nav { display:none; }
+@media (max-width:850px) {
+  .site-header.reference-header,
+  .reference-header.site-header {
+    position:sticky !important;
+    top:0 !important;
+    z-index:1200 !important;
+    width:100% !important;
+    height:64px !important;
+    min-height:64px !important;
+    margin-left:0 !important;
+  }
+  .reference-header .ce-nav-inner {
+    display:flex !important;
+    width:100% !important;
+    height:64px !important;
+    min-height:64px !important;
+    padding:0 14px !important;
+    gap:0 !important;
+  }
+  .reference-header .ce-nav-inner > .brand {
+    display:flex !important;
+    margin-right:auto !important;
+  }
+  .reference-header .ce-nav-links,
+  .reference-header .ce-mobile-launcher,
+  .reference-header .ce-mobile-rail,
+  .reference-header .ce-nav-backdrop {
+    display:none !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+  }
+  body {
+    padding-left:0 !important;
+    padding-bottom:calc(86px + env(safe-area-inset-bottom)) !important;
+  }
+  html { scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
+  .ce-bottom-nav {
+    position:fixed !important;
+    right:0 !important;
+    bottom:0 !important;
+    left:0 !important;
+    z-index:1800 !important;
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    align-items:end !important;
+    gap:0 !important;
+    width:100% !important;
+    min-height:78px !important;
+    margin:0 !important;
+    padding:8px 7px calc(9px + env(safe-area-inset-bottom)) !important;
+    border:0 !important;
+    border-top:1px solid #e6e9f0 !important;
+    border-radius:17px 17px 0 0 !important;
+    background:rgba(255,255,255,.98) !important;
+    box-shadow:0 -7px 24px rgba(28,42,68,.10) !important;
+    backdrop-filter:blur(18px);
+  }
+  .ce-bottom-nav-item {
+    position:relative !important;
+    display:flex !important;
+    min-width:0 !important;
+    min-height:60px !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:3px !important;
+    padding:0 1px 2px !important;
+    border:0 !important;
+    background:transparent !important;
+    color:#737987 !important;
+    text-decoration:none !important;
+    font-size:10px !important;
+    font-weight:600 !important;
+    line-height:1.15 !important;
+    white-space:nowrap !important;
+    box-shadow:none !important;
+  }
+  .ce-bottom-nav-icon {
+    display:grid !important;
+    place-items:center !important;
+    width:38px !important;
+    height:36px !important;
+    flex:0 0 36px !important;
+    margin:0 auto !important;
+    border:4px solid transparent !important;
+    border-radius:50% !important;
+    background:transparent !important;
+    color:#727987 !important;
+    transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease !important;
+  }
+  .ce-bottom-nav-label {
+    display:block !important;
+    max-width:100% !important;
+    overflow:hidden !important;
+    color:inherit !important;
+    font-size:10px !important;
+    font-weight:inherit !important;
+    line-height:1.15 !important;
+    text-overflow:ellipsis !important;
+  }
+  .ce-bottom-nav-item.is-active {
+    color:#202a3a !important;
+    font-weight:800 !important;
+  }
+  .ce-bottom-nav-item.is-active .ce-bottom-nav-icon {
+    width:54px !important;
+    height:54px !important;
+    flex-basis:54px !important;
+    margin-top:-24px !important;
+    margin-bottom:-2px !important;
+    border-color:#fff !important;
+    background:#edf4ff !important;
+    color:#3478d5 !important;
+    box-shadow:0 4px 13px rgba(49,105,190,.16) !important;
+    transform:translateY(-1px);
+  }
+  .ce-bottom-nav-item:focus-visible .ce-bottom-nav-icon {
+    outline:2px solid #4d8df5 !important;
+    outline-offset:3px !important;
+  }
+  .ce-bottom-nav-profile { cursor:pointer; }
+  .ce-bottom-nav-account-icon .account-menu-wrap {
+    display:grid !important;
+    place-items:center !important;
+    width:32px !important;
+    height:32px !important;
+    margin:0 !important;
+  }
+  .ce-bottom-nav-account-icon .account-avatar-trigger {
+    display:grid !important;
+    place-items:center !important;
+    width:32px !important;
+    min-width:32px !important;
+    height:32px !important;
+    min-height:32px !important;
+    padding:2px !important;
+    border:1px solid #dce5f3 !important;
+    border-radius:50% !important;
+    background:#edf4ff !important;
+    color:#3478d5 !important;
+    box-shadow:none !important;
+  }
+  .ce-bottom-nav-account-icon .account-avatar-trigger > img,
+  .ce-bottom-nav-account-icon .account-avatar-trigger > span {
+    display:grid !important;
+    place-items:center !important;
+    width:100% !important;
+    height:100% !important;
+    overflow:hidden !important;
+    border-radius:50% !important;
+    object-fit:cover !important;
+  }
+  .ce-bottom-nav-profile.is-active .ce-bottom-nav-account-icon,
+  .ce-bottom-nav-profile:has(.account-avatar-trigger[aria-expanded="true"]) .ce-bottom-nav-account-icon {
+    width:54px !important;
+    height:54px !important;
+    flex-basis:54px !important;
+    margin-top:-24px !important;
+    margin-bottom:-2px !important;
+    border-color:#fff !important;
+    background:#edf4ff !important;
+    color:#3478d5 !important;
+    box-shadow:0 4px 13px rgba(49,105,190,.16) !important;
+  }
+  .ce-bottom-nav-profile.is-active .account-avatar-trigger,
+  .ce-bottom-nav-profile:has(.account-avatar-trigger[aria-expanded="true"]) .account-avatar-trigger {
+    width:42px !important;
+    min-width:42px !important;
+    height:42px !important;
+    min-height:42px !important;
+    border:2px solid #d5e6ff !important;
+  }
+}
+@media (min-width:851px) {
+  .ce-bottom-nav { display:none !important; }
+  body { padding-bottom:0 !important; }
+}
+@media (max-width:390px) {
+  @media (max-width:850px) {
+    .site-header.reference-header,
+    .reference-header.site-header { width:100% !important; margin-left:0 !important; }
+    .ce-bottom-nav { padding-left:4px !important; padding-right:4px !important; }
+    .ce-bottom-nav-item { font-size:9px !important; }
+    .ce-bottom-nav-label { font-size:9px !important; }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ce-bottom-nav-icon { transition:none !important; }
+}
