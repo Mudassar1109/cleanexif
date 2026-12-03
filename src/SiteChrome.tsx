@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ChevronDown, CircleHelp, Grid2X2, Home, Eye, Fingerprint, MapPin,
+  ArrowRight, ChevronDown, CircleHelp, Home, Eye, Fingerprint, MapPin,
   Minimize2, PlayCircle, Repeat2, ScanSearch, Tag, Video, WandSparkles
 } from "lucide-react";
 import { cleanexifSupabase } from "./planAccess";
@@ -97,9 +97,9 @@ export function SiteHeader(){
        <a className="ce-mega-all-tools" href="/#all-tools" onClick={closeMenus}>Browse all seven tools <ArrowRight size={15}/></a>
      </div>}
     </div>
-    <a className="ce-secondary-nav" href="/how-it-works">How it works</a>
-    <a className="ce-secondary-nav" href="/plans">Pricing</a>
-    <a className="ce-secondary-nav" href="/faq">FAQ</a>
+    <a className="ce-secondary-nav" href="/how-it-works"><span className="ce-mobile-nav-icon"><PlayCircle size={19}/></span><span>How it works</span></a>
+    <a className="ce-secondary-nav" href="/plans"><span className="ce-mobile-nav-icon"><Tag size={19}/></span><span>Pricing</span></a>
+    <a className="ce-secondary-nav" href="/faq"><span className="ce-mobile-nav-icon"><CircleHelp size={19}/></span><span>FAQ</span></a>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <><a className="ce-login-link" href="/login">Login</a><a className="ce-signup-link" href="/signup">Sign up</a></>}
     </div>
