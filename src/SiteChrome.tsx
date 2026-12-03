@@ -41,7 +41,7 @@ const categoryGroups = [
     description: "Access the complete collection of tools.",
     icon: Grid2X2,
     items: [
-      { label: "View All Tools", description: "Explore all seven CleanExif tools", href: "/#all-tools", icon: Grid2X2 }
+      { label: "View All Tools", description: "Explore all seven CleanExif tools", href: "/tools-guide", icon: Grid2X2 }
     ]
   }
 ];
@@ -109,7 +109,7 @@ export function SiteHeader(){
         </div>
         <h2>All Image Tools</h2>
         <p>A complete toolkit to clean, convert, optimize and protect your images.</p>
-        <a href="/#all-tools" onClick={closeCategories}>Explore All Tools <ArrowRight size={16}/></a>
+        <a href="/tools-guide" onClick={closeCategories}>Explore All Tools <ArrowRight size={16}/></a>
        </div>
        {categoryGroups.map(group=>{
         const GroupIcon=group.icon;
@@ -162,7 +162,7 @@ export function SiteFooter(){
  return <footer className="ce-site-footer reference-footer">
   <div className="container">
    <div className="ce-footer-columns">
-    <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/#all-tools">All tools</a><a href="/plans">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
+    <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/tools-guide">All tools</a><a href="/plans">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
     <section><h3>TOOLS</h3><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Location Remover</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/metadata-editor">EXIF Editor</a><a href="/converter">Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/tools-guide">Tool Guides & Security</a></section>
     <section><h3>RESOURCES</h3><a href="/privacy">Privacy by design</a><a href="/blog">Photo privacy guides</a><a href="/account?tab=help">Account help</a><a href="/payment">Payment & activation</a></section>
     <section><h3>LEGAL</h3><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></section>

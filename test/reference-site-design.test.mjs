@@ -15,7 +15,7 @@ test("desktop header uses hover categories and keeps all seven original tool rou
   assert.ok(chrome.includes('onMouseEnter={()=>setCategoriesOpen(true)}'));
   assert.ok(chrome.includes('onMouseLeave={()=>setCategoriesOpen(false)}'));
   assert.ok(chrome.includes('aria-label="CleanExif tool categories"'));
-  assert.ok(chrome.includes('href="/#all-tools"'));
+  assert.ok(chrome.includes('href="/tools-guide"'));
   assert.doesNotMatch(chrome, /More Tools|Browse all seven tools|ce-more-apps/);
   assert.ok(css.includes(".ce-categories-menu"));
   assert.ok(css.includes("grid-template-columns:minmax(245px,1.08fr) repeat(4,minmax(0,1fr))"));

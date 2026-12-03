@@ -21,9 +21,10 @@ test("custom KB / MB target is available alongside presets and percentage reduct
   assert.match(page, /TARGET_PRESETS/);
 });
 
-test("per-image file limits are specific to the reducer plan", async () => {
+test("per-image file limits use the shared plan limits configured for the whole website", async () => {
   const page = await read("../src/ImageSizeReducerPage.tsx");
-  assert.match(page, /free: 25, pro: 150, business: 500/);
+  assert.match(page, /limits\.maxImageFileMB \|\| limits\.maxFileMB \|\| 25/);
+  assert.doesNotMatch(page, /PLAN_FILE_LIMIT_MB/);
   assert.match(page, /file\.size > maxFileMB \* 1024 \* 1024/);
   assert.match(page, /up to \{maxFileMB\} MB each/);
   assert.match(page, /per image/);
@@ -81,7 +82,8 @@ test("redundant plan comparison cards and manual maximum-dimension selector are 
   const page = await read("../src/ImageSizeReducerPage.tsx");
   assert.doesNotMatch(page, /PLAN FILE LIMITS|Choose the right file size allowance|Maximum dimensions|ResizePreset|resizePreset/);
   assert.doesNotMatch(page, /size-reducer-limits-section|size-reducer-plan-grid/);
-  assert.match(page, /PLAN_FILE_LIMIT_MB/);
+  assert.match(page, /All tools/);
+  assert.match(page, /href="\/tools-guide"/);
   assert.match(page, /size-reducer-plan-cap/);
 });
 

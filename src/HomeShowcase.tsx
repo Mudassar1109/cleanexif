@@ -1,48 +1,9 @@
-import type { CSSProperties } from "react";
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
   Image as ImageIcon, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles, Zap
+  ScanSearch, ShieldCheck, Video, Zap
 } from "lucide-react";
 
-const tools = [
-  { id:"metadata", name:"Metadata Cleaner", href:"/metadata-cleaner", Icon:Eye, tag:"PRIVACY" },
-  { id:"watermark", name:"Watermark Maker", href:"/watermark", Icon:WandSparkles, tag:"CREATE" },
-  { id:"gps", name:"GPS Location Remover", href:"/gps-remover", Icon:MapPin, tag:"LOCATION" },
-  { id:"scanner", name:"Privacy Scanner", href:"/privacy-scanner", Icon:ScanSearch, tag:"INSPECT" },
-  { id:"editor", name:"EXIF Editor", href:"/metadata-editor", Icon:Fingerprint, tag:"EDIT" },
-  { id:"converter", name:"Image & Video Converter", href:"/converter", Icon:Repeat2, tag:"CONVERT" },
-  { id:"reducer", name:"Image Size Reducer", href:"/image-size-reducer", Icon:Minimize2, tag:"OPTIMIZE" },
-];
-
-function ShapeToolCard({tool,index}:{tool:typeof tools[number];index:number}) {
-  const Icon=tool.Icon;
-  return <a className="ce-shape-tool-card" data-tone={tool.id} href={tool.href} aria-label={tool.name+" — open tool"} style={{"--card-index":index} as CSSProperties}>
-    <svg className="ce-shape-tool-svg" viewBox="0 0 300 210" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={"ce-shape-fill-"+tool.id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffffff"/>
-          <stop offset="58%" stopColor="#fbfdff"/>
-          <stop offset="100%" stopColor="#eaf3ff"/>
-        </linearGradient>
-        <linearGradient id={"ce-shape-line-"+tool.id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffffff"/>
-          <stop offset="100%" stopColor="#cfe2fb"/>
-        </linearGradient>
-      </defs>
-      <path className="ce-shape-tool-shadow" d="M22 14 C36 4 57 5 82 5 L226 5 C249 5 264 20 275 41 C286 62 279 81 254 96 L78 194 C45 213 8 191 8 157 L8 55 C8 35 10 22 22 14 Z"/>
-      <path d="M22 14 C36 4 57 5 82 5 L226 5 C249 5 264 20 275 41 C286 62 279 81 254 96 L78 194 C45 213 8 191 8 157 L8 55 C8 35 10 22 22 14 Z" fill={"url(#ce-shape-fill-"+tool.id+")"} stroke={"url(#ce-shape-line-"+tool.id+")"} strokeWidth="2"/>
-      <path className="ce-shape-tool-highlight" d="M25 18 C43 9 58 10 86 10 L218 10" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".92"/>
-    </svg>
-    <span className="ce-shape-tool-icon"><Icon size={31} strokeWidth={1.8}/></span>
-    <span className="ce-shape-tool-label">
-      <small>{tool.tag}</small>
-      <b>{tool.name}</b>
-      <span>Explore tool <ArrowRight size={14}/></span>
-    </span>
-    <span className="ce-shape-tool-index">0{index+1}</span>
-  </a>;
-}
 
 function ToolGuideBanner(){
   const icons=[Eye,ImageIcon,MapPin,ScanSearch,Fingerprint,Video,Minimize2];
@@ -201,18 +162,6 @@ function HomeFaq(){
 
 export default function HomeShowcase(){
   return <>
-    <section className="ce-shape-tools-section section-pad" id="all-tools">
-      <div className="container">
-        <div className="ce-premium-section-heading ce-shape-tools-heading">
-          <span className="eyebrow"><Sparkles size={13}/> THE CLEANEXIF TOOLKIT</span>
-          <h2>One workspace. <span>Seven focused tools.</span></h2>
-          <p>Choose a tool for the job. Each one has a clear purpose, a simple workflow and a separate result.</p>
-        </div>
-        <div className="ce-shape-tools-grid">
-          {tools.map((tool,index)=><ShapeToolCard key={tool.id} tool={tool} index={index}/>)}
-        </div>
-      </div>
-    </section>
     <ToolGuideBanner/>
     <FeaturedTools/>
     <ReviewPreview/>
