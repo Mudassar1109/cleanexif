@@ -17,7 +17,7 @@ import {
   AlertCircle, ArrowRight, Camera, CheckCircle2,
   Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
-  Trash2, UploadCloud, Video, X, Zap
+  Trash2, UploadCloud, X, Zap
 } from "lucide-react";
 
 type Meta = Record<string, unknown>;
