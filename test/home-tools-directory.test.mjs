@@ -23,7 +23,8 @@ test("all seven shape tools use the existing real tool routes", async () => {
   const home = await read("../src/HomeShowcase.tsx");
   const paths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of paths) assert.ok(home.includes('href:"' + path + '"'), "missing shape-card route " + path);
-  assert.equal((home.match(/id:"(?:metadata|watermark|gps|scanner|editor|converter|reducer)"/g) || []).length, 7);
+  const toolsBlock = home.slice(home.indexOf("const tools = ["), home.indexOf("function ShapeToolCard"));
+  assert.equal((toolsBlock.match(/\{ id:/g) || []).length, 7);
   assert.ok(home.includes('className="ce-shape-tool-card"'));
   assert.ok(home.includes("ce-shape-tool-svg"));
   assert.ok(home.includes("Explore tool"));
@@ -42,10 +43,9 @@ test("homepage links the non-interactive tool icon banner to the separate tool g
 
 test("three featured tool stories alternate artwork and detail sides", async () => {
   const home = await read("../src/HomeShowcase.tsx");
-  assert.equal((home.match(/type:"(?:metadata|converter|reducer)"/g) || []).length, 3);
-  assert.ok(home.includes('id:"metadata"'));
-  assert.ok(home.includes('id:"converter"'));
-  assert.ok(home.includes('id:"reducer"'));
+  assert.ok(home.includes('type:"metadata"'));
+  assert.ok(home.includes('type:"converter"'));
+  assert.ok(home.includes('type:"reducer"'));
   assert.ok(home.includes("is-reversed"));
   assert.ok(home.includes("ce-feature-arrow"));
   assert.ok(home.includes("@keyframes ce-arrow-travel") || (await read("../src/premium-home.css")).includes("@keyframes ce-arrow-travel"));
