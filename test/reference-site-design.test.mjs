@@ -66,29 +66,35 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
 });
 
 
-test("mobile navigation keeps the account avatar in the header and renders a white icon drawer", async () => {
+test("mobile navigation uses a logo header, left icon rail, right-side drawer and bottom profile", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/reference-ui.css");
   const navStart = chrome.indexOf('<nav ref={navRef}');
   const navEnd = chrome.indexOf('</nav>', navStart);
-  const accountActions = chrome.indexOf('className="ce-account-actions ce-header-account"');
+  const railStart = chrome.indexOf('<aside ref={railRef} className="ce-mobile-rail"');
+  const railEnd = chrome.indexOf('</aside>', railStart);
   assert.ok(navStart > 0 && navEnd > navStart);
-  assert.ok(accountActions > navEnd, "account actions must sit outside the mobile drawer");
-  assert.ok(chrome.includes("ce-nav-backdrop"));
-  assert.ok(chrome.includes("ce-mobile-nav-heading"));
-  assert.ok(chrome.includes("ce-mobile-nav-icon"));
-  assert.ok(css.includes(".reference-header .ce-header-account"));
-  assert.ok(css.includes(".reference-header .ce-nav-links.ce-nav-open"));
-  assert.ok(css.includes(".reference-header .ce-nav-backdrop"));
+  assert.ok(railStart > navEnd && railEnd > railStart);
+  assert.ok(chrome.includes('className="ce-rail-toggle"'));
+  assert.ok(chrome.includes('className="ce-rail-more"'));
+  assert.ok(chrome.includes('className="ce-rail-profile"'));
+  assert.ok(chrome.includes('<AccountMenu email={email}/>'));
+  assert.ok(chrome.includes('aria-label="Quick navigation"'));
+  assert.ok(css.includes(".reference-header .ce-mobile-rail"));
+  assert.ok(css.includes(".reference-header .ce-rail-profile .account-avatar-trigger"));
+  assert.ok(css.includes("border-radius:50% !important"));
+  assert.ok(css.includes(".reference-header .ce-nav-links {"));
+  assert.ok(css.includes("left:64px"));
+  assert.ok(css.includes("body {\n    padding-left:64px;"));
   assert.ok(css.includes("background:#fff"));
   assert.ok(!css.includes("ce-browser-dots"));
 });
 
 
-test("header profile button and its image/initials are clipped into a true circle", async () => {
+test("mobile rail account avatar and the nested user photo are perfectly circular", async () => {
   const css = await read("../src/reference-ui.css");
-  assert.match(css, /\.ce-header-account \.account-avatar-trigger[\s\S]*?border-radius:\s*50%\s*!important/);
-  assert.match(css, /\.account-avatar-trigger > img,[\s\S]*?border-radius:\s*50%\s*!important/);
-  assert.match(css, /aspect-ratio:\s*1\s*\/\s*1/);
-  assert.match(css, /overflow:\s*hidden/);
+  assert.match(css, /\.ce-rail-profile \.account-avatar-trigger[\s\S]*?border-radius:50% !important/);
+  assert.match(css, /\.ce-rail-profile \.account-avatar-trigger > img,[\s\S]*?border-radius:50% !important/);
+  assert.match(css, /aspect-ratio:1 \/ 1/);
+  assert.match(css, /overflow:hidden/);
 });
