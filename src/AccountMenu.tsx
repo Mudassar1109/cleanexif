@@ -14,7 +14,7 @@ const initials = (name: string, email: string) => {
   return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0]?.slice(0, 2) || email.slice(0, 2))).toUpperCase();
 };
 
-export function AccountMenu({ email, mobileRail = false }: { email: string | null; mobileRail?: boolean }) {
+export function AccountMenu({ email, mobileDock = false }: { email: string | null; mobileDock?: boolean }) {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<UserShape | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -49,9 +49,9 @@ export function AccountMenu({ email, mobileRail = false }: { email: string | nul
   // Third-party profile photos (for example Google avatars) often omit CORP/CORS
   // headers, so do not request them in an isolated document; show initials instead.
   const canLoadRemoteAvatar = typeof window !== "undefined" && window.crossOriginIsolated !== true;
-  const popoverId = mobileRail ? "cleanexif-mobile-account-popover" : "cleanexif-account-popover";
+  const popoverId = mobileDock ? "cleanexif-mobile-account-popover" : "cleanexif-account-popover";
   const popover = open ? (
-    <div id={popoverId} className={"account-popover" + (mobileRail ? " account-popover-mobile-portal" : "")}>
+    <div id={popoverId} className={"account-popover" + (mobileDock ? " account-popover-mobile-dock" : "")}>
       {email ? <>
         <div className="account-popover-user"><b>{name || "CleanExif member"}</b><span>{email}</span></div>
         <a href="/account"><UserRound size={17}/> Profile</a>
@@ -69,8 +69,8 @@ export function AccountMenu({ email, mobileRail = false }: { email: string | nul
       <button ref={triggerRef} className="account-avatar-trigger" type="button" aria-label={open ? "Close account menu" : "Open account menu"} aria-haspopup="true" aria-controls={popoverId} aria-expanded={open} onClick={() => setOpen(v => !v)}>
         {avatar && canLoadRemoteAvatar ? <img src={avatar} alt="" /> : <span>{email ? initials(name, email) : <UserRound size={19}/>}</span>}
       </button>
-      {!mobileRail && popover}
+      {!mobileDock && popover}
     </div>
-    {mobileRail && popover && typeof document !== "undefined" ? createPortal(popover, document.body) : null}
+    {mobileDock && popover && typeof document !== "undefined" ? createPortal(popover, document.body) : null}
   </>;
 }

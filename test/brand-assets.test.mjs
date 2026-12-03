@@ -9,7 +9,7 @@ test("all shared site headers use the new CleanExif logo asset", () => {
   const chrome = read("../src/SiteChrome.tsx");
   assert.match(chrome, /src="\/favicon\.ico\?v=2"/);
   assert.match(chrome, /brand-wordmark-accent/);
-  assert.match(chrome, /© 2026 CleanExif/);
+  assert.match(chrome, /© 2027 CleanExif/);
   assert.doesNotMatch(chrome, /cleanexif-logo-v2\.svg/);
 });
 

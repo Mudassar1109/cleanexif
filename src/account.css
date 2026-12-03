@@ -252,17 +252,17 @@
 
 /* Mobile profile menu: render into <body> to escape the sticky header's
    backdrop-filter containing block and prevent the actions being clipped. */
-.account-popover-mobile-portal {
+.account-popover-mobile-dock {
   position: fixed !important;
   top: auto !important;
   right: auto !important;
-  bottom: max(14px, env(safe-area-inset-bottom)) !important;
-  left: 74px !important;
+  bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  right: 12px !important;
   z-index: 2000 !important;
   display: grid !important;
   grid-auto-rows: min-content !important;
   gap: 3px !important;
-  width: min(270px, calc(100vw - 90px)) !important;
+  width: min(270px, calc(100vw - 24px)) !important;
   max-height: calc(100dvh - 92px) !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
@@ -273,15 +273,15 @@
   background: #fff !important;
   box-shadow: 0 16px 42px rgba(25,39,65,.2) !important;
 }
-.account-popover-mobile-portal .account-popover-user {
+.account-popover-mobile-dock .account-popover-user {
   display: grid;
   gap: 4px;
   min-width: 0;
   padding: 10px 11px 12px;
   border-bottom: 1px solid #eceef3;
 }
-.account-popover-mobile-portal > a,
-.account-popover-mobile-portal > button {
+.account-popover-mobile-dock > a,
+.account-popover-mobile-dock > button {
   display: flex;
   align-items: center;
   width: 100%;
@@ -295,14 +295,15 @@
   font-weight: 700;
   text-align: left;
 }
-.account-popover-mobile-portal > a:hover,
-.account-popover-mobile-portal > button:hover {
+.account-popover-mobile-dock > a:hover,
+.account-popover-mobile-dock > button:hover {
   background: #f0f4fc;
   color: #2f6fd8;
 }
 @media (max-width: 390px) {
-  .account-popover-mobile-portal {
-    left: 70px !important;
-    width: calc(100vw - 82px) !important;
+  .account-popover-mobile-dock {
+    left: auto !important;
+    right: 10px !important;
+    width: calc(100vw - 20px) !important;
   }
 }

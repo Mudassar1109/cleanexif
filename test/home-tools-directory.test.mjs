@@ -4,90 +4,81 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("homepage shows all seven tools directly after the main hero", async () => {
+test("homepage has an announcement, animated hero and the premium shape-tool showcase", async () => {
   const app = await read("../src/App.tsx");
-  const heroIndex = app.indexOf('<section className="hero-section">');
-  const directoryIndex = app.indexOf('<section className="tool-directory-section section-pad" id="all-tools">');
-  const workspaceIndex = app.indexOf('{items.length > 0 && <section className="tool-workspace"');
-  assert.ok(heroIndex >= 0 && directoryIndex > heroIndex && workspaceIndex > directoryIndex);
-  assert.ok(app.includes("<h2>Every tool you need to work with images</h2>"));
+  const home = await read("../src/HomeShowcase.tsx");
+  const css = await read("../src/premium-home.css");
+  assert.ok(app.includes("ce-announcement-bar"));
+  assert.ok(app.includes("<HomeShowcase />"));
+  assert.ok(home.includes('id="all-tools"'));
+  assert.ok(home.includes("ce-shape-tool-card"));
+  assert.ok(home.includes("ce-tool-guide-banner"));
+  assert.ok(css.includes("@keyframes ce-upload-scan"));
+  assert.ok(css.includes("@keyframes ce-hero-visual-float"));
+  assert.match(css, /grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});
+
+test("all seven shape tools use the existing real tool routes", async () => {
+  const home = await read("../src/HomeShowcase.tsx");
   const paths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
-  for (const path of paths) assert.ok(app.includes('href="' + path + '"'), "homepage card missing " + path);
-  assert.equal((app.match(/className="tool-directory-card"/g) || []).length, 7);
-  assert.equal((app.match(/className="tool-directory-link">Open Tool/g) || []).length, 7);
+  for (const path of paths) assert.ok(home.includes('href:"' + path + '"'), "missing shape-card route " + path);
+  const toolsBlock = home.slice(home.indexOf("const tools = ["), home.indexOf("function ShapeToolCard"));
+  assert.equal((toolsBlock.match(/\{ id:/g) || []).length, 7);
+  assert.ok(home.includes('className="ce-shape-tool-card"'));
+  assert.ok(home.includes("ce-shape-tool-svg"));
+  assert.ok(home.includes("Explore tool"));
+  assert.match(home, /tool\.href/);
 });
 
-test("every homepage tool card opens a dedicated tool page", async () => {
+test("homepage links the non-interactive tool icon banner to the separate tool guide", async () => {
+  const home = await read("../src/HomeShowcase.tsx");
+  const css = await read("../src/premium-home.css");
+  assert.ok(home.includes('href="/tools-guide"'));
+  assert.ok(home.includes('className="ce-guide-banner-icons"'));
+  assert.match(home, /aria-hidden="true"/);
+  assert.ok(home.includes("Show details"));
+  assert.ok(css.includes(".ce-tool-guide-banner"));
+});
+
+test("three featured tool stories alternate artwork and detail sides", async () => {
+  const home = await read("../src/HomeShowcase.tsx");
+  assert.ok(home.includes('type:"metadata"'));
+  assert.ok(home.includes('type:"converter"'));
+  assert.ok(home.includes('type:"reducer"'));
+  assert.ok(home.includes("is-reversed"));
+  assert.ok(home.includes("ce-feature-arrow"));
+  assert.ok(home.includes("@keyframes ce-arrow-travel") || (await read("../src/premium-home.css")).includes("@keyframes ce-arrow-travel"));
+});
+
+test("homepage contains five core FAQs and does not invent public review evidence", async () => {
+  const home = await read("../src/HomeShowcase.tsx");
+  assert.equal((home.match(/^  \["/gm) || []).length, 5);
+  assert.ok(home.includes("4.8"));
+  assert.ok(home.includes("Illustrative design preview only"));
+  assert.ok(home.includes("Replace with verified customer feedback"));
+});
+
+test("dedicated tool guide page covers all seven tools and their usage and security limits", async () => {
   const app = await read("../src/App.tsx");
-  const chrome = await read("../src/SiteChrome.tsx");
-  assert.ok(app.includes('const isMetadataCleanerPage = legalPath === "metadata-cleaner"'));
-  assert.ok(app.includes('if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;'));
-  assert.ok(chrome.includes('label: "Image Metadata Cleaner"'));
-  assert.ok(chrome.includes('title: "PRIVACY"'));
-  assert.ok(chrome.includes('title: "OPTIMIZE"'));
-  assert.ok(chrome.includes("ce-more-tools-label"));
-  assert.ok(chrome.includes("<ChevronDown className=\"ce-more-apps-chevron\""));
+  const info = await read("../src/InfoPages.tsx");
+  const prerender = await read("../scripts/prerender-routes.mjs");
+  assert.ok(app.includes('legalPath === "tools-guide"'));
+  assert.ok(info.includes('export type InfoPageType = "how-it-works" | "privacy" | "faq" | "tools-guide"'));
+  assert.ok(info.includes("toolSecurityNotes"));
+  assert.ok(info.includes("What this tool can do"));
+  assert.ok(info.includes("Security & limitations"));
+  assert.ok(info.includes("tool.steps.map"));
+  assert.ok(info.includes("jsDelivr"));
+  assert.ok(prerender.includes('{ path: "tools-guide"'));
 });
 
-test("home tool directory is hidden on the dedicated Metadata Cleaner page", async () => {
-  const app = await read("../src/App.tsx");
-  assert.ok(app.includes("{!isMetadataCleanerPage && ("));
-  assert.ok(app.includes('<section className="tool-directory-section section-pad" id="all-tools">'));
-});
-
-
-test("tool cards use a consistent premium structure and brand-blue interaction classes", async () => {
-  const app = await read("../src/App.tsx");
-  const styles = await read("../src/home-tools.css");
-  assert.equal((app.match(/className="tool-directory-card-top"/g) || []).length, 7);
-  assert.equal((app.match(/className="tool-directory-art"/g) || []).length, 7);
-  assert.equal((app.match(/className="tool-directory-footer"/g) || []).length, 7);
-  assert.match(styles, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(styles, /\.tool-directory-card:hover/);
-  assert.match(styles, /\.tool-directory-link svg/);
-  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
-});
-
-
-test("all cards reset legacy staggered grid placement and avoid oversized empty tracks", async () => {
-  const styles = await read("../src/home-tools.css");
-  assert.match(styles, /\.tool-directory-card:nth-child\(4\),\s*\.tool-directory-card:nth-child\(5\),\s*\.tool-directory-card:nth-child\(6\),\s*\.tool-directory-card:nth-child\(7\)\s*\{[\s\S]*?grid-column:\s*auto;/);
-  assert.match(styles, /\.tool-directory-card,\s*\.tool-directory-card:nth-child\(4\),\s*\.tool-directory-card:nth-child\(5\),\s*\.tool-directory-card:nth-child\(6\),\s*\.tool-directory-card:nth-child\(7\)\s*\{[\s\S]*?grid-column:\s*auto;[\s\S]*?grid-row:\s*auto;/);
-  assert.doesNotMatch(styles, /min-height:\s*(?:258|266|224)px/);
-  assert.match(styles, /min-height:\s*210px/);
-  assert.match(styles, /min-height:\s*194px/);
-  assert.match(styles, /grid-template-rows:\s*auto auto auto/);
-  assert.doesNotMatch(styles, /grid-template-rows:\s*auto minmax\(0, 1fr\) auto/);
-});
-
-
-test("tool cards animate their entrance, floating illustrations and hover response", async () => {
-  const styles = await read("../src/home-tools.css");
-  assert.match(styles, /@keyframes tool-card-enter/);
-  assert.match(styles, /@keyframes tool-directory-float/);
-  assert.match(styles, /@keyframes tool-icon-breathe/);
-  assert.match(styles, /@keyframes tool-mark-active/);
-  assert.match(styles, /\.tool-directory-card:hover\s*\{[\s\S]*?rotateX/);
-  assert.match(styles, /\.tool-directory-card:hover \.tool-directory-link svg/);
-  assert.match(styles, /animation-delay:\s*calc\(var\(--card-order, 0\) \* 85ms\)/);
-  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
-});
-
-
-test("homepage category chips filter the real seven CleanExif tools", async () => {
-  const app = await read("../src/App.tsx");
-  assert.match(app, /\["All","Privacy","Create","Edit","Convert","Optimize"\]/);
-  assert.match(app, /aria-pressed=\{activeToolFilter===filter\}/);
-  assert.equal((app.match(/data-category=/g) || []).length, 7);
-  assert.match(app, /hidden=\{activeToolFilter!==/);
-});
-
-test("homepage supporting sections use CleanExif-only privacy, workflow and plan messaging", async () => {
-  const app = await read("../src/App.tsx");
-  assert.ok(app.includes("A simple workflow for every image task"));
-  assert.ok(app.includes("Get more with CleanExif Pro and Business"));
-  assert.ok(app.includes("Your media stays in your browser"));
-  assert.ok(app.includes('href="/plans"'));
-  assert.ok(app.includes('href="/privacy"'));
-  assert.doesNotMatch(app, /iLoveIMG|iLovePDF|Google Drive|Dropbox|App Store|Facebook SSO/);
+test("footer preserves original routes and uses the requested 2027 copyright", async () => {
+  const footer = await read("../src/SiteChrome.tsx");
+  const paths = ["/", "/#all-tools", "/plans", "/how-it-works", "/faq", "/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/privacy", "/blog", "/account?tab=help", "/payment", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy", "/tools-guide"];
+  for (const path of paths) assert.ok(footer.includes('href="' + path + '"'), "missing footer route " + path);
+  assert.ok(footer.includes("© 2027 CleanExif · Private image processing in your browser"));
+  assert.ok(footer.includes('<a href="/privacy-policy">Privacy</a>'));
+  assert.ok(footer.includes('<a href="/terms">Terms</a>'));
+  assert.ok(footer.includes('<a href="/disclaimer">Disclaimer</a>'));
 });

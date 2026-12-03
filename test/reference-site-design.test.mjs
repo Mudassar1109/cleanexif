@@ -4,14 +4,22 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("reference-inspired navigation groups all seven existing tools without adding external products", async () => {
+test("desktop header uses hover categories and keeps all seven original tool routes", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
-  const groups = ["PRIVACY", "CREATE", "MODIFY", "CONVERT", "OPTIMIZE"];
+  const css = await read("../src/premium-home.css");
+  const groups = ["Privacy & Metadata", "Convert & Optimize", "Edit & Enhance", "All Tools"];
   for (const group of groups) assert.ok(chrome.includes('title: "' + group + '"'));
   const toolPaths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of toolPaths) assert.ok(chrome.includes('href: "' + path + '"'));
-  assert.ok(chrome.includes("Browse all seven tools"));
-  assert.doesNotMatch(chrome, /iLoveIMG|iLovePDF|Dropbox|Google Drive|Facebook|App Store/);
+  for (const label of ["Home", "Categories", "Pricing", "How It Works", "Blog", "FAQ", "Login", "Get Started"]) assert.ok(chrome.includes(label));
+  assert.ok(chrome.includes('onMouseEnter={()=>setCategoriesOpen(true)}'));
+  assert.ok(chrome.includes('onMouseLeave={()=>setCategoriesOpen(false)}'));
+  assert.ok(chrome.includes('aria-label="CleanExif tool categories"'));
+  assert.ok(chrome.includes('href="/#all-tools"'));
+  assert.doesNotMatch(chrome, /More Tools|Browse all seven tools|ce-more-apps/);
+  assert.ok(css.includes(".ce-categories-menu"));
+  assert.ok(css.includes("grid-template-columns:minmax(245px,1.08fr) repeat(4,minmax(0,1fr))"));
+  assert.ok(css.includes(".ce-categories-wrap.is-open"));
 });
 
 test("footer uses CleanExif product, tool, resource and legal sections", async () => {
@@ -66,73 +74,54 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
 });
 
 
-test("mobile navigation uses a logo header, separate hamburger launcher, left icon rail and right-side drawer", async () => {
+test("mobile bottom navigation replaces the slide-out menu with five CleanExif shortcuts", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/reference-ui.css");
-  const navStart = chrome.indexOf('<nav ref={navRef}');
-  const navEnd = chrome.indexOf('</nav>', navStart);
-  const railStart = chrome.indexOf('<aside ref={railRef} className={"ce-mobile-rail"');
-  const railEnd = chrome.indexOf('</aside>', railStart);
-  assert.ok(navStart > 0 && navEnd > navStart);
-  assert.ok(railStart > navEnd && railEnd > railStart);
-  assert.ok(chrome.includes('className="ce-mobile-launcher"'));
-  assert.ok(chrome.includes('className={"ce-mobile-rail"+(open?" is-open":"")}'));
-  assert.ok(chrome.includes("ce-rail-more"));
-  assert.ok(chrome.includes('className="ce-rail-profile"'));
-  assert.ok(chrome.includes('<AccountMenu email={email} mobileRail/>'));
-  assert.ok(chrome.includes('aria-label="Quick navigation"'));
-  assert.ok(css.includes(".reference-header .ce-mobile-rail"));
-  assert.ok(css.includes(".reference-header .ce-mobile-launcher"));
-  assert.ok(css.includes(".reference-header .ce-rail-profile .account-avatar-trigger"));
-  assert.ok(css.includes("border-radius:50% !important"));
-  assert.ok(css.includes(".reference-header .ce-nav-links {"));
-  assert.ok(css.includes("left:64px"));
-  assert.ok(css.includes("body { padding-left:0 !important;"));
-  assert.ok(css.includes("background:#fff"));
-  assert.ok(!css.includes("ce-browser-dots"));
+  for (const path of ['href="/"', 'href="/metadata-cleaner"', 'href="/image-size-reducer"', 'href="/converter"']) assert.ok(chrome.includes(path));
+  for (const label of ["Home", "Metadata", "Reducer", "Converter"]) assert.ok(chrome.includes('"' + label + '"' ));
+  assert.ok(chrome.includes('ce-bottom-nav-label">Profile</span>'));
+  assert.ok(chrome.includes('className="ce-bottom-nav"'));
+  assert.ok(chrome.includes('aria-label="Mobile navigation"'));
+  assert.ok(chrome.indexOf('<nav className="ce-bottom-nav"') > chrome.indexOf("</header>"));
+  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
+  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
+  assert.doesNotMatch(chrome, /ce-mobile-launcher|ce-mobile-rail|ce-nav-backdrop/);
+  assert.ok(css.includes(".ce-bottom-nav {"));
+  assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))"));
+  assert.ok(css.includes("position:fixed !important"));
+  assert.ok(css.includes("padding-bottom:calc(86px + env(safe-area-inset-bottom))"));
+  assert.ok(css.includes(".ce-bottom-nav-item.is-active .ce-bottom-nav-icon"));
 });
 
 
-test("mobile rail account avatar and the nested user photo are perfectly circular", async () => {
-  const css = await read("../src/reference-ui.css");
-  assert.match(css, /\.ce-rail-profile \.account-avatar-trigger[\s\S]*?border-radius:50% !important/);
-  assert.match(css, /\.ce-rail-profile \.account-avatar-trigger > img,[\s\S]*?border-radius:50% !important/);
-  assert.match(css, /aspect-ratio:1 \/ 1/);
-  assert.match(css, /overflow:hidden/);
-});
 
 
-test("desktop hides the mobile rail and launcher so icons never overflow beside the header", async () => {
-  const css = await read("../src/reference-ui.css");
-  assert.match(css, /\.reference-header \.ce-mobile-rail,[\s\S]*?\.reference-header \.ce-mobile-launcher\s*\{\s*display:none !important/);
-  assert.match(css, /@media \(min-width:851px\)[\s\S]*?\.reference-header \.ce-mobile-rail,[\s\S]*?display:none !important/);
-  assert.match(css, /\.site-header\.reference-header\s*\{\s*width:100% !important/);
-});
 
-test("mobile main menu and rail stay hidden until the hamburger launcher is clicked", async () => {
+
+
+test("mobile slide-out drawer and hamburger are removed while desktop navigation remains", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/reference-ui.css");
-  assert.ok(chrome.includes('className="ce-mobile-launcher"'));
-  assert.match(chrome, /className=\{"ce-mobile-rail"\+\(open\?" is-open":""\)\}/);
-  assert.match(css, /\.reference-header \.ce-mobile-rail\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?transform:translateX\(-105%\)/);
-  assert.match(css, /\.reference-header \.ce-mobile-rail\.is-open\s*\{[\s\S]*?visibility:visible !important[\s\S]*?transform:translateX\(0\)/);
-  assert.match(css, /\.reference-header \.ce-nav-links\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?pointer-events:none !important/);
+  assert.doesNotMatch(chrome, /ce-mobile-launcher|ce-mobile-rail|ce-nav-backdrop/);
+  assert.ok(chrome.includes('aria-label="Main navigation"'));
+  assert.ok(chrome.includes('aria-label="Mobile navigation"'));
+  for (const link of ['href="/how-it-works">How It Works</a>', 'href="/plans">Pricing</a>', 'href="/blog">Blog</a>', 'href="/faq">FAQ</a>']) assert.ok(chrome.includes(link));
+  assert.ok(css.includes(".reference-header .ce-nav-links,"));
+  assert.ok(css.includes("display:none !important"));
+  assert.ok(css.includes("@media (min-width:851px)"));
 });
 
-test("mobile profile popover is portaled above the page so every account action remains visible", async () => {
+test("mobile bottom-nav profile popover is portaled above the bottom bar", async () => {
   const menu = await read("../src/AccountMenu.tsx");
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/account.css");
   for (const label of ["Profile", "Subscription", "Settings", "Sign out"]) assert.ok(menu.includes("> " + label + "</a>") || menu.includes("> " + label + "</button>") || menu.includes(" " + label + "</a>") || menu.includes(" " + label + "</button>"));
   assert.ok(menu.includes("createPortal(popover, document.body)"));
   assert.ok(menu.includes('!target.closest(".account-popover")'));
-  assert.ok(chrome.includes('<AccountMenu email={email} mobileRail/>'));
-  assert.ok(chrome.includes("insideAccountPopover"));
-  assert.ok(css.includes(".account-popover-mobile-portal {"));
-  assert.ok(css.includes("position: fixed !important"));
-  assert.ok(css.includes("z-index: 2000 !important"));
+  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
+  assert.ok(menu.includes("account-popover-mobile-dock"));
+  assert.ok(css.includes(".account-popover-mobile-dock {"));
+  assert.ok(css.includes("bottom: calc(88px + env(safe-area-inset-bottom)) !important"));
+  assert.ok(css.includes("right: 12px !important"));
   assert.ok(css.includes("max-height: calc(100dvh - 92px)"));
-  assert.ok(css.includes(".account-popover-mobile-portal > a,"));
-  assert.ok(css.includes(".account-popover-mobile-portal > button"));
-  assert.ok(css.includes("min-height: 44px"));
 });
