@@ -60,7 +60,8 @@ export function SiteHeader(){
   if(!open&&!moreOpen)return;
   const onPointerDown=(event:PointerEvent)=>{
    const target=event.target;
-   if(target instanceof Node&&!navRef.current?.contains(target)&&!toggleRef.current?.contains(target)&&!railRef.current?.contains(target)){setOpen(false);setMoreOpen(false);}
+   const insideAccountPopover = target instanceof Element && target.closest(".account-popover");
+   if(target instanceof Node&&!insideAccountPopover&&!navRef.current?.contains(target)&&!toggleRef.current?.contains(target)&&!railRef.current?.contains(target)){setOpen(false);setMoreOpen(false);}
   };
   const onKeyDown=(event:KeyboardEvent)=>{
    if(event.key==="Escape"){
@@ -130,7 +131,7 @@ export function SiteHeader(){
      <a className="ce-rail-link" href="/faq" aria-label="FAQ" title="FAQ" onClick={closeMenus}><CircleHelp size={21}/></a>
     </div>
     <div className="ce-rail-profile" aria-label="Account profile">
-     <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense>
+     <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email} mobileRail/></Suspense>
     </div>
    </aside>
   </div>
