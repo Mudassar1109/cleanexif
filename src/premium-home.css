@@ -283,13 +283,15 @@
 .ce-shape-tool-card:hover .ce-shape-tool-icon { transform:rotate(-7deg) scale(1.08); box-shadow:0 13px 24px rgba(34,101,181,.19); }
 .ce-shape-tool-label {
   position:absolute;
-  right:9%;
-  bottom:14%;
+  right:4%;
+  bottom:1%;
+  z-index:1;
   display:grid;
   width:48%;
   min-width:0;
   gap:5px;
-  transform:rotate(1.2deg);
+  transform:rotate(-14deg);
+  transform-origin:left center;
 }
 .ce-shape-tool-label small {
   color:var(--shape-accent);
@@ -318,15 +320,7 @@
   transition:gap .2s ease,color .2s ease;
 }
 .ce-shape-tool-card:hover .ce-shape-tool-label > span { gap:9px; color:var(--shape-accent); }
-.ce-shape-tool-index {
-  position:absolute;
-  top:15%;
-  right:14%;
-  color:#a6b8cf;
-  font-size:9px;
-  font-weight:850;
-  letter-spacing:.12em;
-}
+
 
 /* Details & security explainer banner */
 .ce-tool-guide-banner {
@@ -608,7 +602,7 @@
 
 @media (max-width:1000px) {
   .ce-shape-tools-grid { gap:12px; }
-  .ce-shape-tool-label { right:8%; width:49%; }
+  .ce-shape-tool-label { right:4%; bottom:1%; width:50%; transform:rotate(-14deg); transform-origin:left center; }
   .ce-tool-guide-banner { grid-template-columns:170px minmax(0,1fr); }
   .ce-guide-banner-link { grid-column:2; justify-self:start; }
   .ce-feature-row { grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr); gap:12px; }
@@ -631,12 +625,11 @@
   .ce-shape-tool-card:nth-child(7) { grid-column:2; }
   .ce-shape-tool-icon { top:25%; left:12%; width:43px; height:43px; border-radius:15px; }
   .ce-shape-tool-icon svg { width:23px; height:23px; }
-  .ce-shape-tool-label { right:7%; bottom:13%; width:51%; gap:3px; }
+  .ce-shape-tool-label { right:3%; bottom:1%; width:55%; gap:3px; transform:rotate(-13deg); transform-origin:left center; }
   .ce-shape-tool-label small { font-size:6px; letter-spacing:.1em; }
   .ce-shape-tool-label b { font-size:10px; line-height:1.2; }
   .ce-shape-tool-label > span { gap:3px; font-size:7px; }
   .ce-shape-tool-label > span svg { width:11px; height:11px; }
-  .ce-shape-tool-index { top:15%; right:12%; font-size:7px; }
   .ce-tool-guide-banner { grid-template-columns:minmax(0,1fr); gap:15px; margin:26px 15px 58px; padding:20px; border-radius:21px; }
   .ce-guide-banner-icons { grid-template-columns:repeat(7,32px); justify-content:start; gap:6px; }
   .ce-guide-banner-icons span { width:32px; height:32px; border-radius:10px; }
