@@ -27,7 +27,6 @@ type ReducerItem = {
   outputHeight?: number;
 };
 
-const PLAN_FILE_LIMIT_MB: Record<string, number> = { free: 25, pro: 150, business: 500 };
 const TARGET_PRESETS = [
   { label: "1 MB", bytes: 1024 * 1024 },
   { label: "500 KB", bytes: 500 * 1024 },
@@ -213,7 +212,7 @@ export default function ImageSizeReducerPage() {
     return () => { active = false; };
   }, []);
 
-  const maxFileMB = PLAN_FILE_LIMIT_MB[limits.code] ?? PLAN_FILE_LIMIT_MB.free;
+  const maxFileMB = Math.max(1, Number(limits.maxImageFileMB || limits.maxFileMB || 25));
   const maxBatchImages = Math.max(1, limits.maxImages || 10);
   const completedItems = useMemo(() => items.filter(item => item.outputBlob), [items]);
   const pendingItems = useMemo(() => items.filter(item => item.status === "ready" || item.status === "error"), [items]);
@@ -407,7 +406,7 @@ export default function ImageSizeReducerPage() {
     <main>
       <section className="size-reducer-hero">
         <div className="container">
-          <div className="size-reducer-breadcrumb"><a href="/">Home</a><span>›</span><a href="/#all-tools">More Tools</a><span>›</span><b>Image Size Reducer</b></div>
+          <div className="size-reducer-breadcrumb"><a href="/">Home</a><span>›</span><a href="/tools-guide">All tools</a><span>›</span><b>Image Size Reducer</b></div>
           <div className="size-reducer-heading">
             <span className="size-reducer-heading-icon"><Minimize2 size={25}/></span>
             <h1>Image Size Reducer</h1>

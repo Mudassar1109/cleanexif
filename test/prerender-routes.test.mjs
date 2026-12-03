@@ -83,3 +83,23 @@ test("Image Metadata Cleaner has its own dedicated SEO route", () => {
   assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/metadata-cleaner"'));
   assert.ok(html.includes("Inspect readable GPS, camera and capture details"));
 });
+
+
+test("public sitemap includes every current SEO landing page and excludes noindex account routes", async () => {
+  const sitemap = await (await import("node:fs/promises")).readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+  for (const path of ["/", "/tools-guide", "/metadata-cleaner", "/image-size-reducer", "/converter", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/plans", "/blog"]) {
+    assert.ok(sitemap.includes(SITE_URL + path + "</loc>"), "missing public sitemap route " + path);
+  }
+  for (const path of ["/payment", "/account", "/login", "/signup", "/admin", "/demo"]) {
+    assert.ok(!sitemap.includes(SITE_URL + path + "</loc>"), "noindex route must not be in sitemap: " + path);
+  }
+  assert.doesNotMatch(sitemap, /#all-tools/);
+});
+
+test("tool-page navigation does not point at the removed homepage tool-card anchor", async () => {
+  const privacyTools = await (await import("node:fs/promises")).readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const reducer = await (await import("node:fs/promises")).readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.ok(privacyTools.includes('href="/tools-guide"'));
+  assert.ok(reducer.includes('href="/tools-guide"'));
+  assert.doesNotMatch(privacyTools + reducer, /#all-tools/);
+});

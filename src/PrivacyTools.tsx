@@ -234,7 +234,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  return <div className="privacy-tools-page">
   <SiteHeader />
   <main className="container privacy-tools-main">
-   <a className="privacy-tools-back" href="/#all-tools">← All CleanExif tools</a>
+   <a className="privacy-tools-back" href="/tools-guide">← All CleanExif tools</a>
    <div className="privacy-tools-hero">
     <span className="eyebrow"><ShieldCheck size={15}/> PRIVATE, IN-BROWSER IMAGE TOOLS</span>
     <h1><InfoIcon size={34}/> {modeInfo[mode].title}</h1>
