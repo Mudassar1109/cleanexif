@@ -16,8 +16,8 @@ const AccountPage = lazy(() => import("./AccountPage"));
 import {
   AlertCircle, ArrowRight, Camera, CheckCircle2,
   Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
-  Gauge, LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
-  Trash2, UploadCloud, Video, X, Zap, Minimize2, Sparkles
+  LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
+  Trash2, UploadCloud, Video, X, Zap
 } from "lucide-react";
 
 type Meta = Record<string, unknown>;
@@ -801,7 +801,6 @@ function App() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ImageRecord[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [activeToolFilter, setActiveToolFilter] = useState("All");
   const [dragging, setDragging] = useState(false);
   const [addingFiles, setAddingFiles] = useState(false);
   const [addProgress, setAddProgress] = useState({ done: 0, total: 0 });
