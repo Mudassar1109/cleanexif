@@ -1045,3 +1045,47 @@ body { color: var(--ref-ink); background: #fff; }
   .reference-header .ce-nav-links { transition:none; }
   .reference-header .ce-nav-backdrop { backdrop-filter:none; }
 }
+
+
+/* Keep the account profile/avatar truly circular on every breakpoint. */
+.reference-header .ce-header-account .account-avatar-trigger {
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  min-width:38px;
+  height:38px;
+  min-height:38px;
+  padding:0;
+  overflow:hidden;
+  aspect-ratio:1 / 1;
+  border-radius:50% !important;
+  box-sizing:border-box;
+  line-height:1;
+}
+.reference-header .ce-header-account .account-avatar-trigger > img,
+.reference-header .ce-header-account .account-avatar-trigger > span {
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  overflow:hidden;
+  border-radius:50% !important;
+  object-fit:cover;
+}
+.reference-header .ce-header-account .account-avatar-trigger > span > svg {
+  width:19px;
+  height:19px;
+}
+@media (max-width:390px) {
+  .reference-header .ce-header-account .account-avatar-trigger {
+    flex-basis:36px;
+    width:36px;
+    min-width:36px;
+    height:36px;
+    min-height:36px;
+  }
+}
