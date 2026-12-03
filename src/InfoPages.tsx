@@ -8,7 +8,7 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 import "./info-pages.css";
 import "./mobile-first.css";
 
-export type InfoPageType = "how-it-works" | "privacy" | "faq";
+export type InfoPageType = "how-it-works" | "privacy" | "faq" | "tools-guide";
 
 const workingTools = [
   {
@@ -251,14 +251,86 @@ function FaqPage() {
   </PageShell>;
 }
 
+
+const toolSecurityNotes: Record<string,string> = {
+  "/metadata-cleaner": "The cleaner reads supported image metadata in your browser, creates a fresh re-encoded copy and checks fields readable by its parser. The check is not a forensic guarantee that every proprietary or hidden data structure has been removed.",
+  "/watermark": "Watermarking changes visible image pixels by adding a repeating text pattern. It is a branding feature, not a metadata-removal or redaction guarantee. Inspect the exported file before publishing sensitive content.",
+  "/gps-remover": "The GPS remover creates a separate re-encoded image copy designed to remove common embedded metadata, including readable GPS fields. Other metadata may also be removed. Metadata formats vary, so independently inspect sensitive exports.",
+  "/privacy-scanner": "The Scanner is read-only and reports only fields returned by its metadata parser. It does not modify the selected image. An empty report does not prove that every hidden or proprietary data structure is absent.",
+  "/metadata-editor": "The Editor currently accepts JPEG / JPG files and writes only the supported fields shown in the tool. It can optionally remove GPS tags when saving. The original file remains unchanged; review the saved copy before sharing.",
+  "/converter": "Image and video conversion runs in your browser. The video conversion engine is loaded on demand from jsDelivr; this downloads the conversion engine code, not your selected video. Output availability depends on enabled formats, browser and codec support.",
+  "/image-size-reducer": "Image decoding and compression run locally in your browser and create a separate optimized copy. Very large images can use substantial device memory. A very small target may require lowering quality or dimensions and cannot be guaranteed for every image."
+};
+
+function ToolsGuidePage() {
+  const ids=workingTools.map(tool=>tool.href.replace(/^\\//,""));
+  return <PageShell>
+    <header className="ce-tools-guide-hero">
+      <div className="container">
+        <span className="eyebrow"><ShieldCheck size={15}/> CLEANEXIF TOOL DOCUMENTATION</span>
+        <h1>Every tool. Fully explained.</h1>
+        <p>Explore what each CleanExif tool does, which formats it supports, how to use it and what its browser-based security model does—and does not—promise.</p>
+        <nav className="ce-tools-guide-nav" aria-label="Jump to a tool">
+          {workingTools.map(tool=>{const Icon=tool.icon;return <a key={tool.href} href={"#"+tool.href.replace(/^\\//,"")}><Icon size={14}/>{tool.name}</a>;})}
+        </nav>
+      </div>
+    </header>
+    <section className="container ce-tools-guide-content">
+      {workingTools.map((tool,index)=>{
+        const Icon=tool.icon;
+        const id=ids[index];
+        return <article className="ce-tool-guide-detail" id={id} key={tool.href}>
+          <header className="ce-tool-guide-detail-head">
+            <span className="ce-tool-guide-detail-icon"><Icon size={23}/></span>
+            <div><small>TOOL {String(index+1).padStart(2,"0")} OF 07</small><h2>{tool.name}</h2><p>{tool.intro}</p></div>
+          </header>
+          <div className="ce-tool-guide-detail-body">
+            <section>
+              <h3>What this tool can do</h3>
+              <ul className="ce-tool-guide-feature-list">{tool.features.map(feature=><li key={feature}><CheckCircle2 size={15}/>{feature}</li>)}</ul>
+            </section>
+            <aside className="ce-tool-guide-security">
+              <h3><ShieldCheck size={16}/> Security & limitations</h3>
+              <p>{toolSecurityNotes[tool.href]}</p>
+            </aside>
+          </div>
+          <section className="ce-tool-guide-steps">
+            {tool.steps.map((step,stepIndex)=><div className="ce-tool-guide-step" key={step}><b>{stepIndex+1}</b><span>{step}</span></div>)}
+          </section>
+          <div className="ce-tool-guide-actions">
+            <a className="ce-tool-guide-open" href={tool.href}>Open {tool.name} <ArrowRight size={15}/></a>
+            <span className="ce-tool-guide-format">Supported formats: {tool.formats}</span>
+          </div>
+        </article>;
+      })}
+    </section>
+    <section className="container ce-tools-security-overview">
+      <span className="eyebrow">HOW CLEANEXIF HANDLES YOUR DATA</span>
+      <h2>Media processing and account services are separate.</h2>
+      <p>CleanExif processes selected images and videos in your browser. Selected media files and generated copies are not uploaded to CleanExif application servers for processing. Authentication, plan access and daily usage checks are handled separately by Supabase. Temporary media previews and outputs use browser memory and object URLs; they are not saved to a CleanExif media library.</p>
+      <div className="ce-tools-security-grid">
+        <article className="ce-tools-security-card"><span><LockKeyhole size={17}/></span><b>Your media stays local</b><p>Image and video processing is performed in the browser. Closing or refreshing the tab may clear access to temporary results.</p></article>
+        <article className="ce-tools-security-card"><span><Globe2 size={17}/></span><b>Some resources are loaded online</b><p>The site uses Vercel for hosting, Supabase for account services, Google Fonts for Inter and jsDelivr for the on-demand video conversion engine. These services may receive normal connection/request information.</p></article>
+        <article className="ce-tools-security-card"><span><ScanSearch size={17}/></span><b>Checks have a defined scope</b><p>Metadata results are limited to fields readable by the relevant parser or export check. CleanExif is a general utility, not a forensic sanitization guarantee.</p></article>
+      </div>
+      <div className="ce-tools-guide-cta">
+        <div><h2>Read the complete privacy policy</h2><p>For account data, hosting, third-party resources, temporary files and service limitations, review the full policy.</p></div>
+        <a className="ce-tool-guide-open" href="/privacy-policy">Privacy Policy <ArrowRight size={15}/></a>
+      </div>
+    </section>
+  </PageShell>;
+}
+
 export default function InfoPages({type}:{type:InfoPageType}) {
   useEffect(()=>{
-    const title=type==="how-it-works"?"How CleanExif Works":type==="privacy"?"Your Privacy at CleanExif":"CleanExif FAQ";
+    const title=type==="how-it-works"?"How CleanExif Works":type==="privacy"?"Your Privacy at CleanExif":type==="tools-guide"?"CleanExif Tool Guides & Security":"CleanExif FAQ";
     const description=type==="how-it-works"
       ?"Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result."
       :type==="privacy"
         ?"Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources."
-        :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, Image Size Reducer, credits and privacy.";
+        :type==="tools-guide"
+          ?"Explore all seven CleanExif tools, their supported formats, step-by-step usage, browser processing and security limitations."
+          :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, Image Size Reducer, credits and privacy.";
     document.title=title+" | CleanExif";
     let meta=document.head.querySelector('meta[name="description"]') as HTMLMetaElement|null;
     if(!meta){meta=document.createElement("meta");meta.name="description";document.head.appendChild(meta);}
@@ -269,5 +341,6 @@ export default function InfoPages({type}:{type:InfoPageType}) {
   },[type]);
   if(type==="how-it-works")return <HowItWorksPage/>;
   if(type==="privacy")return <PrivacyPage/>;
+  if(type==="tools-guide")return <ToolsGuidePage/>;
   return <FaqPage/>;
 }
