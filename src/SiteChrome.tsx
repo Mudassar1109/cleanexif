@@ -169,7 +169,7 @@ export function SiteFooter(){
    </div>
    <div className="ce-footer-bottom">
     <BrandLockup compact/>
-    <span>© {new Date().getFullYear()} CleanExif · Private image processing in your browser</span>
+    <span>© 2027 CleanExif · Private image processing in your browser</span>
     <span className="ce-footer-bottom-links"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></span>
    </div>
   </div>

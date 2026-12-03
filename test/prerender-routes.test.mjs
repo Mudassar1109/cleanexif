@@ -120,13 +120,12 @@ test("SEO landing-page titles stay within the recommended 60-character limit", (
   }
 });
 
-test("legal footer headings follow the page H1 and footer year is dynamic", async () => {
+test("legal footer headings follow the page H1 and requested copyright year stays unchanged", async () => {
   const chrome = await (await import("node:fs/promises")).readFile(new URL("../src/SiteChrome.tsx", import.meta.url), "utf8");
   for (const label of ["PRODUCT", "TOOLS", "RESOURCES", "LEGAL"]) {
     assert.ok(chrome.includes("<h2>" + label + "</h2>"), "footer heading should be H2: " + label);
   }
-  assert.ok(chrome.includes("new Date().getFullYear()"));
-  assert.doesNotMatch(chrome, /© 202[0-9] CleanExif/);
+  assert.ok(chrome.includes("© 2027 CleanExif · Private image processing in your browser"));
 });
 
 test("Inter stylesheet is loaded without blocking the first render", async () => {
