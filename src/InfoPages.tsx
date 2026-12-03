@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ArrowRight, ChevronDown, Download, FileImage, Fingerprint,
+  ArrowRight, CheckCircle2, ChevronDown, Download, FileImage, Fingerprint,
   Gauge, Globe2, Image as ImageIcon, LockKeyhole, MapPin, Minimize2, ScanSearch,
   Search, ShieldCheck, UploadCloud, Video, Eye, FileText, Monitor
 } from "lucide-react";
@@ -263,7 +263,7 @@ const toolSecurityNotes: Record<string,string> = {
 };
 
 function ToolsGuidePage() {
-  const ids=workingTools.map(tool=>tool.href.replace(/^\\//,""));
+  const ids=workingTools.map(tool=>tool.href.slice(1));
   return <PageShell>
     <header className="ce-tools-guide-hero">
       <div className="container">
@@ -271,7 +271,7 @@ function ToolsGuidePage() {
         <h1>Every tool. Fully explained.</h1>
         <p>Explore what each CleanExif tool does, which formats it supports, how to use it and what its browser-based security model does—and does not—promise.</p>
         <nav className="ce-tools-guide-nav" aria-label="Jump to a tool">
-          {workingTools.map(tool=>{const Icon=tool.icon;return <a key={tool.href} href={"#"+tool.href.replace(/^\\//,"")}><Icon size={14}/>{tool.name}</a>;})}
+          {workingTools.map(tool=>{const Icon=tool.icon;return <a key={tool.href} href={"#"+tool.href.slice(1)}><Icon size={14}/>{tool.name}</a>;})}
         </nav>
       </div>
     </header>
