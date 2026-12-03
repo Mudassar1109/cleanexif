@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ChevronDown, Eye, Fingerprint, MapPin,
-  Menu, Minimize2, ScanSearch, Video, X, WandSparkles
+  CircleHelp, CreditCard, Eye, Grid2X2, Menu, Minimize2, PlayCircle, ScanSearch, Tag, Video, X, WandSparkles
 } from "lucide-react";
 import { cleanexifSupabase } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
@@ -75,38 +75,44 @@ export function SiteHeader(){
  const closeMenus=()=>{setOpen(false);setMoreOpen(false);};
  const isActive=(href:string)=>window.location.pathname===(href.split("#")[0]||"/");
  const featuredLinks = [
-  {label:"Metadata Cleaner",href:"/metadata-cleaner"},
-  {label:"Image Size Reducer",href:"/image-size-reducer"},
-  {label:"Converter",href:"/converter"}
+  {label:"Metadata Cleaner",href:"/metadata-cleaner",icon:Eye},
+  {label:"Image Size Reducer",href:"/image-size-reducer",icon:Minimize2},
+  {label:"Converter",href:"/converter",icon:Video}
  ];
- return <header className="site-header ce-site-header reference-header"><div className="container nav-inner ce-nav-inner">
-  <BrandLockup />
-  <button ref={toggleRef} className="ce-mobile-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
-  <nav ref={navRef} id="cleanexif-main-navigation" className={"ce-nav-links"+(open?" ce-nav-open":"")} aria-label="Main navigation">
-   {featuredLinks.map(item=><a key={item.href} className={"ce-featured-nav"+(isActive(item.href)?" is-active":"")} href={item.href} onClick={closeMenus}>{item.label}</a>)}
-   <div className={"ce-more-apps-wrap"+(moreOpen?" is-open":"")}>
-    <button className="ce-more-apps-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-more-tools" aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}>
-     More Tools <ChevronDown className="ce-more-apps-chevron" size={15}/>
-    </button>
-    {moreOpen&&<div className="ce-more-apps-menu reference-mega-menu" id="cleanexif-more-tools">
-      {toolGroups.map(group=><section className="ce-mega-group" key={group.title}>
-        <h3>{group.title}</h3>
-        {group.items.map(item=>{const Icon=item.icon;return <a key={item.href} href={item.href} className={isActive(item.href)?"is-active":""} onClick={closeMenus}>
-          <span className="ce-more-apps-icon"><Icon size={17}/></span>
-          <span className="ce-more-apps-copy"><b>{item.label}</b><small>{item.description}</small></span>
-        </a>;})}
-      </section>)}
-      <a className="ce-mega-all-tools" href="/#all-tools" onClick={closeMenus}>Browse all seven tools <ArrowRight size={15}/></a>
-    </div>}
-   </div>
-   <a href="/how-it-works" onClick={closeMenus}>How it works</a>
-   <a href="/plans" onClick={closeMenus}>Pricing</a>
-   <a href="/faq" onClick={closeMenus}>FAQ</a>
-   <div className="ce-account-actions">
+ return <header className={"site-header ce-site-header reference-header"+(open?" is-mobile-nav-open":"")}>
+  <div className="container nav-inner ce-nav-inner">
+   <BrandLockup />
+   {open&&<button className="ce-nav-backdrop" type="button" aria-label="Close navigation menu" onClick={closeMenus}/>}
+   <nav ref={navRef} id="cleanexif-main-navigation" className={"ce-nav-links"+(open?" ce-nav-open":"")} aria-label="Main navigation">
+    <div className="ce-mobile-nav-heading"><span>EXPLORE CLEANEXIF</span><small>Choose a tool or learn more</small></div>
+    {featuredLinks.map(item=>{const Icon=item.icon;return <a key={item.href} className={"ce-featured-nav"+(isActive(item.href)?" is-active":"")} href={item.href} onClick={closeMenus}>
+      <span className="ce-mobile-nav-icon"><Icon size={19}/></span><span>{item.label}</span>
+    </a>;})}
+    <div className={"ce-more-apps-wrap"+(moreOpen?" is-open":"")}>
+     <button className="ce-more-apps-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-more-tools" aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}>
+      <span className="ce-mobile-nav-icon"><Grid2X2 size={19}/></span><span className="ce-more-tools-label">More Tools</span><ChevronDown className="ce-more-apps-chevron" size={16}/>
+     </button>
+     {moreOpen&&<div className="ce-more-apps-menu reference-mega-menu" id="cleanexif-more-tools">
+       {toolGroups.map(group=><section className="ce-mega-group" key={group.title}>
+         <h3>{group.title}</h3>
+         {group.items.map(item=>{const Icon=item.icon;return <a key={item.href} href={item.href} className={isActive(item.href)?"is-active":""} onClick={closeMenus}>
+           <span className="ce-more-apps-icon"><Icon size={17}/></span>
+           <span className="ce-more-apps-copy"><b>{item.label}</b><small>{item.description}</small></span>
+         </a>;})}
+       </section>)}
+       <a className="ce-mega-all-tools" href="/#all-tools" onClick={closeMenus}>Browse all seven tools <ArrowRight size={15}/></a>
+     </div>}
+    </div>
+    <a className="ce-secondary-nav" href="/how-it-works" onClick={closeMenus}><span className="ce-mobile-nav-icon"><PlayCircle size={19}/></span><span>How it works</span></a>
+    <a className="ce-secondary-nav" href="/plans" onClick={closeMenus}><span className="ce-mobile-nav-icon"><Tag size={19}/></span><span>Pricing</span></a>
+    <a className="ce-secondary-nav" href="/faq" onClick={closeMenus}><span className="ce-mobile-nav-icon"><CircleHelp size={19}/></span><span>FAQ</span></a>
+   </nav>
+   <div className="ce-account-actions ce-header-account">
     {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <><a className="ce-login-link" href="/login" onClick={closeMenus}>Login</a><a className="ce-signup-link" href="/signup" onClick={closeMenus}>Sign up</a></>}
    </div>
-  </nav>
- </div></header>;
+   <button ref={toggleRef} className="ce-mobile-toggle" type="button" aria-label={open?"Close navigation":"Open navigation"} aria-controls="cleanexif-main-navigation" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setMoreOpen(false);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
+  </div>
+ </header>;
 }
 
 export function SiteFooter(){
