@@ -74,7 +74,8 @@ export function SiteHeader(){
    <span className="ce-bottom-nav-label">{label}</span>
   </a>
  );
- return <header className="site-header ce-site-header reference-header">
+ return <>
+ <header className="site-header ce-site-header reference-header">
   <div className="container nav-inner ce-nav-inner">
    <BrandLockup />
    <nav ref={navRef} className="ce-nav-links" aria-label="Main navigation">
@@ -104,7 +105,8 @@ export function SiteHeader(){
     </div>
    </nav>
   </div>
-  <nav className="ce-bottom-nav" aria-label="Mobile navigation">
+ </header>
+ <nav className="ce-bottom-nav" aria-label="Mobile navigation">
    {bottomItem("Home","/",Home)}
    {bottomItem("Metadata","/metadata-cleaner",Eye)}
    {bottomItem("Reducer","/image-size-reducer",Minimize2)}
@@ -116,7 +118,7 @@ export function SiteHeader(){
     <span className="ce-bottom-nav-label">Profile</span>
    </div>
   </nav>
- </header>;
+ </>;
 }
 
 export function SiteFooter(){
