@@ -1,6 +1,6 @@
 import {
-  ArrowDown, ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
-  Image as ImageIcon, Layers3, LockKeyhole, MapPin, Minimize2, Repeat2,
+  ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
+  Image as ImageIcon, LockKeyhole, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles, Zap
 } from "lucide-react";
 
