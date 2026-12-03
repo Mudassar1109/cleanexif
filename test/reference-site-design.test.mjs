@@ -70,7 +70,8 @@ test("mobile bottom navigation replaces the slide-out menu with five CleanExif s
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/reference-ui.css");
   for (const path of ['href="/"', 'href="/metadata-cleaner"', 'href="/image-size-reducer"', 'href="/converter"']) assert.ok(chrome.includes(path));
-  for (const label of ["Home", "Metadata", "Reducer", "Converter", "Profile"]) assert.ok(chrome.includes('"' + label + '"'));
+  for (const label of ["Home", "Metadata", "Reducer", "Converter"]) assert.ok(chrome.includes('"' + label + '"' ));
+  assert.ok(chrome.includes('ce-bottom-nav-label">Profile</span>'));
   assert.ok(chrome.includes('className="ce-bottom-nav"'));
   assert.ok(chrome.includes('aria-label="Mobile navigation"'));
   assert.ok(chrome.indexOf('<nav className="ce-bottom-nav"') > chrome.indexOf("</header>"));
