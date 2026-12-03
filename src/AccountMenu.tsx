@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CreditCard, LockKeyhole, LogOut, Settings, Sparkles, UserRound } from "lucide-react";
 import { cleanexifSupabase } from "./planAccess";
 type UserShape = { id: string; email?: string; user_metadata?: Record<string, unknown> };
@@ -13,7 +14,7 @@ const initials = (name: string, email: string) => {
   return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0]?.slice(0, 2) || email.slice(0, 2))).toUpperCase();
 };
 
-export function AccountMenu({ email }: { email: string | null }) {
+export function AccountMenu({ email, mobileRail = false }: { email: string | null; mobileRail?: boolean }) {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<UserShape | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -26,7 +27,8 @@ export function AccountMenu({ email }: { email: string | null }) {
   useEffect(() => {
     const close = (event: PointerEvent) => {
       const target = event.target;
-      if (target instanceof Element && !target.closest(".account-menu-wrap")) setOpen(false);
+      // A portaled mobile popover is outside the avatar wrapper in the DOM tree.
+      if (target instanceof Element && !target.closest(".account-menu-wrap") && !target.closest(".account-popover")) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -47,11 +49,9 @@ export function AccountMenu({ email }: { email: string | null }) {
   // Third-party profile photos (for example Google avatars) often omit CORP/CORS
   // headers, so do not request them in an isolated document; show initials instead.
   const canLoadRemoteAvatar = typeof window !== "undefined" && window.crossOriginIsolated !== true;
-  return <div className="account-menu-wrap">
-    <button ref={triggerRef} className="account-avatar-trigger" type="button" aria-label={open ? "Close account menu" : "Open account menu"} aria-haspopup="true" aria-controls="cleanexif-account-popover" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-      {avatar && canLoadRemoteAvatar ? <img src={avatar} alt="" /> : <span>{email ? initials(name, email) : <UserRound size={19}/>}</span>}
-    </button>
-    {open && <div id="cleanexif-account-popover" className="account-popover">
+  const popoverId = mobileRail ? "cleanexif-mobile-account-popover" : "cleanexif-account-popover";
+  const popover = open ? (
+    <div id={popoverId} className={"account-popover" + (mobileRail ? " account-popover-mobile-portal" : "")}>
       {email ? <>
         <div className="account-popover-user"><b>{name || "CleanExif member"}</b><span>{email}</span></div>
         <a href="/account"><UserRound size={17}/> Profile</a>
@@ -62,6 +62,15 @@ export function AccountMenu({ email }: { email: string | null }) {
         <a href="/login"><LockKeyhole size={17}/> Sign in</a>
         <a href="/signup"><Sparkles size={17}/> Create account</a>
       </>}
-    </div>}
-  </div>;
+    </div>
+  ) : null;
+  return <>
+    <div className="account-menu-wrap">
+      <button ref={triggerRef} className="account-avatar-trigger" type="button" aria-label={open ? "Close account menu" : "Open account menu"} aria-haspopup="true" aria-controls={popoverId} aria-expanded={open} onClick={() => setOpen(v => !v)}>
+        {avatar && canLoadRemoteAvatar ? <img src={avatar} alt="" /> : <span>{email ? initials(name, email) : <UserRound size={19}/>}</span>}
+      </button>
+      {!mobileRail && popover}
+    </div>
+    {mobileRail && popover && typeof document !== "undefined" ? createPortal(popover, document.body) : null}
+  </>;
 }
