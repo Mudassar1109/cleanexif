@@ -128,6 +128,6 @@ test("mobile profile popover is portaled above the page so every account action 
   assert.ok(menu.includes('!target.closest(".account-popover")'));
   assert.ok(chrome.includes('<AccountMenu email={email} mobileRail/>'));
   assert.ok(chrome.includes("insideAccountPopover"));
-  assert.match(css, /\\.account-popover-mobile-portal\\s*\\{[\\s\\S]*?position: fixed !important[\\s\\S]*?z-index: 2000 !important[\\s\\S]*?max-height: calc\\(100dvh - 92px\\)/);
-  assert.match(css, /\\.account-popover-mobile-portal > a,[\\s\\S]*?\\.account-popover-mobile-portal > button\\s*\\{[\\s\\S]*?min-height: 44px/);
+  assert.match(css, /\.account-popover-mobile-portal\\s*\\{[\\s\\S]*?position: fixed !important[\\s\\S]*?z-index: 2000 !important[\\s\\S]*?max-height: calc\\(100dvh - 92px\\)/);
+  assert.match(css, /\.account-popover-mobile-portal > a,[\\s\\S]*?\.account-popover-mobile-portal > button\\s*\\{[\\s\\S]*?min-height: 44px/);
 });
