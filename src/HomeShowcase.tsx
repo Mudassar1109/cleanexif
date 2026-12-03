@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
   Image as ImageIcon, LockKeyhole, MapPin, Minimize2, Repeat2,
@@ -16,7 +17,7 @@ const tools = [
 
 function ShapeToolCard({tool,index}:{tool:typeof tools[number];index:number}) {
   const Icon=tool.Icon;
-  return <a className="ce-shape-tool-card" data-tone={tool.id} href={tool.href} aria-label={tool.name+" — open tool"} style={{"--card-index":index} as React.CSSProperties}>
+  return <a className="ce-shape-tool-card" data-tone={tool.id} href={tool.href} aria-label={tool.name+" — open tool"} style={{"--card-index":index} as CSSProperties}>
     <svg className="ce-shape-tool-svg" viewBox="0 0 300 210" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id={"ce-shape-fill-"+tool.id} x1="0" y1="0" x2="1" y2="1">
