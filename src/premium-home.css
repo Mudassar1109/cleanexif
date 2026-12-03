@@ -889,6 +889,16 @@
     transform:translateX(-50%) !important;
     animation:ce-categories-menu-in .2s cubic-bezier(.2,.8,.2,1) both;
   }
+  .reference-header .ce-categories-menu::before {
+    position:absolute;
+    top:-35px;
+    right:0;
+    left:0;
+    height:36px;
+    background:transparent;
+    content:"";
+    pointer-events:auto;
+  }
   @keyframes ce-categories-menu-in {
     from { opacity:0; transform:translate(-50%,9px) scale(.99); }
     to { opacity:1; transform:translate(-50%,0) scale(1); }
