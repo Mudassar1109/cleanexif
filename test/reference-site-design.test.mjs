@@ -114,7 +114,7 @@ test("mobile main menu and rail stay hidden until the hamburger launcher is clic
   assert.match(chrome, /className=\{"ce-mobile-rail"\+\(open\?" is-open":""\)\}/);
   assert.match(css, /\.reference-header \.ce-mobile-rail\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?transform:translateX\(-105%\)/);
   assert.match(css, /\.reference-header \.ce-mobile-rail\.is-open\s*\{[\s\S]*?visibility:visible !important[\s\S]*?transform:translateX\(0\)/);
-  assert.match(css, /\.reference-header \.ce-nav-links:not/);
+  assert.match(css, /\.reference-header \.ce-nav-links\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?pointer-events:none !important/);
 });
 
 test("profile popover displays profile, subscription, settings and sign-out actions beside the bottom avatar", async () => {
