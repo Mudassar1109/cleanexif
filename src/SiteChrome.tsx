@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ChevronDown, Eye, Fingerprint, MapPin,
-  CircleHelp, CreditCard, Eye, Grid2X2, Menu, Minimize2, PlayCircle, ScanSearch, Tag, Video, X, WandSparkles
+  CircleHelp, Grid2X2, Menu, Minimize2, PlayCircle, ScanSearch, Tag, Video, X, WandSparkles
 } from "lucide-react";
 import { cleanexifSupabase } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
