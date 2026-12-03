@@ -40,7 +40,6 @@ function ShapeToolCard({tool,index}:{tool:typeof tools[number];index:number}) {
       <b>{tool.name}</b>
       <span>Explore tool <ArrowRight size={14}/></span>
     </span>
-    <span className="ce-shape-tool-index">0{index+1}</span>
   </a>;
 }
 
