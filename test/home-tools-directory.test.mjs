@@ -30,7 +30,7 @@ test("all seven tools remain accessible through navigation and the footer", asyn
   assert.doesNotMatch(home, /ShapeToolCard|ce-shape-tool-card/);
 });
 
-test("homepage links the non-interactive tool icon banner to the separate tool guide", async () => {
+test("homepage links the tool icon banner to the separate tool guide", async () => {
   const home = await read("../src/HomeShowcase.tsx");
   const css = await read("../src/premium-home.css");
   assert.ok(home.includes('href="/tools-guide"'));
@@ -40,14 +40,37 @@ test("homepage links the non-interactive tool icon banner to the separate tool g
   assert.ok(css.includes(".ce-tool-guide-banner"));
 });
 
-test("three featured tool stories alternate artwork and detail sides", async () => {
+test("the three featured tools use custom desktop banners and readable mobile artwork", async () => {
   const home = await read("../src/HomeShowcase.tsx");
-  assert.ok(home.includes('type:"metadata"'));
-  assert.ok(home.includes('type:"converter"'));
-  assert.ok(home.includes('type:"reducer"'));
-  assert.ok(home.includes("is-reversed"));
-  assert.ok(home.includes("ce-feature-arrow"));
-  assert.ok(home.includes("@keyframes ce-arrow-travel") || (await read("../src/premium-home.css")).includes("@keyframes ce-arrow-travel"));
+  const bannerCss = await read("../src/home-feature-banners.css");
+  const files = [
+    ["metadata", "/metadata-cleaner", "/homepage-banners/homepage-metadata.svg"],
+    ["converter", "/converter", "/homepage-banners/homepage-converter.svg"],
+    ["reducer", "/image-size-reducer", "/homepage-banners/homepage-reducer.svg"]
+  ];
+  for (const [id, href, banner] of files) {
+    assert.ok(home.includes('id:"' + id + '"'), "missing featured workflow " + id);
+    assert.ok(home.includes('href:"' + href + '"'), "missing featured route " + href);
+    assert.ok(home.includes('banner:"' + banner + '"'), "missing banner asset " + banner);
+  }
+  assert.ok(home.includes('className="ce-featured-tools-list ce-featured-banners"'));
+  assert.ok(home.includes("src={item.banner}"));
+  assert.ok(home.includes('ce-feature-banner-mobile-art ce-feature-banner-mobile-art--"+item.id'));
+  assert.ok(home.includes("ce-feature-mobile-copy"));
+  assert.ok(home.includes("mobileFromInfo"));
+  assert.ok(bannerCss.includes(".ce-feature-mobile-file"));
+  assert.ok(bannerCss.includes("@media (max-width:680px)"));
+  assert.ok(bannerCss.includes(":focus-visible"));
+
+  const assets = [
+    "../public/homepage-banners/homepage-metadata.svg",
+    "../public/homepage-banners/homepage-converter.svg",
+    "../public/homepage-banners/homepage-reducer.svg"
+  ];
+  for (const asset of assets) {
+    const data = await readFile(new URL(asset, import.meta.url));
+    assert.ok(data.length > 500, "missing or empty banner asset " + asset);
+  }
 });
 
 test("homepage contains five core FAQs and does not invent public review evidence", async () => {

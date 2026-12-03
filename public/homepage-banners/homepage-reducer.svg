@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">CleanExif Image Size Reducer</title><desc id="desc">Reduce image file size with custom target size and quality controls while preserving the original file.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eaf4ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#dcecff"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2896ff"/><stop offset="1" stop-color="#0758cc"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1"><stop stop-color="#d7f9eb"/><stop offset="1" stop-color="#effff7"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#397bc8" flood-opacity=".17"/></filter>
+</defs>
+<rect width="1600" height="900" rx="48" fill="url(#bg)"/><path d="M0 690 C260 600 390 850 700 760 S1210 640 1600 760 V900 H0Z" fill="#d9ebff" opacity=".48"/><path d="M0 785 C280 675 420 920 740 820 S1290 700 1600 825" fill="none" stroke="#9bc9fa" stroke-width="4" opacity=".32"/><rect x="30" y="30" width="1540" height="840" rx="42" fill="#fff" fill-opacity=".42" stroke="#fff" stroke-width="3"/>
+<g filter="url(#shadow)">
+ <rect x="88" y="200" width="610" height="490" rx="34" fill="#f4f9ff" stroke="#fff" stroke-width="12"/>
+ <rect x="122" y="238" width="542" height="410" rx="24" fill="#fff" stroke="#d8e9fc" stroke-width="2"/>
+ <rect x="145" y="264" width="496" height="66" rx="18" fill="#f8fbff"/>
+ <circle cx="170" cy="297" r="7" fill="#c9d9eb"/><circle cx="192" cy="297" r="7" fill="#c9d9eb"/><circle cx="214" cy="297" r="7" fill="#c9d9eb"/>
+ <text x="245" y="304" font-family="Arial" font-size="19" font-weight="800" letter-spacing="2" fill="#5c718c">IMAGE SIZE REDUCER</text>
+ <rect x="558" y="278" width="58" height="34" rx="17" fill="#e7f2ff"/><text x="587" y="301" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#176fe5">LOCAL</text>
+ <rect x="152" y="360" width="206" height="220" rx="22" fill="#fff" stroke="#dceafb" stroke-width="2"/><rect x="434" y="360" width="206" height="220" rx="22" fill="#fff" stroke="#c4e0fb" stroke-width="2"/>
+ <rect x="171" y="380" width="168" height="112" rx="14" fill="#deecfa"/><path d="M171 472 L220 414 L250 442 L281 406 L339 477 V492 H171Z" fill="#8cb9e8"/><path d="M171 477 L220 440 L253 456 L294 426 L339 475 V492 H171Z" fill="#387fc3"/><circle cx="307" cy="405" r="10" fill="#fff3c9"/>
+ <rect x="453" y="380" width="168" height="112" rx="14" fill="#dceeff"/><path d="M453 472 L502 414 L532 442 L563 406 L621 477 V492 H453Z" fill="#8cb9e8"/><path d="M453 477 L502 440 L535 456 L576 426 L621 475 V492 H453Z" fill="#2777bf"/><circle cx="589" cy="405" r="10" fill="#fff3c9"/>
+ <text x="255" y="530" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#5c718c">ORIGINAL FILE</text><text x="537" y="530" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#176fe5">OPTIMIZED COPY</text>
+ <rect x="174" y="547" width="162" height="26" rx="13" fill="#eef3fa"/><rect x="456" y="547" width="162" height="26" rx="13" fill="url(#green)"/><text x="255" y="565" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#6d7e95">FULL SIZE</text><text x="537" y="565" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#16845b">SMALLER COPY</text>
+ <circle cx="396" cy="462" r="31" fill="#fff" stroke="#d9e9fc" stroke-width="2"/><path d="M381 462 H410 M402 453 L411 462 L402 471" fill="none" stroke="#1678e7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="170" y="606" width="450" height="26" rx="13" fill="#e9f2fc"/><rect x="170" y="606" width="307" height="26" rx="13" fill="url(#blue)"/><text x="395" y="625" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#fff">OPTIMIZE IMAGE</text>
+</g>
+<g>
+ <rect x="815" y="175" width="68" height="58" rx="18" fill="url(#blue)"/><path d="M835 191 H863 Q870 191 870 198 V216 Q870 223 863 223 H835 Q828 223 828 216 V198 Q828 191 835 191Z" fill="none" stroke="#fff" stroke-width="5"/><circle cx="849" cy="207" r="7" fill="none" stroke="#fff" stroke-width="4"/>
+ <text x="905" y="215" font-family="Arial,sans-serif" font-size="42" font-weight="800" fill="#112342">CleanExif</text>
+ <text x="815" y="342" font-family="Arial,sans-serif" font-size="65" font-weight="900" letter-spacing="-2" fill="#101d34">Reduce Image Size</text><text x="815" y="420" font-family="Arial,sans-serif" font-size="65" font-weight="900" letter-spacing="-2" fill="#101d34">for Easier Sharing</text>
+ <rect x="815" y="452" width="670" height="66" rx="33" fill="#dcecff"/><text x="852" y="495" font-family="Arial" font-size="27" font-weight="600" fill="#355779">Choose a target size and control quality.</text>
+ <g transform="translate(836 566)"><circle cx="32" cy="28" r="29" fill="#e3f0ff"/><path d="M20 28 H44 M32 16 V40" stroke="#1675e5" stroke-width="5" stroke-linecap="round"/><text x="32" y="91" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#172944">Target Size</text></g>
+ <path d="M1078 566 V655" stroke="#b9d4f4" stroke-width="2"/>
+ <g transform="translate(1128 566)"><circle cx="32" cy="28" r="29" fill="#e3f0ff"/><path d="M15 33 L26 22 L34 30 L48 16" fill="none" stroke="#1675e5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 16 H48 V25" fill="none" stroke="#1675e5" stroke-width="4"/><text x="32" y="91" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#172944">Quality Control</text></g>
+ <path d="M1370 566 V655" stroke="#b9d4f4" stroke-width="2"/>
+ <g transform="translate(1415 566)"><circle cx="32" cy="28" r="29" fill="#e3f0ff"/><path d="M32 10 L48 17 V29 Q46 43 32 49 Q18 43 16 29 V17Z" fill="none" stroke="#1675e5" stroke-width="4"/><path d="M24 29 L30 35 L41 22" fill="none" stroke="#1675e5" stroke-width="4" stroke-linecap="round"/><text x="32" y="91" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#172944">Original Safe</text></g>
+ <rect x="815" y="720" width="670" height="92" rx="30" fill="url(#blue)" filter="url(#shadow)"/><text x="1140" y="779" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="900" fill="#fff">Explore Image Size Reducer</text><path d="M1434 765 H1450 M1442 757 L1450 765 L1442 773" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

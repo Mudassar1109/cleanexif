@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">CleanExif Image and Video Converter</title>
+  <desc id="desc">Convert supported image and video formats locally in your browser with clear input and output selections.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eaf4ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#dcecff"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2896ff"/><stop offset="1" stop-color="#0758cc"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef6ff"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#397bc8" flood-opacity=".17"/></filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#3479c6" flood-opacity=".11"/></filter>
+  </defs>
+  <rect width="1600" height="900" rx="48" fill="url(#bg)"/>
+  <path d="M0 690 C260 600 390 850 700 760 S1210 640 1600 760 V900 H0Z" fill="#d9ebff" opacity=".48"/>
+  <path d="M0 785 C280 675 420 920 740 820 S1290 700 1600 825" fill="none" stroke="#9bc9fa" stroke-width="4" opacity=".32"/>
+  <path d="M1140 0 C1280 120 1410 95 1600 0" fill="none" stroke="#fff" stroke-width="3" opacity=".78"/>
+  <rect x="30" y="30" width="1540" height="840" rx="42" fill="#fff" fill-opacity=".42" stroke="#fff" stroke-width="3"/>
+  <g filter="url(#shadow)">
+    <rect x="84" y="194" width="610" height="492" rx="34" fill="url(#card)" stroke="#fff" stroke-width="12"/>
+    <rect x="116" y="228" width="546" height="424" rx="24" fill="#f8fbff" stroke="#d8e9fc" stroke-width="2"/>
+    <rect x="140" y="253" width="498" height="66" rx="18" fill="#fff"/>
+    <circle cx="166" cy="286" r="7" fill="#c9d9eb"/><circle cx="188" cy="286" r="7" fill="#c9d9eb"/><circle cx="210" cy="286" r="7" fill="#c9d9eb"/>
+    <text x="240" y="293" font-family="Arial,sans-serif" font-size="19" font-weight="800" letter-spacing="2" fill="#5c718c">MEDIA CONVERTER</text>
+    <rect x="555" y="269" width="62" height="34" rx="17" fill="#e7f2ff"/><text x="586" y="292" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#176fe5">LOCAL</text>
+    <rect x="145" y="352" width="205" height="214" rx="22" fill="#fff" stroke="#dceafb" stroke-width="2"/>
+    <rect x="430" y="352" width="205" height="214" rx="22" fill="#fff" stroke="#c4e0fb" stroke-width="2"/>
+    <rect x="164" y="372" width="167" height="104" rx="14" fill="#dceeff"/>
+    <path d="M164 455 L211 405 L243 433 L275 397 L331 460 V476 H164Z" fill="#83b4e5"/>
+    <path d="M164 460 L214 433 L246 448 L289 420 L331 458 V476 H164Z" fill="#347fca" opacity=".9"/>
+    <circle cx="300" cy="397" r="10" fill="#fff3c9"/>
+    <text x="246" y="509" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#536d8c">IMAGE FILE</text>
+    <rect x="180" y="527" width="132" height="25" rx="12" fill="#edf5ff"/><text x="246" y="545" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#256fc4">JPG · PNG</text>
+    <rect x="449" y="374" width="167" height="102" rx="14" fill="#eaf4ff"/>
+    <rect x="471" y="392" width="53" height="52" rx="10" fill="#2c86e9"/><path d="M485 413 H510 M497 401 V425" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="536" y="392" width="58" height="52" rx="10" fill="#dff8ed"/><path d="M550 418 L558 426 L579 405" fill="none" stroke="#139466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="532" y="509" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#176fe5">OUTPUT FILE</text>
+    <rect x="466" y="527" width="132" height="25" rx="12" fill="#e7f8f0"/><text x="532" y="545" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#16845b">WEBP · AVIF</text>
+    <circle cx="390" cy="459" r="31" fill="#fff" stroke="#d9e9fc" stroke-width="2" filter="url(#soft)"/>
+    <path d="M374 459 H406 M397 450 L406 459 L397 468" fill="none" stroke="#1678e7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="145" y="590" width="490" height="36" rx="18" fill="#e9f2fc"/>
+    <rect x="145" y="590" width="310" height="36" rx="18" fill="url(#blue)"/>
+    <text x="390" y="614" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#fff">SELECT · CONVERT · DOWNLOAD</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="62" y="145" width="184" height="58" rx="19" fill="#fff" stroke="#dcecff" stroke-width="2"/>
+    <circle cx="91" cy="174" r="15" fill="#e7f2ff"/><path d="M82 174 H100 M91 165 V183" stroke="#1475e5" stroke-width="4" stroke-linecap="round"/>
+    <text x="117" y="181" font-family="Arial" font-size="17" font-weight="800" fill="#1767c9">15+ Formats</text>
+    <rect x="530" y="640" width="178" height="58" rx="19" fill="#e8fff5" stroke="#fff" stroke-width="2"/>
+    <circle cx="561" cy="669" r="15" fill="#1bb879"/><path d="M553 669 L559 675 L570 662" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="585" y="676" font-family="Arial" font-size="17" font-weight="800" fill="#116b4d">Browser-based</text>
+  </g>
+  <g>
+    <rect x="815" y="175" width="68" height="58" rx="18" fill="url(#blue)"/>
+    <path d="M835 191 H863 Q870 191 870 198 V216 Q870 223 863 223 H835 Q828 223 828 216 V198 Q828 191 835 191Z" fill="none" stroke="#fff" stroke-width="5"/>
+    <circle cx="849" cy="207" r="7" fill="none" stroke="#fff" stroke-width="4"/>
+    <text x="905" y="215" font-family="Arial,sans-serif" font-size="42" font-weight="800" fill="#112342">CleanExif</text>
+    <text x="815" y="342" font-family="Arial,sans-serif" font-size="64" font-weight="900" letter-spacing="-2" fill="#101d34">Convert Images</text>
+    <text x="815" y="420" font-family="Arial,sans-serif" font-size="64" font-weight="900" letter-spacing="-2" fill="#101d34">&amp; Videos with Ease</text>
+    <rect x="815" y="452" width="670" height="66" rx="33" fill="#dcecff"/>
+    <text x="852" y="495" font-family="Arial,sans-serif" font-size="27" font-weight="600" fill="#355779">Choose a supported format and convert locally.</text>
+    <g transform="translate(836 566)">
+      <circle cx="32" cy="28" r="29" fill="#e3f0ff"/><path d="M17 19 H47 V37 H17Z M24 43 H40" fill="none" stroke="#1675e5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="32" y="91" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#172944">Image Files</text>
+    </g>
+    <path d="M1078 566 V655" stroke="#b9d4f4" stroke-width="2"/>
+    <g transform="translate(1128 566)">
+      <circle cx="32" cy="28" r="29" fill="#e3f0ff"/><rect x="15" y="15" width="34" height="26" rx="5" fill="none" stroke="#1675e5" stroke-width="4"/><path d="M28 21 L39 28 L28 35Z" fill="#1675e5"/>
+      <text x="32" y="91" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#172944">Video Files</text>
+    </g>
+    <path d="M1370 566 V655" stroke="#b9d4f4" stroke-width="2"/>
+    <g transform="translate(1415 566)">
+      <circle cx="32" cy="28" r="29" fill="#e3f0ff"/><path d="M32 12 V44 M19 25 L32 12 L45 25 M19 35 H45" fill="none" stroke="#1675e5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="32" y="91" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#172944">15+ Formats</text>
+    </g>
+    <rect x="815" y="720" width="670" height="92" rx="30" fill="url(#blue)" filter="url(#soft)"/>
+    <text x="1140" y="779" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="900" fill="#fff">Explore Image &amp; Video Converter</text>
+    <path d="M1434 765 H1450 M1442 757 L1450 765 L1442 773" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

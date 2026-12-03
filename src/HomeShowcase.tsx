@@ -1,9 +1,8 @@
+import "./home-feature-banners.css";
 import {
-  ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
-  Image as ImageIcon, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Video, Zap
+  ArrowRight, ChevronDown, Eye, Fingerprint,
+  Image as ImageIcon, MapPin, Minimize2, ScanSearch, Video
 } from "lucide-react";
-
 
 function ToolGuideBanner(){
   const icons=[Eye,ImageIcon,MapPin,ScanSearch,Fingerprint,Video,Minimize2];
@@ -20,73 +19,48 @@ function ToolGuideBanner(){
   </section>;
 }
 
-function FeaturePreview({type}:{type:"metadata"|"converter"|"reducer"}) {
-  if(type==="metadata") return <div className="ce-feature-preview ce-preview-metadata" aria-hidden="true">
-    <div className="ce-preview-windowbar"><span/><span/><span/><b>PHOTO INSPECTOR</b><i>LOCAL</i></div>
-    <div className="ce-preview-metadata-body">
-      <div className="ce-preview-photo"><ImageIcon size={40}/><span className="ce-preview-scanline"/></div>
-      <div className="ce-preview-fields">
-        <div><MapPin size={15}/><span><b>GPS location</b><small>Location data found</small></span><i/></div>
-        <div><CameraIcon/><span><b>Camera details</b><small>Device information</small></span><i/></div>
-        <div><Fingerprint size={15}/><span><b>EXIF metadata</b><small>Readable fields</small></span><i/></div>
-      </div>
-    </div>
-    <div className="ce-preview-status"><ShieldCheck size={15}/> Review before sharing</div>
-    <span className="ce-preview-orbit ce-orbit-one"/><span className="ce-preview-orbit ce-orbit-two"/>
-  </div>;
-  if(type==="converter") return <div className="ce-feature-preview ce-preview-converter" aria-hidden="true">
-    <div className="ce-preview-windowbar"><span/><span/><span/><b>FORMAT CONVERTER</b><i>LOCAL</i></div>
-    <div className="ce-convert-flow">
-      <div className="ce-format-card"><span>FROM</span><b>JPG</b><small>Original image</small><ImageIcon size={25}/></div>
-      <div className="ce-convert-arrow"><ArrowRight size={24}/><i/></div>
-      <div className="ce-format-card ce-format-card-active"><span>TO</span><b>WEBP</b><small>New format</small><FileImage size={25}/></div>
-    </div>
-    <div className="ce-preview-status"><Zap size={15}/> Browser-based conversion</div>
-    <div className="ce-convert-orbit"><Repeat2 size={24}/></div>
-  </div>;
-  return <div className="ce-feature-preview ce-preview-reducer" aria-hidden="true">
-    <div className="ce-preview-windowbar"><span/><span/><span/><b>IMAGE SIZE REDUCER</b><i>LOCAL</i></div>
-    <div className="ce-reducer-image"><ImageIcon size={44}/><span><ShieldCheck size={18}/></span></div>
-    <div className="ce-reducer-meter"><div><span>ORIGINAL</span><b>Larger file</b><i><em/></i></div><ArrowRight size={21}/><div><span>OPTIMIZED</span><b>Smaller copy</b><i><em/></i></div></div>
-    <div className="ce-preview-status"><Minimize2 size={15}/> Choose a target size</div>
-  </div>;
-}
-
-function CameraIcon(){return <ImageIcon size={15}/>;}
-
 const featured = [
   {
-    type:"metadata" as const,
     id:"metadata",
     eyebrow:"01 · INSPECT & CLEAN",
     title:"Know what your photos carry before you share.",
     description:"Photos can contain readable camera, date, author and location details. Inspect what is present, create a separate clean copy and review the exported result.",
-    bullets:["Inspect readable GPS, camera and EXIF fields","Create a separate re-encoded image copy","Review the metadata check before downloading"],
     cta:"Explore Metadata Cleaner",
     href:"/metadata-cleaner",
-    reverse:false
+    banner:"/homepage-banners/homepage-metadata.svg",
+    bannerAlt:"CleanExif metadata cleaner banner showing a photo with readable EXIF and GPS details alongside a clean and private copy.",
+    mobileFrom:"WITH METADATA",
+    mobileFromInfo:"GPS · Camera · EXIF",
+    mobileTo:"CLEAN & PRIVATE",
+    mobileToInfo:"Separate clean copy"
   },
   {
-    type:"converter" as const,
     id:"converter",
     eyebrow:"02 · CONVERT MEDIA",
     title:"Move between supported formats with control.",
     description:"Choose an image or video workflow, select an available output format and export a separate result from your browser.",
-    bullets:["Choose image or video conversion","Select from formats currently enabled in the tool","Download a separate converted copy"],
     cta:"Explore Image & Video Converter",
     href:"/converter",
-    reverse:true
+    banner:"/homepage-banners/homepage-converter.svg",
+    bannerAlt:"CleanExif image and video converter banner showing image and video files converted into supported formats in the browser.",
+    mobileFrom:"JPG · PNG",
+    mobileFromInfo:"Image & video",
+    mobileTo:"WEBP · AVIF",
+    mobileToInfo:"15+ formats"
   },
   {
-    type:"reducer" as const,
     id:"reducer",
     eyebrow:"03 · OPTIMIZE FILES",
     title:"Make image files easier to upload and share.",
     description:"Set a preset or custom maximum size, adjust output quality and dimensions, then compare the result before downloading.",
-    bullets:["Choose a preset or custom KB / MB target","Control quality and maximum dimensions","Keep your original file unchanged"],
     cta:"Explore Image Size Reducer",
     href:"/image-size-reducer",
-    reverse:false
+    banner:"/homepage-banners/homepage-reducer.svg",
+    bannerAlt:"CleanExif image size reducer banner showing an original image, an optimized copy, target size and quality controls.",
+    mobileFrom:"ORIGINAL FILE",
+    mobileFromInfo:"Full-size image",
+    mobileTo:"OPTIMIZED COPY",
+    mobileToInfo:"Custom size + quality"
   }
 ];
 
@@ -98,18 +72,40 @@ function FeaturedTools(){
         <h2>Three tools for everyday image tasks.</h2>
         <p>A closer look at the workflows CleanExif is built around.</p>
       </div>
-      <div className="ce-featured-tools-list">
-        {featured.map(item=><article className={"ce-feature-row"+(item.reverse?" is-reversed":"")} key={item.id}>
-          <FeaturePreview type={item.type}/>
-          <div className="ce-feature-arrow" aria-hidden="true"><span><ArrowRight size={24}/></span><i/></div>
-          <div className="ce-feature-copy">
+      <div className="ce-featured-tools-list ce-featured-banners">
+        {featured.map(item=><a
+          className="ce-feature-banner"
+          href={item.href}
+          aria-label={item.cta}
+          key={item.id}
+        >
+          <img
+            className="ce-feature-banner-desktop"
+            src={item.banner}
+            alt={item.bannerAlt}
+            width={1600}
+            height={900}
+            loading="lazy"
+            decoding="async"
+          />
+          <span className={"ce-feature-banner-mobile-art ce-feature-banner-mobile-art--"+item.id} aria-hidden="true">
+            <span className="ce-feature-mobile-file ce-feature-mobile-file--from">
+              <strong>{item.mobileFrom}</strong>
+              <small>{item.mobileFromInfo}</small>
+            </span>
+            <span className="ce-feature-mobile-arrow"><ArrowRight size={19}/></span>
+            <span className="ce-feature-mobile-file ce-feature-mobile-file--to">
+              <strong>{item.mobileTo}</strong>
+              <small>{item.mobileToInfo}</small>
+            </span>
+          </span>
+          <span className="ce-feature-mobile-copy">
             <span className="eyebrow">{item.eyebrow}</span>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-            <ul>{item.bullets.map(b=><li key={b}><Check size={16}/>{b}</li>)}</ul>
-            <a href={item.href}>{item.cta}<ArrowRight size={16}/></a>
-          </div>
-        </article>)}
+            <strong>{item.title}</strong>
+            <span>{item.description}</span>
+            <span className="ce-feature-mobile-cta">{item.cta}<ArrowRight size={16}/></span>
+          </span>
+        </a>)}
       </div>
     </div>
   </section>;
