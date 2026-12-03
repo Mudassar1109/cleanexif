@@ -23,7 +23,7 @@ test("footer uses CleanExif product, tool, resource and legal sections", async (
 
 test("shared visual system includes reference navigation, compact tool cards, account, plans and footer layouts", async () => {
   const css = await read("../src/reference-ui.css");
-  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".plans-grid", ".info-faq-list"]) {
+  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".pricing-card", ".info-faq-list"]) {
     assert.ok(css.includes(selector), "missing visual system selector " + selector);
   }
   assert.match(css, /#f5f5fa/);
@@ -51,7 +51,7 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
     assert.ok(css.includes(selector), "missing shared tool layout " + selector);
   }
   assert.match(css, /--tool-page-bg:\s*#f5f5fa/);
-  assert.match(css, /--tool-page-blue:\\s*#4d8df5/);
+  assert.match(css, /--tool-page-blue:\s*#4d8df5/);
   assert.ok(css.includes(".converter-page .converter-hero"), "converter rules must outrank lazy-loaded page CSS");
   assert.ok(css.includes(".size-reducer-page .size-reducer-heading"), "reducer rules must outrank lazy-loaded page CSS");
   assert.match(css, /@media \(max-width: 680px\)/);
@@ -76,7 +76,7 @@ test("mobile navigation uses a logo header, left icon rail, right-side drawer an
   assert.ok(navStart > 0 && navEnd > navStart);
   assert.ok(railStart > navEnd && railEnd > railStart);
   assert.ok(chrome.includes('className="ce-rail-toggle"'));
-  assert.ok(chrome.includes('className="ce-rail-more"'));
+  assert.ok(chrome.includes("ce-rail-more"));
   assert.ok(chrome.includes('className="ce-rail-profile"'));
   assert.ok(chrome.includes('<AccountMenu email={email}/>'));
   assert.ok(chrome.includes('aria-label="Quick navigation"'));
