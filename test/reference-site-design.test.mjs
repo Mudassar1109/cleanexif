@@ -66,26 +66,28 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
 });
 
 
-test("mobile navigation uses a logo header, left icon rail, right-side drawer and bottom profile", async () => {
+test("mobile navigation uses a logo header, separate hamburger launcher, left icon rail and right-side drawer", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/reference-ui.css");
   const navStart = chrome.indexOf('<nav ref={navRef}');
   const navEnd = chrome.indexOf('</nav>', navStart);
-  const railStart = chrome.indexOf('<aside ref={railRef} className="ce-mobile-rail"');
+  const railStart = chrome.indexOf('<aside ref={railRef} className={"ce-mobile-rail"');
   const railEnd = chrome.indexOf('</aside>', railStart);
   assert.ok(navStart > 0 && navEnd > navStart);
   assert.ok(railStart > navEnd && railEnd > railStart);
-  assert.ok(chrome.includes('className="ce-rail-toggle"'));
+  assert.ok(chrome.includes('className="ce-mobile-launcher"'));
+  assert.ok(chrome.includes('className={"ce-mobile-rail"+(open?" is-open":"")}'));
   assert.ok(chrome.includes("ce-rail-more"));
   assert.ok(chrome.includes('className="ce-rail-profile"'));
-  assert.ok(chrome.includes('<AccountMenu email={email}/>'));
+  assert.ok(chrome.includes('<AccountMenu email={email} mobileRail/>'));
   assert.ok(chrome.includes('aria-label="Quick navigation"'));
   assert.ok(css.includes(".reference-header .ce-mobile-rail"));
+  assert.ok(css.includes(".reference-header .ce-mobile-launcher"));
   assert.ok(css.includes(".reference-header .ce-rail-profile .account-avatar-trigger"));
   assert.ok(css.includes("border-radius:50% !important"));
   assert.ok(css.includes(".reference-header .ce-nav-links {"));
   assert.ok(css.includes("left:64px"));
-  assert.ok(css.includes("body {\n    padding-left:64px;"));
+  assert.ok(css.includes("body { padding-left:0 !important;"));
   assert.ok(css.includes("background:#fff"));
   assert.ok(!css.includes("ce-browser-dots"));
 });
@@ -117,10 +119,15 @@ test("mobile main menu and rail stay hidden until the hamburger launcher is clic
   assert.match(css, /\.reference-header \.ce-nav-links\s*\{[\s\S]*?visibility:hidden !important[\s\S]*?pointer-events:none !important/);
 });
 
-test("profile popover displays profile, subscription, settings and sign-out actions beside the bottom avatar", async () => {
+test("mobile profile popover is portaled above the page so every account action remains visible", async () => {
   const menu = await read("../src/AccountMenu.tsx");
-  const css = await read("../src/reference-ui.css");
+  const chrome = await read("../src/SiteChrome.tsx");
+  const css = await read("../src/account.css");
   for (const label of ["Profile", "Subscription", "Settings", "Sign out"]) assert.ok(menu.includes("> " + label + "</a>") || menu.includes("> " + label + "</button>") || menu.includes(" " + label + "</a>") || menu.includes(" " + label + "</button>"));
-  assert.match(css, /\.ce-rail-profile \.account-popover\s*\{[\s\S]*?display:grid !important[\s\S]*?max-height:calc\(100dvh - 92px\)/);
-  assert.match(css, /\.ce-rail-profile \.account-popover > a,[\s\S]*?\.ce-rail-profile \.account-popover > button\s*\{[\s\S]*?display:flex !important/);
+  assert.ok(menu.includes("createPortal(popover, document.body)"));
+  assert.ok(menu.includes('!target.closest(".account-popover")'));
+  assert.ok(chrome.includes('<AccountMenu email={email} mobileRail/>'));
+  assert.ok(chrome.includes("insideAccountPopover"));
+  assert.match(css, /\\.account-popover-mobile-portal\\s*\\{[\\s\\S]*?position: fixed !important[\\s\\S]*?z-index: 2000 !important[\\s\\S]*?max-height: calc\\(100dvh - 92px\\)/);
+  assert.match(css, /\\.account-popover-mobile-portal > a,[\\s\\S]*?\\.account-popover-mobile-portal > button\\s*\\{[\\s\\S]*?min-height: 44px/);
 });
