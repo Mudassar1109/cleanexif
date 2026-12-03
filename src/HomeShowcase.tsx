@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
-  Image as ImageIcon, LockKeyhole, MapPin, Minimize2, Repeat2,
+  Image as ImageIcon, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles, Zap
 } from "lucide-react";
 
