@@ -23,7 +23,7 @@ test("footer uses CleanExif product, tool, resource and legal sections", async (
 
 test("shared visual system includes reference navigation, compact tool cards, account, plans and footer layouts", async () => {
   const css = await read("../src/reference-ui.css");
-  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".pricing-card", ".info-faq-list"]) {
+  for (const selector of [".reference-header", ".reference-mega-menu", ".reference-footer", ".tool-category-filters", ".reference-workflow-section", ".reference-premium-card", ".reference-trust-grid", ".account-auth-layout", ".account-dashboard", ".pricing-card", ".info-faq-item"]) {
     assert.ok(css.includes(selector), "missing visual system selector " + selector);
   }
   assert.match(css, /#f5f5fa/);
