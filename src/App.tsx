@@ -33,10 +33,27 @@ const formatBytes = (bytes: number) => bytes < 1024 * 1024
   ? (bytes / 1024).toFixed(0) + " KB" : (bytes / (1024 * 1024)).toFixed(2) + " MB";
 const displayValue = (value: unknown): string => {
   if (value instanceof Date) return value.toLocaleString();
+  if (value instanceof ArrayBuffer) return `Binary data (${value.byteLength} bytes)`;
+  if (ArrayBuffer.isView(value)) return `Binary data (${value.byteLength} bytes)`;
   if (Array.isArray(value)) return value.map(v => typeof v === "number" ? Number(v.toFixed(5)) : String(v)).join(", ");
   if (typeof value === "number") return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(5)));
   if (typeof value === "object" && value !== null) return "Available";
   return String(value ?? "—");
+};
+const flattenMetadata = (meta: Meta): Array<[string, unknown]> => {
+  const rows: Array<[string, unknown]> = [];
+  const visit = (value: unknown, prefix: string, depth: number) => {
+    if (value === undefined || value === null || typeof value === "function") return;
+    if (value instanceof Date || value instanceof ArrayBuffer || ArrayBuffer.isView(value) || Array.isArray(value) || typeof value !== "object") {
+      rows.push([prefix, value]);
+      return;
+    }
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (!entries.length || depth >= 5) { rows.push([prefix, "Available"]); return; }
+    for (const [key, child] of entries) visit(child, prefix ? prefix + "." + key : key, depth + 1);
+  };
+  for (const [key, value] of Object.entries(meta)) visit(value, key, 0);
+  return rows;
 };
 function uniqueZipFilename(original: string, used: Set<string>): string {
   const dot = original.lastIndexOf(".");
@@ -62,8 +79,8 @@ const getMetaCategories = (meta: Meta | null) => {
   ];
   if (!meta) return groups;
   const excluded = /^(?:Thumbnail|MakerNote|UserCommentEncoding|Binary|JFIFThumbnail|ImageData|StripOffsets|StripByteCounts)/i;
-  for (const [key, value] of Object.entries(meta)) {
-    if (excluded.test(key) || value === undefined || value === null || typeof value === "function" || value instanceof ArrayBuffer || ArrayBuffer.isView(value)) continue;
+  for (const [key, value] of flattenMetadata(meta)) {
+    if (excluded.test(key) || value === undefined || value === null || typeof value === "function") continue;
     const row = { key, label: labelMetadataKey(key), value: displayValue(value) };
     const index = /^GPS|Latitude|Longitude|Altitude|Position/i.test(key) ? 0
       : /Make|Model|Lens|Camera|BodySerial|SerialNumber|OwnerName|Software|HostComputer/i.test(key) ? 1
@@ -75,10 +92,11 @@ const getMetaCategories = (meta: Meta | null) => {
 };
 async function readMetadata(blob: Blob): Promise<Meta | null> {
   try {
-    // ICC color profiles describe color rendering, not personal EXIF/location data.
-    // Exclude them from the privacy verification result to avoid false warnings.
+    // The inspector is a full metadata viewer, not only a privacy-field summary.
+    // Ask Exifr to parse every supported segment/block, including MakerNote,
+    // UserComment, interoperability, thumbnail, JFIF, ICC, IPTC, XMP and PNG IHDR.
     const { default: exifr } = await import("exifr");
-    const result = await exifr.parse(blob as File, { exif: true, gps: true, iptc: true, xmp: true, icc: false });
+    const result = await exifr.parse(blob as File, true);
     return result && typeof result === "object" ? result as Meta : null;
   } catch { return null; }
 }
