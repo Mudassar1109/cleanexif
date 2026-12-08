@@ -62,6 +62,21 @@ const routeFaqs = {
     ["Does every photo contain GPS location?", "No. GPS data is only present when the device or app records it and keeps it in the image file. The tool shows readable GPS fields when the parser finds them."],
     ["Does this remove only GPS data?", "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too."],
     ["Will your original photo be changed?", "No. CleanExif creates a separate output file; your selected original remains unchanged."]
+  ],
+  watermark: [
+    ["Which image formats are supported?", "The Watermark Maker supports JPEG, PNG and WebP images."],
+    ["Can I watermark multiple images?", "Yes. Add supported images within your plan limits, preview them and export the processed files in a ZIP."],
+    ["Can I remove a watermark after export?", "The watermark is drawn into the exported image pixels. Keep an untouched original if you may need an unwatermarked copy."]
+  ],
+  "privacy-scanner": [
+    ["What information can the scanner find?", "It can report parser-readable GPS, camera, date, author, copyright and other metadata fields."],
+    ["Does scanning change my image?", "No. The Privacy Scanner is read-only and does not edit or re-export the selected image."],
+    ["Does an empty scan prove the image has no hidden data?", "No. An empty result only means the parser did not find readable fields in the categories it checks."]
+  ],
+  "metadata-editor": [
+    ["Which formats does the EXIF Editor support?", "The editor currently supports JPEG and JPG images only."],
+    ["Which EXIF fields can I edit?", "You can edit Description, Artist or Author, Copyright and Date & Time."],
+    ["Will my original JPEG be overwritten?", "No. CleanExif creates a separate edited JPEG for download."]
   ]
 };
 
@@ -111,7 +126,7 @@ function renderStaticToolContent(route) {
     "<details><summary>" + escapeHtml(question) + "</summary><p>" + escapeHtml(answer) + "</p></details>"
   ).join("");
   return '<main class="container ce-prerender-content"><header><p>CleanExif Tool Guide</p><h1>' +
-    escapeHtml(route.title.replace(/ \\| CleanExif$/, "")) + "</h1><p>" + escapeHtml(content.intro) +
+    escapeHtml(route.title.replace(/ \| CleanExif$/, "")) + "</h1><p>" + escapeHtml(content.intro) +
     '</p></header>' + sections + '<nav aria-label="Related CleanExif tools and guides"><h2>Related tools and guides</h2><ul>' +
     links + '</ul></nav>' + (faqs ? '<section aria-label="Frequently asked questions"><h2>Frequently asked questions</h2>' + faqs + "</section>" : "") +
     "</main>";
