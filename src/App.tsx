@@ -177,7 +177,7 @@ function LegalPage({ type }: { type: string }) {
       "For manually managed paid-plan activations, an administrator may record an optional WhatsApp number and private administrative notes such as activation or payment context. These details are used to administer customer access and support; they are separate from your selected image and video files.",
       "CleanExif offers a free tier and optional paid plans, including Pro and Business. Plan access, prices, limits, activation status and any expiry date are shown on the Plans page or confirmed during the manual support/WhatsApp activation process. Account and subscription records may be retained for service administration, security, support and applicable legal or business obligations.",
       "The website is hosted by Vercel and uses Supabase for authentication and account records. It also requests the Inter typeface from Google Fonts and may load the video conversion WebAssembly engine from jsDelivr. These providers may receive standard connection and request information under their own privacy policies. Your selected media file is not sent to Google Fonts or jsDelivr for processing.",
-      "CleanExif does not currently display advertisements or use analytics trackers. Routine hosting and network logs may still contain information such as IP address, request time and browser details. Browser authentication sessions are persisted in browser storage so you can remain signed in and may be refreshed automatically; signing out or clearing the relevant browser storage ends the locally stored session.",
+      "CleanExif may display advertising provided by Google AdSense. Google and its advertising partners may use cookies or similar technologies to deliver, measure and personalize ads, subject to the user's region, consent choices and available Google controls. Routine hosting and network logs may also contain information such as IP address, request time and browser details. Browser authentication sessions are persisted in browser storage so you can remain signed in and may be refreshed automatically; signing out or clearing the relevant browser storage ends the locally stored session.",
       "Selected files and generated copies are temporary browser data. Closing or refreshing the tab may clear access to them. For account, subscription or personal-data questions, use the CleanExif support channel linked from the website. CleanExif does not currently provide an automated self-service account deletion control.",
       "Metadata formats and browser implementations vary. Users should independently inspect exported files before sharing sensitive images; CleanExif is not a forensic sanitization guarantee."
     ],
@@ -197,7 +197,7 @@ function LegalPage({ type }: { type: string }) {
       "Keep an untouched original when you may need the original capture information. For regulated, evidentiary or high-risk material, use an established specialist workflow and obtain qualified advice appropriate to your situation."
     ],
     "cookie-policy": [
-      "The current site does not load advertising scripts, analytics trackers or advertising cookies. This may change if additional services are introduced; the policy should be updated before they are enabled.",
+      "The site may load Google AdSense to display advertisements. Google and its partners may use cookies or similar technologies for ad delivery, frequency capping, measurement and personalization where permitted by the user\u2019s region and consent choices. Users can review Google\u2019s ad and privacy controls and their browser cookie settings.",
       "The application uses in-memory browser state and temporary object URLs to preview and process images and videos. These are not cookies and selected media files are not uploaded to CleanExif for processing.",
       "Supabase Authentication is configured to persist the signed-in session in browser storage (the Supabase client uses persistent sessions and token refresh). This allows you to remain signed in between visits. Signing out removes the active session; clearing browser site data can also remove the locally stored session.",
       "The site requests the Inter typeface from Google Fonts. Video conversion may load its WebAssembly engine from jsDelivr. Vercel hosts the website and Supabase provides authentication and account services. These providers may receive standard network information needed to deliver their services; selected media files are not sent to Google Fonts or jsDelivr."
@@ -421,6 +421,74 @@ const blogArticles = [
       ["How to inspect the different fields", ["Use an image metadata reader that checks more than one metadata family. CleanExif's Privacy Scanner and Metadata Cleaner display the supported readable fields they detect in JPEG, PNG and WebP images.", "If a field is not shown, that means the current parser did not return it; it does not establish that every possible metadata structure is absent."]],
       ["Choose whether to preserve or remove metadata", ["Photographers may want to preserve capture settings and authorship information. Before publishing a sensitive image, you may prefer to create a separate copy without common embedded metadata.", "Keep an untouched original when its capture details matter, and independently inspect any exported copy before relying on it for a sensitive purpose."]]
     ]
+  },
+  {
+    slug: "how-to-scan-photo-metadata-for-privacy",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "How to Scan Photo Metadata for Privacy Before Sharing",
+    category: "Image Privacy Scanner",
+    readTime: "6 min read",
+    description: "Learn how to review readable GPS, camera, date and author fields with an image privacy scanner before you share a photo.",
+    intro: "A photo can reveal more than its visible content. A metadata scan helps you review information stored in the image file, but the result depends on the fields the file contains and the metadata formats the scanner can read.",
+    toolPath: "/privacy-scanner",
+    sections: [
+      ["What can a photo privacy scan reveal?", ["Depending on the image, readable metadata may include GPS coordinates, camera make and model, capture date and time, author or copyright fields, software information and other properties. Not every image contains all of these fields.", "A scanner reads the metadata supported by its parser. It does not assess every possible proprietary, malformed or hidden data structure, and an empty result is not proof that a file is completely free of metadata."]],
+      ["How to scan an image with CleanExif", ["Open the CleanExif Image Privacy Scanner and choose the exact JPEG, PNG or WebP file you intend to share. The selected file is read in your browser; review the available metadata and privacy-related findings shown by the tool.", "Check the GPS and location section first if location privacy is your concern. Then review camera, date, author, copyright and software fields. The fields displayed depend on what is embedded in that specific file."]],
+      ["What should you do with the results?", ["If the scan shows information you do not want to publish, use a suitable cleaning workflow to create a separate image copy. CleanExif's Metadata Cleaner re-encodes supported images to remove common embedded metadata; the export can also change file size and, for lossy formats, image quality slightly.", "Download and inspect the exported copy—not just the original. For sensitive work, compare it with another reputable metadata reader and keep an untouched original when capture information matters."]],
+      ["Metadata is only one privacy layer", ["A clean metadata report cannot hide details visible in the pixels. Faces, street signs, documents, reflections and recognizable landmarks may still identify a person or place. Review the image itself before publishing it."]]
+    ]
+  },
+  {
+    slug: "how-to-edit-exif-metadata-in-jpeg",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "How to Edit EXIF Metadata in a JPEG Photo",
+    category: "EXIF Metadata Editor",
+    readTime: "6 min read",
+    description: "A practical guide to changing supported JPEG description, author, copyright and capture-time fields while keeping the original image.",
+    intro: "EXIF metadata can help organize a photo and preserve useful capture details. When a field is missing or incorrect, a JPEG metadata editor can update supported values in a separate exported copy.",
+    toolPath: "/metadata-editor",
+    sections: [
+      ["Which EXIF fields can you edit?", ["CleanExif's EXIF Metadata Editor supports a focused set of JPEG fields: Description, Artist or Author, Copyright, and Date & Time. You can also choose whether to remove GPS tags when saving.", "This is not a full editor for every camera-specific EXIF tag. The available fields are deliberately limited to the controls shown in the tool."]],
+      ["Prepare the JPEG carefully", ["Keep an untouched copy of the original before making changes. Select a JPEG or JPG image in the EXIF Metadata Editor and review the values that the browser can read.", "The editor currently accepts JPEG files only. PNG and WebP editing are not supported by this workflow."]],
+      ["Update and export the supported values", ["Enter the description, author, copyright or capture date values you want to store. The capture date must use the format YYYY:MM:DD HH:MM:SS. Check the values before saving, and enable GPS removal only if you want that supported location information removed.", "CleanExif creates a separate edited JPEG in your browser. It does not overwrite the selected original file."]],
+      ["Verify the edited JPEG", ["Open the downloaded file in a separate metadata reader and confirm that the fields you changed have the expected values. Also check whether other metadata you want to preserve is still present.", "Metadata readers can display fields differently, and applications may rewrite metadata when saving. Keep the original as a backup if its capture details or edit history are important."]]
+    ]
+  },
+  {
+    slug: "convert-jpg-png-webp-image-formats-online",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "How to Convert JPG, PNG and WebP Images Online",
+    category: "Image Converter",
+    readTime: "7 min read",
+    description: "Understand the differences between JPG, PNG and WebP and choose an output format for websites, sharing and image workflows.",
+    intro: "Choosing an image format affects file size, transparency, compatibility and visual quality. The best format depends on how the image will be used, not simply which extension is newest.",
+    toolPath: "/converter",
+    sections: [
+      ["JPG, PNG and WebP: what is the difference?", ["JPG (JPEG) is commonly used for photographs and offers broad compatibility, but it uses lossy compression and does not support transparency. Repeated re-exports can reduce image quality.", "PNG supports lossless image data and transparency, making it useful for logos, interface graphics and screenshots. Photographic PNG files can be much larger than comparable JPEG files.", "WebP supports lossy and lossless compression and transparency. It can reduce file size for web delivery, but you should check that the apps and platforms in your workflow accept it."]],
+      ["Choose a format for the job", ["For everyday photographs and broad compatibility, JPEG is often a practical choice. For graphics that need transparency or exact pixel preservation, PNG may be more appropriate. For web images where smaller downloads matter, WebP is worth testing.", "Always compare the exported image at its intended display size. A smaller file is not automatically better if compression artifacts are visible or transparency is lost."]],
+      ["Convert an image with CleanExif", ["Open the CleanExif Image Converter, choose the Images workflow, select the source format and the output format, then add a supported image. Review the available quality options and convert the file in your browser.", "The converter supports only the formats and options currently shown as available in the interface. Browser support can affect which encoders are available. CleanExif does not upload the selected media to its processing servers."]],
+      ["Check the output before using it", ["Confirm the downloaded file extension, dimensions, transparency and visual quality. If the image contains sensitive metadata, remember that format conversion and metadata cleaning are different tasks; inspect the output and use a dedicated cleaning workflow when needed.", "Keep your source image until you have confirmed the converted copy works in the destination app or website."]]
+    ]
+  },
+  {
+    slug: "reduce-image-file-size-online",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "How to Reduce Image File Size Online Without Guesswork",
+    category: "Image Size Reducer",
+    readTime: "7 min read",
+    description: "Learn how image dimensions, format and compression quality affect file size, then create a smaller copy with CleanExif.",
+    intro: "Large images can slow down web pages and exceed upload limits. Reducing file size is a balance between pixel dimensions, image format and compression quality.",
+    toolPath: "/image-size-reducer",
+    sections: [
+      ["Why is an image file so large?", ["File size depends on pixel dimensions, image content, format, compression settings and embedded data. A high-resolution photograph with fine detail usually needs more data than a simple graphic.", "Changing the file format alone may not make an image smaller. The result depends on the encoder and quality settings used for export."]],
+      ["Choose a sensible reduction method", ["If the image is displayed at a small size, reducing its pixel dimensions can lower file size substantially. For photographs, a lossy format such as JPEG or WebP can offer smaller files, but lower quality settings may introduce visible artifacts.", "For logos, screenshots or graphics with sharp edges and transparency, PNG or a lossless workflow may be preferable. Check the result at the size where people will actually view it."]],
+      ["Use CleanExif Image Size Reducer", ["Open the Image Size Reducer and select your image. Choose a preset target, enter a custom KB or MB size, or select a percentage reduction. Where available, adjust output quality and dimensions, then review the resulting file size before downloading.", "The tool processes supported images locally in your browser. Browser encoder support varies, so an output format may not be available in every browser."]],
+      ["Verify quality and keep the original", ["Compare the before-and-after dimensions and inspect fine text, edges, gradients and photographic detail. If the target cannot be reached without unacceptable quality loss, use a larger target size or preserve more pixels.", "Download the optimized copy only after checking it. Keep the original image so you can create a different export later."]]
+    ]
   }
 ];
 
@@ -513,7 +581,11 @@ function BlogPage({ slug }: { slug?: string }) {
     "does-instagram-remove-exif-data": ["what-is-exif-data-in-photos", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
     "what-is-exif-data-in-photos": ["inspect-photo-metadata-online", "does-instagram-remove-exif-data", "remove-gps-location-from-photos"],
     "how-to-remove-location-data-from-iphone-photos": ["remove-gps-location-from-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"],
-    "remove-photo-metadata-on-android": ["remove-gps-location-from-photos", "remove-exif-data-from-jpg-png-webp", "what-is-exif-data-in-photos"]
+    "remove-photo-metadata-on-android": ["remove-gps-location-from-photos", "remove-exif-data-from-jpg-png-webp", "what-is-exif-data-in-photos"],
+    "how-to-scan-photo-metadata-for-privacy": ["inspect-photo-metadata-online", "photo-metadata-vs-exif-difference", "remove-exif-data-from-jpg-png-webp"],
+    "how-to-edit-exif-metadata-in-jpeg": ["photo-metadata-vs-exif-difference", "inspect-photo-metadata-online", "remove-photo-metadata-on-windows"],
+    "convert-jpg-png-webp-image-formats-online": ["reduce-image-file-size-online", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
+    "reduce-image-file-size-online": ["convert-jpg-png-webp-image-formats-online", "add-watermark-to-photos-online", "cleanexif-image-privacy-workflow"]
   };
   const related = article ? (relatedArticleSlugs[article.slug] ?? [])
     .map(relatedSlug => blogArticles.find(item => item.slug === relatedSlug))
