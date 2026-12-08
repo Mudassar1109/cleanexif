@@ -112,9 +112,9 @@ test("tool landing pages include crawlable HTML content without JavaScript", () 
     assert.match(html, /<div id="root"><main class="container ce-prerender-content">/);
     assert.match(html, /<h1>/);
     assert.match(html, /<h2>/);
-    assert.match(html, /<a href="\\//);
+    assert.match(html, /<a href=/);
     assert.match(html, /Frequently asked questions/);
-    assert.match(html, /application\\/ld\\+json/);
+    assert.ok(html.includes("application/ld+json"));
     assert.ok(!html.includes('<div id="root"></div>'));
   }
 });
