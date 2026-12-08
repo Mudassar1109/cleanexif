@@ -289,6 +289,62 @@ const blogArticles = [
       ["Choose the right tool for the task", ["Use Metadata Inspector to understand what a photo contains, Remove Metadata to create a cleaner copy, and Watermark Maker when you want to add visible repeating text. These tools solve different problems and can be used independently."]]
     ]
   }
+  ,
+  {
+    slug: "does-instagram-remove-exif-data",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "Does Instagram Remove EXIF Data from Photos?",
+    category: "Social Media Privacy",
+    image: "/blog/metadata-inspector.svg",
+    readTime: "6 min read",
+    description: "Learn why social platforms may process image metadata, what can remain in your original file and how to check a photo before uploading.",
+    intro: "People often assume a social network will remove every private detail from an image. Platform processing can change metadata in an uploaded copy, but it is safer to inspect the exact file you plan to share rather than rely on an assumption.",
+    toolPath: "/metadata-cleaner",
+    sections: [
+      ["Does Instagram keep the original EXIF data?", ["Social platforms commonly resize, recompress or otherwise process uploaded images. Their handling can change over time and may differ between upload methods, formats and product features. Do not treat an upload as a dependable way to clean the original file stored on your device.", "The image you upload and the original in your camera roll are separate files. Any processing by a platform does not necessarily alter your local original."]],
+      ["What information should you check first?", ["Review readable GPS coordinates, camera make and model, capture date and time, author fields and other metadata present in the file. Not every photo contains all of these fields, and screenshots or edited exports may contain less information than the original camera file."]],
+      ["How to check a photo before posting", ["Open the CleanExif Metadata Cleaner and select the exact JPEG, PNG or WebP image you intend to upload. Review the available metadata categories before deciding whether to export a cleaner copy.", "If you choose to remove metadata, download the new copy and inspect that downloaded file. Keep the original if you need its camera information or edit history."]],
+      ["A practical privacy rule", ["Do not rely on a social platform to sanitize a file for every future use. Clean the copy before sharing when metadata privacy matters, and review the platform's current privacy information for its own handling of uploads.", "CleanExif processes selected image files locally in your browser. Its readable metadata check is useful for a basic review, not a forensic guarantee for every possible file structure."]]
+    ]
+  },
+  {
+    slug: "what-is-exif-data-in-photos",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "What Is EXIF Data? A Plain-English Guide to Photo Metadata",
+    category: "Photo Metadata",
+    image: "/blog/metadata-inspector.svg",
+    readTime: "7 min read",
+    description: "Understand EXIF data, common camera and location fields, where metadata is stored and how to inspect it before sharing photos.",
+    intro: "EXIF stands for Exchangeable Image File Format. It is a standard way many image files store information about how a photograph was captured, alongside the image itself.",
+    toolPath: "/privacy-scanner",
+    sections: [
+      ["What does EXIF data contain?", ["Depending on the camera, phone, app and export settings, EXIF fields can include camera make and model, lens details, exposure time, aperture, ISO, focal length, capture date and time, orientation and sometimes GPS coordinates.", "A file may contain only a subset of these fields. Messaging apps, editors and export workflows can remove, rewrite or add metadata, so two copies of the same visible photo may have different embedded information."]],
+      ["Where is photo metadata stored?", ["Metadata is stored inside the image file in structured segments or data blocks. It is not normally visible when you simply open the picture, which is why a metadata reader is needed to inspect it.", "EXIF is one metadata family. Image files may also contain IPTC, XMP, comments, color profiles and application-specific information. A tool that checks one family should not be assumed to find every possible field."]],
+      ["Why should you inspect metadata?", ["Metadata can be useful for organizing a photo library, understanding camera settings and preserving a creative workflow. Location and capture details can also reveal information you did not intend to include when sharing a file publicly.", "The right choice depends on context: photographers may want to preserve capture data, while someone posting a private image may prefer to export a separate copy without common embedded metadata."]],
+      ["How to view EXIF data online", ["Select the exact JPEG, PNG or WebP file in CleanExif's Privacy Scanner or Metadata Cleaner. Review the readable fields that the browser-based tool detects, including any available GPS, camera and date information.", "If the tool shows no readable fields, that only means it did not find fields in the categories it checks. For sensitive or professional workflows, verify the file with another reputable metadata reader as well."]],
+      ["Can you remove EXIF data?", ["Yes, many image workflows can create a new copy without common embedded metadata. Re-encoding may change file size or image quality, and the result should be checked after export.", "Keep an untouched original when capture information matters. Never treat a basic metadata check as a complete forensic certification."]]
+    ]
+  },
+  {
+    slug: "how-to-remove-location-data-from-iphone-photos",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "How to Remove Location Data from iPhone Photos Before Sharing",
+    category: "Mobile Privacy",
+    image: "/blog/gps-photo-privacy.svg",
+    readTime: "6 min read",
+    description: "A practical guide to checking GPS location metadata in iPhone photos and preparing a separate copy before sharing.",
+    intro: "An iPhone photo may include location information when camera location access is enabled. Before sharing a sensitive image, check the file itself and decide whether you want to share its location details.",
+    toolPath: "/gps-remover",
+    sections: [
+      ["Why an iPhone photo may contain location data", ["When location access is allowed for the Camera app, a photo can store coordinates that help organize images by place. Whether a particular file contains GPS fields depends on its settings, capture process and any later editing or export.", "A visible location in the Photos app and GPS metadata embedded in the file are related but different things. Inspect the actual image file you intend to send."]],
+      ["Review location settings before taking new photos", ["On iPhone, review Settings, Privacy & Security, Location Services and the Camera app's location permission. Apple's interface and available choices can vary by iOS version. You can choose whether the camera app may access location for future captures.", "Changing a setting for future photos does not automatically remove location metadata already stored in existing image files."]],
+      ["Check an existing photo before sharing", ["Export or select the exact photo copy you plan to share, then inspect it with a metadata reader that can show GPS fields. CleanExif's GPS Remover accepts supported JPEG, PNG and WebP images and displays readable location information when present.", "If GPS fields are absent, the selected copy may not contain readable location metadata in the fields the tool checks. Do not infer that every possible metadata block has been exhaustively examined."]],
+      ["Create and verify a separate copy", ["Use the remove-metadata workflow to create a fresh image export. Your selected original remains unchanged; download the new copy and inspect that exact file before sending it.", "For sensitive images, compare the exported file with another reputable metadata reader. CleanExif performs local browser processing and its verification is a practical check, not a forensic guarantee."]]
+    ]
+  }
 ];
 
 function BlogPage({ slug }: { slug?: string }) {
@@ -296,7 +352,8 @@ function BlogPage({ slug }: { slug?: string }) {
   const isArticle = Boolean(slug && article);
   const title = article?.title ?? (slug ? "Article not found" : "The CleanExif Blog");
   const description = article?.description ?? (slug ? "This CleanExif article could not be found." : "Practical guides to EXIF data, photo metadata, GPS privacy and safer image sharing.");
-  const publishedDate = "2026-11-26";
+  const publishedDate = article?.publishedDate ?? "2026-11-26";
+  const modifiedDate = article?.modifiedDate ?? publishedDate;
   useEffect(() => {
     const canonical = window.location.origin + window.location.pathname;
     document.title = title + " | CleanExif";
@@ -336,7 +393,7 @@ function BlogPage({ slug }: { slug?: string }) {
         headline: article.title,
         description: article.description,
         datePublished: publishedDate,
-        dateModified: publishedDate,
+        dateModified: modifiedDate,
         author: { "@type": "Organization", name: "CleanExif" },
         publisher: { "@type": "Organization", name: "CleanExif" },
         mainEntityOfPage: canonical
@@ -370,13 +427,25 @@ function BlogPage({ slug }: { slug?: string }) {
       document.getElementById("blog-breadcrumb-schema")?.remove();
     };
   }, [title, description, article, isArticle, slug]);
-  const related = article ? blogArticles.filter(item => item.slug !== article.slug).slice(0, 3) : [];
+  const relatedArticleSlugs: Record<string, string[]> = {
+    "inspect-photo-metadata-online": ["what-is-exif-data-in-photos", "does-instagram-remove-exif-data", "cleanexif-image-privacy-workflow"],
+    "remove-exif-data-from-jpg-png-webp": ["cleanexif-image-privacy-workflow", "what-is-exif-data-in-photos", "does-instagram-remove-exif-data"],
+    "remove-gps-location-from-photos": ["how-to-remove-location-data-from-iphone-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"],
+    "add-watermark-to-photos-online": ["cleanexif-image-privacy-workflow", "inspect-photo-metadata-online", "remove-exif-data-from-jpg-png-webp"],
+    "cleanexif-image-privacy-workflow": ["remove-exif-data-from-jpg-png-webp", "inspect-photo-metadata-online", "remove-gps-location-from-photos"],
+    "does-instagram-remove-exif-data": ["what-is-exif-data-in-photos", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
+    "what-is-exif-data-in-photos": ["inspect-photo-metadata-online", "does-instagram-remove-exif-data", "remove-gps-location-from-photos"],
+    "how-to-remove-location-data-from-iphone-photos": ["remove-gps-location-from-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"]
+  };
+  const related = article ? (relatedArticleSlugs[article.slug] ?? [])
+    .map(relatedSlug => blogArticles.find(item => item.slug === relatedSlug))
+    .filter((item): item is typeof blogArticles[number] => Boolean(item)) : [];
   return <div className="blog-page">
     <SiteHeader />
     <main className="container blog-content">
       <a className="blog-back" href="/blog">← All articles</a>
       {article ? <article className="blog-article">
-        <span className="eyebrow">CLEANEXIF GUIDES · UPDATED NOVEMBER 26, 2026</span>
+        <span className="eyebrow">CLEANEXIF GUIDES · UPDATED {modifiedDate}</span>
         <div className="blog-article-cover"><img src={article.image} alt={article.title} /></div>
         <h1>{article.title}</h1>
         <div className="blog-article-meta"><span>{article.category}</span><span>{article.readTime}</span><span>CleanExif Guide</span></div>
@@ -386,7 +455,7 @@ function BlogPage({ slug }: { slug?: string }) {
           {paragraphs.map((paragraph: string) => <p key={paragraph}>{paragraph}</p>)}
           {bullets && <ul>{bullets.map((item: string) => <li key={item}>{item}</li>)}</ul>}
         </section>)}</div>
-<div className="blog-cta"><h2>Inspect and clean your photos</h2><p>Check readable metadata and create a fresh copy of supported images in your browser.</p><a className="button button-primary" href="/">Open the free tool →</a></div>
+<div className="blog-cta"><h2>Inspect and clean your photos</h2><p>Check readable metadata and create a fresh copy of supported images in your browser.</p><a className="button button-primary" href={"toolPath" in article ? article.toolPath : "/"}>{"toolPath" in article ? "Open the relevant CleanExif tool →" : "Open the free tool →"}</a></div>
         <section className="blog-related"><h2>Related guides</h2><div className="blog-related-grid">{related.map(item => <a className="blog-related-card" href={"/blog/" + item.slug} key={item.slug}><b>{item.title}</b><span>Read guide →</span></a>)}</div></section>
 </article> : slug ? <section className="blog-not-found"><h1>Article not found</h1><p>This page may have moved or the address may be incorrect.</p><a className="button button-primary" href="/blog">Browse all guides</a></section> : <>
         <section className="blog-hero">
@@ -394,7 +463,7 @@ function BlogPage({ slug }: { slug?: string }) {
           <img src="/blog/cleanexif-workflow.svg" alt="CleanExif image workflow illustration" />
         </section>
         <section className="blog-featured"><div className="blog-section-heading"><div><span className="eyebrow">START HERE</span><h2>Featured Guides</h2></div><span>Built around the tools on CleanExif</span></div>
-          <div className="blog-featured-grid">{blogArticles.slice(0,3).map((item)=><article className="blog-card blog-featured-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
+          <div className="blog-featured-grid">{blogArticles.slice(-3).reverse().map((item)=><article className="blog-card blog-featured-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
         </section>
         <section className="blog-all-guides"><div className="blog-section-heading"><div><span className="eyebrow">THE LIBRARY</span><h2>All CleanExif Guides</h2></div><span>{blogArticles.length} practical articles</span></div>
           <div className="blog-grid">{blogArticles.map((item,index)=><article className="blog-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-number">GUIDE 0{index+1} · {item.category}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read article <ArrowRight size={14}/></a></div></article>)}</div>
