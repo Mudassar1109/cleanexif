@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useEffect, type ChangeEvent } from "react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
-import HomeShowcase from "./HomeShowcase";
-import ToolPageDetails from "./ToolPageDetails";
+const HomeShowcase = lazy(() => import("./HomeShowcase"));
+const ToolPageDetails = lazy(() => import("./ToolPageDetails"));
 import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
 const ConverterPage = lazy(() => import("./ConverterPage"));
@@ -980,7 +980,7 @@ function WatermarkPage() {
         <ul>{exportFailures.map((item, index) => <li key={item.name + index}><b>{item.name}</b><span> — {item.reason}</span></li>)}</ul>
       </section>}
       <p className="wm-privacy"><ShieldCheck size={17}/> Images are processed locally in your browser. Watermarks are permanently drawn into exported pixels; keep your original photos unchanged.</p>
-      <ToolPageDetails tool="watermark" />
+      <Suspense fallback={<div className="container" role="status">Loading tool guide…</div>}><ToolPageDetails tool="watermark" /></Suspense>
     </main><Footer/>
   </div>;
 }
@@ -1259,7 +1259,7 @@ function App() {
         
       </section>
 
-      {!isMetadataCleanerPage && <HomeShowcase />}
+      {!isMetadataCleanerPage && <Suspense fallback={<div className="container" aria-hidden="true" />}><HomeShowcase /></Suspense>}
 
       {items.length > 0 && <section className="tool-workspace" aria-live="polite"><div className="container">
         <div className="workspace-heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
