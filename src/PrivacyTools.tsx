@@ -91,7 +91,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   const frame=window.requestAnimationFrame(()=>workflowRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));
   return ()=>window.cancelAnimationFrame(frame);
- },[file]);
+ },[file,hasResult]);
 
  const previewUrl=useMemo(()=>file?URL.createObjectURL(file):"",[file]);
  const outputUrl=useMemo(()=>output?URL.createObjectURL(output):"",[output]);
