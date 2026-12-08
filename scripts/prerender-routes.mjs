@@ -19,7 +19,7 @@ export const routeMetadata = [
   { path: "metadata-editor", title: "EXIF Metadata Editor for JPEG Images | CleanExif", description: "Edit supported JPEG description, author, copyright and capture-time fields and export a separate copy." },
   { path: "blog", title: "Photo Privacy and EXIF Metadata Guides | CleanExif Blog", description: "Read practical guides about EXIF data, photo metadata, GPS location privacy and safer image sharing." },
   { path: "blog/inspect-photo-metadata-online", title: "How to Inspect Photo Metadata Online | CleanExif", description: "Learn how to inspect readable EXIF, GPS, camera, date and image details in your browser before sharing photos." },
-  { path: "blog/remove-exif-data-from-jpg-png-webp", title: "How to Remove EXIF Data from JPG, PNG and WebP | CleanExif", description: "Understand how to create a fresh image copy with common embedded metadata removed from supported formats." },
+  { path: "blog/remove-exif-data-from-jpg-png-webp", title: "Remove EXIF Data from JPG, PNG & WebP | CleanExif", description: "Understand how to create a fresh image copy with common embedded metadata removed from supported formats." },
   { path: "blog/remove-gps-location-from-photos", title: "How to Remove GPS Location from Photos | CleanExif", description: "Learn where GPS location tags appear in photos and how to create a cleaner copy before sharing." },
   { path: "blog/add-watermark-to-photos-online", title: "How to Add a Watermark to Photos Online | CleanExif", description: "Follow a practical guide to adding repeating text watermarks to images in your browser." },
   { path: "blog/cleanexif-image-privacy-workflow", title: "A Simple Photo Privacy Workflow | CleanExif", description: "Follow an inspect, clean, verify and download workflow for safer image sharing with CleanExif." },
@@ -29,7 +29,7 @@ export const routeMetadata = [
   { path: "cookie-policy", title: "Cookie Policy | CleanExif", description: "Learn how CleanExif uses browser storage for account sessions, temporary files and third-party resources." },
   { path: "demo", title: "Interactive Photo Privacy Demo | CleanExif", description: "Explore a synthetic demonstration of how photo metadata can be inspected and removed.", noindex: true },
   { path: "account", title: "Your CleanExif Account", description: "Sign in to manage your CleanExif account, plan access and profile settings.", noindex: true },
-  { path: "login", title: "Sign In to CleanExif", description: "Sign in to your CleanExif account.", noindex: true },
+  { path: "login", title: "Sign In to CleanExif", description: "Sign in to CleanExif to manage your account, plan access and daily image credits.", noindex: true },
   { path: "signup", title: "Create a CleanExif Account", description: "Create a CleanExif account to manage your plan and daily image credits.", noindex: true },
   { path: "admin", title: "CleanExif Admin", description: "Private CleanExif administration area.", noindex: true },
 ];
