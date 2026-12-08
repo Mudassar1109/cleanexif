@@ -189,9 +189,12 @@ function LegalPage({ type }: { type: string }) {
       "CleanExif is provided as-is and without warranties to the extent permitted by applicable law. Features, plan availability and limits may change. You are responsible for deciding whether an output is suitable for your intended purpose."
     ],
     disclaimer: [
-      "CleanExif is a general-purpose utility. It does not provide legal, security or forensic advice.",
-      "Although supported images are re-encoded in the browser to remove embedded metadata, no tool can guarantee removal of every possible metadata field or hidden payload from every image format and browser implementation.",
-      "Always inspect the resulting file and use appropriate specialist tools when handling highly sensitive, regulated or evidentiary material."
+      "CleanExif is a general-purpose media utility. It is designed to help people inspect readable image metadata and create new copies of supported media in a browser. It does not provide legal, cybersecurity, incident-response or forensic advice, and using the service does not establish that a file is safe to publish.",
+      "Metadata formats differ between cameras, phones, editing applications and file formats. CleanExif checks supported and readable metadata fields; proprietary, malformed, encrypted or non-standard data may not be recognized by the browser libraries used by the tool.",
+      "The Metadata Cleaner and GPS Remover re-encode supported image pixels to create a separate output file. This can remove common embedded metadata, but it is not a guarantee that every possible metadata field, thumbnail, hidden payload or identifying detail has been removed. Results may vary by source file, format and browser.",
+      "The Privacy Scanner reports the fields it can read; an empty result means no readable fields were found in the categories it checks, not that the file has been proven free of all metadata. The EXIF Editor supports only the fields and JPEG workflows shown in the tool. The Converter and Image Size Reducer may change file properties during export.",
+      "CleanExif does not replace an independent verification step. Before sharing sensitive images, inspect the exported file with a separate reputable metadata reader and review the visible image itself for identifying details such as faces, signs, documents or location clues.",
+      "Keep an untouched original when you may need the original capture information. For regulated, evidentiary or high-risk material, use an established specialist workflow and obtain qualified advice appropriate to your situation."
     ],
     "cookie-policy": [
       "The current site does not load advertising scripts, analytics trackers or advertising cookies. This may change if additional services are introduced; the policy should be updated before they are enabled.",
@@ -203,6 +206,7 @@ function LegalPage({ type }: { type: string }) {
   return <div className="legal-page"><SiteHeader />
     <main className="container legal-content"><span className="eyebrow"><ShieldCheck size={15} /> CLEANEXIF POLICIES</span><h1>{title}</h1>
       <p className="legal-date">Last updated: November 30, 2026</p>
+      <h2>{type === "disclaimer" ? "Important limitations and user responsibility" : "Policy details"}</h2>
       {(content[type] ?? []).map((p, i) => <p key={i}>{p}</p>)}
     </main><Footer /></div>;
 }
