@@ -26,6 +26,7 @@ export const routeMetadata = [
   { path: "blog/does-instagram-remove-exif-data", title: "Does Instagram Remove EXIF Data from Photos? | CleanExif", description: "Learn how social platforms may process photo metadata and how to inspect a file before uploading." },
   { path: "blog/what-is-exif-data-in-photos", title: "What Is EXIF Data? A Guide to Photo Metadata | CleanExif", description: "Understand EXIF data, camera and GPS fields, where photo metadata is stored and how to inspect it." },
   { path: "blog/how-to-remove-location-data-from-iphone-photos", title: "Remove Location Data from iPhone Photos | CleanExif", description: "Check GPS metadata in iPhone photos and create a separate image copy before sharing." },
+  { path: "blog/remove-photo-metadata-on-android", title: "Remove Photo Metadata on Android | CleanExif", description: "Learn Android photo location controls, their limits and how to verify a clean image copy before sharing." },
   { path: "privacy-policy", title: "Privacy Policy | CleanExif", description: "Understand how CleanExif processes media locally and manages account details, subscription history and daily usage data." },
   { path: "terms", title: "Terms of Service | CleanExif", description: "Review the terms for CleanExif free and optional paid plans, account use and media-processing limits." },
   { path: "disclaimer", title: "Disclaimer | CleanExif", description: "Understand CleanExif metadata-removal limitations and why sensitive files should be independently verified." },
