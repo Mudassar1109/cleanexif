@@ -718,6 +718,11 @@ function WatermarkPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const active = files.find(file => file.id === activeId) ?? files[0] ?? null;
   const filesRef = useRef<WatermarkFile[]>([]);
+  useEffect(() => {
+    if (!files.length) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById("watermark-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [files.length]);
   filesRef.current = files;
   const clearAllFiles = () => {
     if (busy || addingFiles) return;
@@ -965,7 +970,7 @@ function WatermarkPage() {
         </button>
       </div>
       <div className="wm-plan-banner"><div><b>{limits.name} plan · {dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " daily images left" : email ? "Checking daily allowance…" : "Sign in to use daily credits"}</b><span>{files.length}/{limits.maxImages} images selected for this batch · {limits.totalMB} MB batch · {limits.maxFileMB} MB per file{email?" · "+email:""}</span><small>{dailyUsage ? (isLocked ? "Daily limit reached · Unlocks in " + resetCountdown : dailyUsage.used + " used today · Resets in " + resetCountdown) : "Watermark Maker has its own separate daily allowance."}</small></div><a className="button button-secondary" href="/plans">{isLocked ? "Daily limit reached · Upgrade" : files.length>=limits.maxImages || files.reduce((sum,file)=>sum+file.file.size,0)>=limits.totalMB*1024*1024 ? "Batch size reached" : isPaid?"View plan details":"View upgrade plans"} <ArrowRight size={14}/></a></div>
-      <div className={"wm-editor" + (dragging ? " wm-drag-active" : "")}
+      <div id="watermark-editor" className={"wm-editor" + (dragging ? " wm-drag-active" : "")}
         onDragEnter={event => { event.preventDefault(); setDragging(true); }}
         onDragOver={event => { event.preventDefault(); setDragging(true); }}
         onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
