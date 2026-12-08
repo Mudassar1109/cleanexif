@@ -86,6 +86,12 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  const [showAllMetadata,setShowAllMetadata]=useState(false);
  const [inputKey,setInputKey]=useState(0);
  const fileInputRef=useRef<HTMLInputElement>(null);
+ const workflowRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  if(!file)return;
+  const frame=window.requestAnimationFrame(()=>workflowRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));
+  return ()=>window.cancelAnimationFrame(frame);
+ },[file]);
 
  const previewUrl=useMemo(()=>file?URL.createObjectURL(file):"",[file]);
  const outputUrl=useMemo(()=>output?URL.createObjectURL(output):"",[output]);
@@ -255,6 +261,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
       <UploadCloud size={30}/>
       <b>{file?file.name:"Drop your image here or choose a file"}</b>
       <span>{file?bytes(file.size)+" · "+(mimeFor(file)||"Unknown image type"):(mode==="editor"?"JPEG files only · Up to "+limits.maxFileMB+" MB":"Select a JPEG, PNG or WebP image · Up to "+limits.maxFileMB+" MB")}</span>
+      {file&&<img className="privacy-tool-upload-thumb" src={previewUrl} alt={"Selected "+file.name}/ >}
     </label>
     <input ref={fileInputRef} key={inputKey} id="privacy-tool-file-input" className="privacy-tool-file-input" type="file" accept={mode==="editor"?"image/jpeg,.jpg,.jpeg":"image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"} onChange={onFileChange} disabled={busy||planLoading}/>
     {notice&&!hasResult&&<p className={"privacy-tool-notice is-"+noticeType} role="status" aria-live="polite">{notice}</p>}
@@ -263,7 +270,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
       <button className="button button-primary privacy-tool-start-button" type="button" onClick={()=>fileInputRef.current?.click()} disabled={busy||planLoading}><UploadCloud size={16}/>{modeInfo[mode].action}</button>
       <div className="privacy-tool-steps">{modeInfo[mode].steps.map((step,index)=><span key={step}><i>{String(index+1).padStart(2,"0")}</i>{step}</span>)}</div>
     </div>}
-    {hasResult&&file&&<div className="privacy-tool-workflow">
+    {hasResult&&file&&<div className="privacy-tool-workflow" ref={workflowRef}>
       <aside className="privacy-tool-preview-card">
        <div className="privacy-tool-preview-head"><span><FileImage size={16}/> {output?"Export preview":"Selected image"}</span><button type="button" onClick={clearFile} disabled={busy} aria-label="Remove selected image"><X size={16}/></button></div>
        <div className="privacy-tool-preview-media"><img src={displayImage} alt={output?"Processed image preview":"Selected image preview"}/></div>
