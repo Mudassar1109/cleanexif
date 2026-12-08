@@ -596,7 +596,7 @@ function BlogPage({ slug }: { slug?: string }) {
       <a className="blog-back" href="/blog">← All articles</a>
       {article ? <article className="blog-article">
         <span className="eyebrow">CLEANEXIF GUIDES · UPDATED {modifiedDate}</span>
-        {article.image && <div className="blog-article-cover"><img src={article.image} alt={article.title} /></div>}
+        {article.image && <div className="blog-article-cover"><img src={article.image} alt={article.title} width={1200} height={675} decoding="async" /></div>}
         <h1>{article.title}</h1>
         <div className="blog-article-meta"><span>{article.category}</span><span>{article.readTime}</span><span>CleanExif Guide</span></div>
         <p className="blog-lead">{article.intro}</p>
@@ -611,13 +611,13 @@ function BlogPage({ slug }: { slug?: string }) {
 </article> : slug ? <section className="blog-not-found"><h1>Article not found</h1><p>This page may have moved or the address may be incorrect.</p><a className="button button-primary" href="/blog">Browse all guides</a></section> : <>
         <section className="blog-hero">
           <div className="blog-hero-copy"><span className="eyebrow">CLEANEXIF KNOWLEDGE HUB</span><h1 className="blog-heading">Photo Privacy, Made Clear.</h1><p className="blog-lead">Practical guides for inspecting image metadata, creating clean copies and using CleanExif tools with confidence.</p><div className="blog-categories"><span>How To</span><span>Privacy</span><span>CleanExif Tools</span></div></div>
-          <img src="/blog/cleanexif-workflow.svg" alt="CleanExif image workflow illustration" />
+          <img src="/blog/cleanexif-workflow.svg" alt="CleanExif image workflow illustration" width={1200} height={720} fetchPriority="high" decoding="async" />
         </section>
         <section className="blog-featured"><div className="blog-section-heading"><div><span className="eyebrow">START HERE</span><h2>Featured Guides</h2></div><span>Built around the tools on CleanExif</span></div>
-          <div className="blog-featured-grid">{blogArticles.slice(-3).reverse().map((item)=><article className={"blog-card blog-featured-card" + (!item.image ? " blog-card-no-image" : "")} key={item.slug}>{item.image && <a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a>}<div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
+          <div className="blog-featured-grid">{blogArticles.slice(-3).reverse().map((item)=><article className={"blog-card blog-featured-card" + (!item.image ? " blog-card-no-image" : "")} key={item.slug}>{item.image && <a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title} width={800} height={450} loading="lazy" decoding="async"/></a>}<div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
         </section>
         <section className="blog-all-guides"><div className="blog-section-heading"><div><span className="eyebrow">THE LIBRARY</span><h2>All CleanExif Guides</h2></div><span>{blogArticles.length} practical articles</span></div>
-          <div className="blog-grid">{blogArticles.map((item,index)=><article className={"blog-card" + (!item.image ? " blog-card-no-image" : "")} key={item.slug}>{item.image && <a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a>}<div className="blog-card-copy"><span className="blog-card-number">GUIDE 0{index+1} · {item.category}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read article <ArrowRight size={14}/></a></div></article>)}</div>
+          <div className="blog-grid">{blogArticles.map((item,index)=><article className={"blog-card" + (!item.image ? " blog-card-no-image" : "")} key={item.slug}>{item.image && <a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title} width={800} height={450} loading="lazy" decoding="async"/></a>}<div className="blog-card-copy"><span className="blog-card-number">GUIDE 0{index+1} · {item.category}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read article <ArrowRight size={14}/></a></div></article>)}</div>
         </section>
       </>}
     </main>
