@@ -1302,8 +1302,22 @@ function App() {
           </button>)}
         </div>
         {active && <div className="inspector-panel"><div className="inspector-preview"><img src={active.status === "clean" && active.cleanedUrl ? active.cleanedUrl : active.preview} alt={active.status === "clean" ? "Cleaned preview of " + active.file.name : active.file.name} /><div className="preview-caption"><b>{active.status === "clean" ? "Cleaned preview" : active.file.name}</b><span>{active.width} × {active.height} · {(active.cleaned?.type || active.file.type).split("/")[1]?.toUpperCase()} · {formatBytes(active.cleaned?.size ?? active.file.size)}</span></div></div>
-          <div className="metadata-panel"><div className="panel-label">{active.status === "clean" ? "ORIGINAL METADATA (BEFORE CLEANING)" : "METADATA FOUND"} <span>{metadataRows.length} fields shown</span></div>
-            {metadataRows.length ? <div className="metadata-categories">{metadataCategories.map(group => <section className="metadata-category" key={group.id}><h4>{group.label}<span>{group.rows.length}</span></h4><div className="metadata-table">{group.rows.map(row => <div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></section>)}</div> : <div className="empty-metadata"><Fingerprint size={25} /><b>No readable EXIF fields found</b><span>This image may already have little or no EXIF metadata.</span></div>}
+          <div className="metadata-panel">
+            <section className="metadata-category file-properties-category">
+              <h4>File &amp; image properties <span>7</span></h4>
+              <div className="metadata-table">
+                <div className="metadata-row"><span>File name</span><b>{active.file.name}</b></div>
+                <div className="metadata-row"><span>File format</span><b>{active.file.type || active.file.name.split(".").pop()?.toUpperCase() || "Unknown"}</b></div>
+                <div className="metadata-row"><span>File size</span><b>{formatBytes(active.file.size)}</b></div>
+                <div className="metadata-row"><span>Image dimensions</span><b>{active.width} × {active.height} px</b></div>
+                <div className="metadata-row"><span>Total pixels</span><b>{(active.width * active.height).toLocaleString()}</b></div>
+                <div className="metadata-row"><span>Aspect ratio</span><b>{active.height ? (active.width / active.height).toFixed(3) + " : 1" : "—"}</b></div>
+                <div className="metadata-row"><span>File modified</span><b>{active.file.lastModified ? new Date(active.file.lastModified).toLocaleString() : "Not available"}</b></div>
+              </div>
+              <p className="metadata-info-note">File properties come from the selected file and browser. They are not embedded EXIF camera data.</p>
+            </section>
+            <div className="panel-label">{active.status === "clean" ? "ORIGINAL EMBEDDED METADATA (BEFORE CLEANING)" : "EMBEDDED METADATA FOUND"} <span>{metadataRows.length} fields</span></div>
+            {metadataRows.length ? <div className="metadata-categories">{metadataCategories.map(group => <section className="metadata-category" key={group.id}><h4>{group.label}<span>{group.rows.length}</span></h4><div className="metadata-table">{group.rows.map(row => <div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></section>)}</div> : <div className="empty-metadata"><Fingerprint size={25} /><b>No readable EXIF fields found</b><span>No readable embedded EXIF, GPS, IPTC or XMP fields were found in this file. PNG images often contain only basic image properties; camera details appear only when the source file actually stores them.</span></div>}
             {active.cleanError && <p className="error-text">{active.cleanError}</p>}
             {active.status === "clean" ? <div className="clean-success"><CheckCircle2 size={17} /><span>{active.cleanCheckError ? "Copy ready · verification incomplete" : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Copy ready · review remaining fields" : "Clean copy verified by readable metadata check"}</span><button className="button button-primary" onClick={() => downloadItem(active)} disabled={!!active.downloaded}><Download size={15} /> {active.downloaded ? "Downloaded" : "Download"}</button></div> :
               <button className="button button-primary clean-button" onClick={() => void cleanOne(active)} disabled={!email || active.status === "cleaning" || busy || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}>{active.status === "cleaning" ? <><RefreshCw className="spin" size={16} /> Processing image…</> : !email ? <><LockKeyhole size={17} /> Sign in to remove metadata</> : isLocked ? <><LockKeyhole size={17} /> Daily limit reached · {resetCountdown}</> : <><ShieldCheck size={17} /> Remove metadata</>}</button>}
