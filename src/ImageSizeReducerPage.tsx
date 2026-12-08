@@ -188,6 +188,11 @@ export default function ImageSizeReducerPage() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!items.length) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById("size-reducer-file-list")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [items.length]);
   const [noticeType, setNoticeType] = useState<"info" | "success" | "error">("info");
   const [targetMode, setTargetMode] = useState<TargetMode>("preset");
   const [presetBytes, setPresetBytes] = useState(TARGET_PRESETS[0].bytes);
@@ -457,12 +462,13 @@ export default function ImageSizeReducerPage() {
             <span>or click to browse</span>
             <button type="button" className="button button-outline" onClick={event => { event.stopPropagation(); fileInputRef.current?.click(); }} disabled={busy}><FilePlus2 size={16}/> Choose images</button>
             <small>JPG · PNG · WebP · AVIF · BMP · GIF · Other browser-supported image formats</small>
+            {items.length>0&&<div className="size-reducer-upload-previews" style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center",marginTop:12}}>{items.slice(0,6).map(item=><img key={item.id} src={item.previewUrl} alt={item.file.name} title={item.file.name} style={{width:54,height:54,objectFit:"cover",borderRadius:8,border:"1px solid #dce6f2"}}/>)}{items.length>6&&<span>+{items.length-6} more</span>}</div>}
             <input ref={fileInputRef} className="size-reducer-file-input" type="file" accept="image/*" multiple onChange={onFileChange} disabled={busy}/>
           </div>
 
           {notice && <p className={"size-reducer-notice is-" + noticeType} role="status" aria-live="polite"><AlertCircle size={15}/>{notice}</p>}
 
-          <div className="size-reducer-file-list">
+          <div id="size-reducer-file-list" className="size-reducer-file-list">
             <div className="size-reducer-list-heading"><div><b>Your images</b><span>{items.length} / {maxBatchImages} selected · up to {maxFileMB} MB each</span></div><button type="button" className="size-reducer-text-button" onClick={clearAll} disabled={!items.length || busy}><Trash2 size={14}/> Clear all</button></div>
             {!items.length
               ? <div className="size-reducer-empty"><ImageIcon size={24}/><b>No images selected yet</b><span>Choose one image or add a batch. Each file is checked against your plan limit.</span></div>

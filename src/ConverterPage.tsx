@@ -695,6 +695,11 @@ export default function ConverterPage() {
   const engineModeRef = useRef<VideoEngineMode>("single-threaded");
   const lastFFmpegLogsRef = useRef<string[]>([]);
   const outputUrl = useMemo(() => output ? URL.createObjectURL(output) : "", [output]);
+  useEffect(() => {
+    if (!file) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById("converter-upload-card")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [file]);
   const formats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
   const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
@@ -1151,7 +1156,7 @@ export default function ConverterPage() {
             )}
           </div>
 
-          <div className={"converter-upload-card" + (dragging ? " is-dragging" : "")}
+          <div id="converter-upload-card" className={"converter-upload-card" + (dragging ? " is-dragging" : "")}
             onDragOver={event => { event.preventDefault(); setDragging(true); }}
             onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
             onDrop={onDrop}>
