@@ -369,6 +369,59 @@ const blogArticles = [
       ["Create and verify a separate copy", ["Use the remove-metadata workflow to create a fresh image export. Your selected original remains unchanged; download the new copy and inspect that exact file before sending it.", "For sensitive images, compare the exported file with another reputable metadata reader. CleanExif performs local browser processing and its verification is a practical check, not a forensic guarantee."]]
     ]
   }
+  ,
+  {
+    slug: "does-whatsapp-remove-photo-metadata",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "Does WhatsApp Remove Photo Metadata?",
+    category: "Messaging Privacy",
+    readTime: "6 min read",
+    description: "Understand how WhatsApp image sharing can affect photo quality and metadata, and why you should check the exact file you send.",
+    intro: "Sending a photo through a messaging app can create a different copy from the original stored on your phone. The result may depend on the app version, sharing method and whether you send an image as a photo or as a document.",
+    toolPath: "/metadata-cleaner",
+    sections: [
+      ["Does WhatsApp keep the original photo metadata?", ["Messaging services may resize, recompress or otherwise process images shared through their photo workflows. These processes can change the metadata in the delivered copy, but behavior can vary by app version and sharing method.", "Sending a file as a document may preserve more of the original file than sending it through the standard photo workflow. Do not assume either method always preserves or removes every metadata field."]],
+      ["The sent copy and your original are different files", ["A messaging app's handling of an uploaded copy does not normally rewrite the original photo in your phone's camera roll. If you need to know what information is embedded in the original, inspect that original file separately.", "The recipient may save a copy that differs from the one you selected. For sensitive sharing, check the actual exported or received file rather than relying on assumptions about the app."]],
+      ["How to check a photo before sending it", ["Open the exact JPEG, PNG or WebP image in CleanExif's Metadata Cleaner or Privacy Scanner. Review readable GPS, camera, date and other metadata fields before sharing.", "If you decide to remove common embedded metadata, create a separate clean copy and inspect that downloaded copy. Keep the original if you need its capture information."]],
+      ["A safer sharing habit", ["Use the sharing method appropriate to your needs, review the app's current privacy and media settings, and avoid relying on a messaging service as your only metadata-cleaning step.", "CleanExif processes selected supported images locally in your browser. Its readable metadata check is useful for a practical review, but it is not a forensic guarantee for every possible file structure."]]
+    ]
+  },
+  {
+    slug: "how-to-remove-photo-metadata-on-windows",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "How to Remove Photo Metadata on Windows",
+    category: "Desktop Privacy",
+    readTime: "7 min read",
+    description: "Compare Windows file properties with a broader image re-export workflow, then verify the exact copy before sharing.",
+    intro: "Windows can display some image properties, and certain file types expose a Remove Properties and Personal Information option. These controls are useful, but they do not necessarily cover every metadata family or every image format.",
+    toolPath: "/metadata-cleaner",
+    sections: [
+      ["View image details in Windows", ["In File Explorer, right-click an image and open Properties, then select the Details tab. Windows may show fields such as camera model, dimensions, date taken and other properties when they are available.", "The fields shown depend on the file format and metadata Windows can read. An empty or short list does not prove that the image contains no other metadata."]],
+      ["Understand the Remove Properties option", ["On supported files, the Details tab may offer Remove Properties and Personal Information. Windows can provide options to create a copy with selected properties removed or remove selected properties from the file.", "The available controls vary by file type and Windows version. They should not be treated as a guarantee that all EXIF, GPS, IPTC, XMP or application-specific data has been removed."]],
+      ["Create a separate clean image copy", ["For a browser-based workflow, select a supported JPEG, PNG or WebP image in CleanExif's Metadata Cleaner. Review the readable fields, then create a separate re-encoded copy if you want to remove common embedded metadata.", "The source image is not overwritten. The export may differ in file size and, for lossy formats, image quality can change slightly."]],
+      ["Verify before sharing", ["Inspect the downloaded output—not only the original—with a metadata reader. For sensitive material, compare the result with another reputable tool and review the visible image for identifying details.", "CleanExif checks readable metadata after export, but that check is not a forensic certification of every possible hidden or proprietary data structure. Keep an untouched original when capture information matters."]]
+    ]
+  },
+  {
+    slug: "photo-metadata-vs-exif-difference",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "Photo Metadata vs EXIF: What Is the Difference?",
+    category: "Photo Metadata",
+    readTime: "6 min read",
+    description: "Learn how EXIF fits into the wider set of information an image file may contain, including IPTC, XMP and other metadata.",
+    intro: "EXIF is one type of image metadata, not a synonym for every detail stored in a photo. Understanding the difference helps you choose the right inspection and privacy workflow.",
+    toolPath: "/privacy-scanner",
+    sections: [
+      ["What is image metadata?", ["Image metadata is information stored alongside an image's pixel data. Depending on the file and the software that created it, metadata may describe capture settings, location, authorship, editing history, color handling or other properties.", "Some metadata is useful for organizing and editing a photo. Other fields may disclose details you would rather not share publicly."]],
+      ["EXIF is one metadata family", ["EXIF commonly stores camera make and model, lens information, exposure settings, capture date and time, orientation and sometimes GPS coordinates.", "Not every photo contains all of these fields. A phone, camera, editing app or export setting may add, rewrite or remove different EXIF values."]],
+      ["What are IPTC and XMP?", ["IPTC fields are often used for captions, creator information, copyright and editorial descriptions. XMP is a flexible metadata framework used by many creative applications to store descriptive and workflow information.", "A file may contain EXIF, IPTC and XMP together, only one of them, or none of the fields a particular reader supports. Applications can also store proprietary information."]],
+      ["How to inspect the different fields", ["Use an image metadata reader that checks more than one metadata family. CleanExif's Privacy Scanner and Metadata Cleaner display the supported readable fields they detect in JPEG, PNG and WebP images.", "If a field is not shown, that means the current parser did not return it; it does not establish that every possible metadata structure is absent."]],
+      ["Choose whether to preserve or remove metadata", ["Photographers may want to preserve capture settings and authorship information. Before publishing a sensitive image, you may prefer to create a separate copy without common embedded metadata.", "Keep an untouched original when its capture details matter, and independently inspect any exported copy before relying on it for a sensitive purpose."]]
+    ]
+  }
 ];
 
 function BlogPage({ slug }: { slug?: string }) {
@@ -471,7 +524,7 @@ function BlogPage({ slug }: { slug?: string }) {
       <a className="blog-back" href="/blog">← All articles</a>
       {article ? <article className="blog-article">
         <span className="eyebrow">CLEANEXIF GUIDES · UPDATED {modifiedDate}</span>
-        <div className="blog-article-cover"><img src={article.image} alt={article.title} /></div>
+        {article.image && <div className="blog-article-cover"><img src={article.image} alt={article.title} /></div>}
         <h1>{article.title}</h1>
         <div className="blog-article-meta"><span>{article.category}</span><span>{article.readTime}</span><span>CleanExif Guide</span></div>
         <p className="blog-lead">{article.intro}</p>
@@ -489,10 +542,10 @@ function BlogPage({ slug }: { slug?: string }) {
           <img src="/blog/cleanexif-workflow.svg" alt="CleanExif image workflow illustration" />
         </section>
         <section className="blog-featured"><div className="blog-section-heading"><div><span className="eyebrow">START HERE</span><h2>Featured Guides</h2></div><span>Built around the tools on CleanExif</span></div>
-          <div className="blog-featured-grid">{blogArticles.slice(-3).reverse().map((item)=><article className="blog-card blog-featured-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
+          <div className="blog-featured-grid">{blogArticles.slice(-3).reverse().map((item)=><article className={"blog-card blog-featured-card" + (!item.image ? " blog-card-no-image" : "")} key={item.slug}>{item.image && <a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a>}<div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
         </section>
         <section className="blog-all-guides"><div className="blog-section-heading"><div><span className="eyebrow">THE LIBRARY</span><h2>All CleanExif Guides</h2></div><span>{blogArticles.length} practical articles</span></div>
-          <div className="blog-grid">{blogArticles.map((item,index)=><article className="blog-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-number">GUIDE 0{index+1} · {item.category}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read article <ArrowRight size={14}/></a></div></article>)}</div>
+          <div className="blog-grid">{blogArticles.map((item,index)=><article className={"blog-card" + (!item.image ? " blog-card-no-image" : "")} key={item.slug}>{item.image && <a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a>}<div className="blog-card-copy"><span className="blog-card-number">GUIDE 0{index+1} · {item.category}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read article <ArrowRight size={14}/></a></div></article>)}</div>
         </section>
       </>}
     </main>
