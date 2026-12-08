@@ -215,7 +215,7 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   }
   const staticContent = renderStaticToolContent(route);
   if (staticContent) {
-    html = html.replace(/<div id=["']root["']><\\/div>/i, '<div id="root">' + staticContent + "</div>");
+    html = html.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + staticContent + "</div>");
   }
   return html;
 }
