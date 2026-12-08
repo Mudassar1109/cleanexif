@@ -10,7 +10,7 @@ Privacy-conscious image metadata inspector, cleaner and watermark tool.
 - `exifr` for reading supported image metadata
 - Browser Canvas API for local image re-encoding
 - `jszip` for batch downloads
-- The current frontend does not load a Google AdSense script or analytics tracker; verify the active shell and routes before adding advertising or analytics
+- Google AdSense Auto ads are enabled through the site shell; advertising and cookie disclosures are maintained in the Privacy and Cookie policies. No analytics tracker is currently configured.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ npm run preview
 
 ## Privacy and processing model
 
-Selected image files are decoded, inspected, re-encoded and verified in the user's browser. The image-processing workflow does not intentionally upload selected photo files to CleanExif application servers. This does not mean the website has no backend: Supabase is used for authentication and account/plan/usage functionality. The current site shell loads Google Fonts and the video converter may load its WebAssembly engine from jsDelivr. Vercel hosts the site and Supabase provides authentication and account services. These providers may process standard connection or browser information under their own policies. The current frontend does not load Google AdSense advertisements or analytics trackers.
+Selected image files are decoded, inspected, re-encoded and verified in the user's browser. The image-processing workflow does not intentionally upload selected photo files to CleanExif application servers. This does not mean the website has no backend: Supabase is used for authentication and account/plan/usage functionality. The current site shell loads Google Fonts and the video converter may load its WebAssembly engine from jsDelivr. Vercel hosts the site and Supabase provides authentication and account services. These providers may process standard connection or browser information under their own policies. The site shell loads Google AdSense for Auto ads. Google and its advertising partners may use cookies or similar technologies for ad delivery, measurement and personalization where permitted by the user's region and consent choices. The Privacy and Cookie policies describe this integration. No analytics tracker is currently configured.
 
 Avoid describing the entire website as tracker-free or backend-free. Any public privacy statement should accurately disclose the active third-party scripts and account services.
 
