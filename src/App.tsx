@@ -480,7 +480,7 @@ function BlogPage({ slug }: { slug?: string }) {
           {paragraphs.map((paragraph: string) => <p key={paragraph}>{paragraph}</p>)}
           {bullets && <ul>{bullets.map((item: string) => <li key={item}>{item}</li>)}</ul>}
         </section>)}</div>
-        {"sources" in article && article.sources?.length > 0 && <section className="blog-sources"><h2>Official references</h2><ul>{article.sources.map(([label, url]: [string, string]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul></section>}
+        {"sources" in article && Array.isArray(article.sources) && article.sources.length > 0 && <section className="blog-sources"><h2>Official references</h2><ul>{article.sources.map((source: string[]) => { const [label, url] = source; return <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a></li>; })}</ul></section>}
 <div className="blog-cta"><h2>Inspect and clean your photos</h2><p>Check readable metadata and create a fresh copy of supported images in your browser.</p><a className="button button-primary" href={"toolPath" in article ? article.toolPath : "/"}>{"toolPath" in article ? "Open the relevant CleanExif tool →" : "Open the free tool →"}</a></div>
         <section className="blog-related"><h2>Related guides</h2><div className="blog-related-grid">{related.map(item => <a className="blog-related-card" href={"/blog/" + item.slug} key={item.slug}><b>{item.title}</b><span>Read guide →</span></a>)}</div></section>
 </article> : slug ? <section className="blog-not-found"><h1>Article not found</h1><p>This page may have moved or the address may be incorrect.</p><a className="button button-primary" href="/blog">Browse all guides</a></section> : <>
