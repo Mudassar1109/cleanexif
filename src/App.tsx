@@ -581,7 +581,11 @@ function BlogPage({ slug }: { slug?: string }) {
     "does-instagram-remove-exif-data": ["what-is-exif-data-in-photos", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
     "what-is-exif-data-in-photos": ["inspect-photo-metadata-online", "does-instagram-remove-exif-data", "remove-gps-location-from-photos"],
     "how-to-remove-location-data-from-iphone-photos": ["remove-gps-location-from-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"],
-    "remove-photo-metadata-on-android": ["remove-gps-location-from-photos", "remove-exif-data-from-jpg-png-webp", "what-is-exif-data-in-photos"]
+    "remove-photo-metadata-on-android": ["remove-gps-location-from-photos", "remove-exif-data-from-jpg-png-webp", "what-is-exif-data-in-photos"],
+    "how-to-scan-photo-metadata-for-privacy": ["inspect-photo-metadata-online", "photo-metadata-vs-exif-difference", "remove-exif-data-from-jpg-png-webp"],
+    "how-to-edit-exif-metadata-in-jpeg": ["photo-metadata-vs-exif-difference", "inspect-photo-metadata-online", "remove-photo-metadata-on-windows"],
+    "convert-jpg-png-webp-image-formats-online": ["reduce-image-file-size-online", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
+    "reduce-image-file-size-online": ["convert-jpg-png-webp-image-formats-online", "add-watermark-to-photos-online", "cleanexif-image-privacy-workflow"]
   };
   const related = article ? (relatedArticleSlugs[article.slug] ?? [])
     .map(relatedSlug => blogArticles.find(item => item.slug === relatedSlug))
