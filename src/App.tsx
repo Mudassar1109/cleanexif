@@ -645,60 +645,114 @@ function BlogPage({ slug }: { slug?: string }) {
 
 
 function DemoPage() {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [finished, setFinished] = useState(false);
-  const steps = [
-    { title: "A photo can carry hidden details", description: "This synthetic sample contains example camera, capture-time and GPS metadata. Nothing here comes from a real person or device.", action: "Inspecting sample photo", detail: "Sample loaded · 1200 × 800 · JPEG" },
-    { title: "Inspect the metadata", description: "CleanExif reads supported metadata locally in your browser, so you can see what may be shared with an image.", action: "Reading image metadata", detail: "Camera: CleanExif Demo Camera · Model: CE-X1 Synthetic · Date: 26 Nov 2026 · GPS: 31.5204° N, 74.3587° E" },
-    { title: "Spot the location disclosure", description: "Location tags can reveal where a photo was captured. This sample uses fictional coordinates around Lahore only for demonstration.", action: "GPS location detected", detail: "31.5204° N, 74.3587° E · Synthetic demo coordinates" },
-    { title: "Remove supported metadata", description: "The image is re-encoded in your browser to create a clean copy. The original sample remains unchanged.", action: "Re-encoding image locally", detail: "EXIF · GPS · IPTC · XMP — supported metadata removed" },
-    { title: "Verify the clean copy", description: "CleanExif re-reads the exported copy to check for readable privacy-related metadata fields.", action: "Verification complete", detail: "0 readable privacy metadata fields detected in this demo copy" }
-  ];
-  useEffect(() => {
-    if (!playing || finished) return;
-    const timer = window.setTimeout(() => {
-      setStep(current => {
-        if (current >= steps.length - 1) { setPlaying(false); setFinished(true); return current; }
-        return current + 1;
-      });
-    }, 3400);
-    return () => window.clearTimeout(timer);
-  }, [playing, finished, step]);
-  const restart = () => { setStep(0); setFinished(false); setPlaying(true); };
-  const goNext = () => { if (step >= steps.length - 1) { setFinished(true); setPlaying(false); } else setStep(value => value + 1); };
-  const current = steps[step];
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [metadata, setMetadata] = useState<Meta | null>(null);
+  const [cleaned, setCleaned] = useState<Blob | null>(null);
+  const [cleanedUrl, setCleanedUrl] = useState("");
+  const [verification, setVerification] = useState<{ metadata: Meta | null; error: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+    if (cleanedUrl) URL.revokeObjectURL(cleanedUrl);
+  }, [preview, cleanedUrl]);
+  const loadFile = async (selected: File) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(selected.type)) {
+      setError("Choose a JPG, PNG or WebP image. Other formats are not supported in this demo.");
+      return;
+    }
+    if (selected.size > 25 * 1024 * 1024) {
+      setError("This demo accepts images up to 25 MB.");
+      return;
+    }
+    setError(""); setNotice(""); setCleaned(null); setVerification(null); setMetadata(null);
+    const nextUrl = URL.createObjectURL(selected);
+    setPreview(previous => { if (previous) URL.revokeObjectURL(previous); return nextUrl; });
+    setFile(selected);
+    try {
+      setStage("Reading the selected image and embedded metadata");
+      const [meta, bitmap] = await Promise.all([
+        readMetadata(selected),
+        createImageBitmap(selected, { imageOrientation: "from-image" })
+      ]);
+      setMetadata(meta);
+      setDimensions({ width: bitmap.width, height: bitmap.height });
+      bitmap.close();
+      setNotice("Real image loaded. The metadata below was read from this file in your browser.");
+    } catch {
+      setError("The image preview loaded, but its metadata could not be read. Try another supported image.");
+    } finally { setStage(""); }
+  };
+  const cleanSelected = async () => {
+    if (!file || busy) return;
+    setBusy(true); setError(""); setNotice(""); setStage("Decoding image");
+    try {
+      const output = await cleanImage(file, setStage);
+      setStage("Checking the exported image");
+      const checked = await verifyMetadata(output);
+      const url = URL.createObjectURL(output);
+      setCleaned(output);
+      setCleanedUrl(previous => { if (previous) URL.revokeObjectURL(previous); return url; });
+      setVerification(checked);
+      setNotice("A fresh copy was created in your browser. Download it to keep the result.");
+      setStage("Complete");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not clean this image.");
+    } finally { setBusy(false); setStage(""); }
+  };
+  const downloadCleaned = () => {
+    if (!cleaned || !cleanedUrl || !file) return;
+    const anchor = document.createElement("a");
+    anchor.href = cleanedUrl;
+    anchor.download = "clean-" + file.name.replace(/\\.[^.]+$/, "") + (file.name.match(/\\.[^.]+$/)?.[0] ?? "");
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    setNotice("Download started. Check your browser downloads.");
+  };
+  const groups = getMetaCategories(metadata);
+  const metadataCount = flattenMetadata(metadata ?? {}).length;
+  const cleanCount = verification?.metadata ? flattenMetadata(verification.metadata).length : 0;
+  const gpsRows = flattenMetadata(metadata ?? {}).filter(([key]) => /GPS|Latitude|Longitude|Position/i.test(key));
   return <div className="demo-page">
     <SiteHeader />
     <main className="demo-main">
-      <div className="demo-intro"><span className="demo-label"><span className="demo-live-dot" /> INTERACTIVE WALKTHROUGH</span><br/><span className="eyebrow">SEE HOW IT WORKS</span><h1>CleanExif, <span>in action.</span></h1><p>A guided, animated walkthrough using a synthetic sample photo. No upload, account or real personal data required.</p></div>
-      <section className="demo-stage" aria-label="Animated CleanExif walkthrough">
-        <div className="demo-stage-top"><span><span className="demo-live-dot" /> LIVE PRODUCT WALKTHROUGH</span><span>STEP 0{step + 1} / 0{steps.length}</span></div>
-        <div className="demo-stage-body">
-          <div className="demo-photo-wrap"><div className="demo-photo"><div className="demo-photo-sun" /><div className="demo-photo-hill hill-one" /><div className="demo-photo-hill hill-two" /><div className="demo-photo-caption">CLEANEXIF SAMPLE</div></div><div className={"demo-scan-line scan-step-" + step} /></div>
-          <div className="demo-console"><div className="demo-console-head"><span className="demo-console-icon"><ShieldCheck size={19}/></span><div><b>Privacy inspection</b><small>All processing stays in this demo experience</small></div><span className="demo-status">{finished ? "Verified" : "Running"}</span></div>
-            <h2 key={current.title}>{current.title}</h2><p>{current.description}</p>
-            <div className="demo-progress"><span style={{width: ((step + 1) / steps.length * 100) + "%"}} /></div>
-            <div className="demo-log"><span className="demo-log-dot"/><div><b>{current.action}</b><small>{current.detail}</small></div></div>
-            <div className="demo-metadata-grid">
-              <div className={step >= 1 ? "revealed" : ""}><Camera size={16}/><span>Camera</span><b>{step >= 1 ? "CE-X1" : "Waiting"}</b></div>
-              <div className={step >= 1 ? "revealed" : ""}><Fingerprint size={16}/><span>Date & time</span><b>{step >= 1 ? "26 Nov 2026" : "Waiting"}</b></div>
-              <div className={step >= 2 ? "revealed warning" : ""}><MapPin size={16}/><span>GPS location</span><b>{step >= 2 ? (step >= 3 ? "Removed" : "Detected") : "Waiting"}</b></div>
-              <div className={step >= 4 ? "revealed success" : ""}><CheckCircle2 size={16}/><span>Verification</span><b>{step >= 4 ? "0 fields left" : "Pending"}</b></div>
+      <div className="demo-intro"><span className="demo-label"><span className="demo-live-dot" /> REAL IMAGE WALKTHROUGH</span><br/><span className="eyebrow">LIVE, IN-BROWSER DEMONSTRATION</span><h1>CleanExif, <span>in action.</span></h1><p>Choose an image and inspect its actual embedded metadata. Clean a copy, verify the result and download it. Nothing is uploaded for processing.</p></div>
+      <section className="demo-stage demo-real-stage" aria-label="Live image metadata and cleaning demo">
+        <div className="demo-stage-top"><span><span className="demo-live-dot" /> YOUR IMAGE · LOCAL PROCESSING</span><span>{file ? "IMAGE LOADED" : "WAITING FOR IMAGE"}</span></div>
+        <div className="demo-real-upload">
+          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={event => { const selected = event.target.files?.[0]; if (selected) void loadFile(selected); event.currentTarget.value = ""; }} />
+          {!file ? <div className="demo-real-empty"><span className="demo-console-icon"><ImageIcon size={24}/></span><h2>Start with your own photo</h2><p>Use a real JPG, PNG or WebP file. CleanExif reads the metadata embedded in that exact image.</p><button className="button button-primary" onClick={() => inputRef.current?.click()}><UploadCloud size={17}/> Choose an image</button><small>Maximum 25 MB · JPG, PNG, WebP · No account required for this demo</small></div> :
+          <div className="demo-real-grid">
+            <div className="demo-real-preview"><img src={cleanedUrl || preview} alt={cleaned ? "Cleaned image preview" : "Selected original image preview"}/><div><b>{cleaned ? "Cleaned copy" : file.name}</b><span>{dimensions.width} × {dimensions.height} px · {formatBytes(cleaned?.size ?? file.size)}</span></div><button className="button button-secondary" onClick={() => inputRef.current?.click()} disabled={busy}>Choose another</button></div>
+            <div className="demo-real-inspector">
+              <div className="demo-console-head"><span className="demo-console-icon"><ShieldCheck size={19}/></span><div><b>Actual metadata inspection</b><small>Read from the selected file · processed locally</small></div><span className="demo-status">{cleaned ? "Cleaned" : "Inspected"}</span></div>
+              <h2>{cleaned ? "Your clean copy is ready" : "What this image really contains"}</h2>
+              <p>{metadataCount ? metadataCount + " readable metadata values found in the original file." : "No readable embedded metadata was found in this file. This is a real scan result, not sample data."}</p>
+              <div className="demo-real-stats"><div><span>File size</span><b>{formatBytes(file.size)}</b></div><div><span>Dimensions</span><b>{dimensions.width} × {dimensions.height}</b></div><div><span>Metadata fields</span><b>{metadataCount}</b></div><div><span>GPS fields</span><b>{gpsRows.length}</b></div></div>
+              {gpsRows.length > 0 && <div className="demo-log demo-real-gps"><MapPin size={17}/><div><b>Location information found</b><small>{gpsRows.slice(0,4).map(([key,value]) => labelMetadataKey(key)+": "+displayValue(value)).join(" · ")}</small></div></div>}
+              <div className="demo-real-actions">{!cleaned ? <button className="button button-primary" onClick={() => void cleanSelected()} disabled={busy}>{busy ? <><RefreshCw className="spin" size={16}/> {stage || "Processing…"}</> : <><ShieldCheck size={17}/> Remove supported metadata</>}</button> : <button className="button button-primary" onClick={downloadCleaned}><Download size={17}/> Download clean image</button>}</div>
+              {verification && <div className={"demo-log demo-real-verification" + (verification.error || cleanCount ? " verification-warning" : "")}><CheckCircle2 size={17}/><div><b>{verification.error ? "Verification unavailable" : cleanCount ? "Some readable fields remain" : "No readable privacy metadata detected"}</b><small>{verification.error ? "The clean copy was created, but automatic verification could not finish." : cleanCount ? cleanCount + " readable privacy metadata values remain in the exported copy. Review before sharing." : "The exported image was re-read in your browser. This is not a forensic sanitization guarantee."}</small></div></div>}
             </div>
-          </div>
+          </div>}
         </div>
-        <div className="demo-controls"><div className="demo-timeline">{steps.map((item,index)=><button key={item.title} className={index===step?"active":index<step?"done":""} onClick={()=>{setStep(index);setFinished(false);setPlaying(false);}} aria-label={"Go to step "+(index+1)}><span/>{index+1}</button>)}</div>
-          <div className="demo-control-buttons"><button className="button button-secondary" onClick={restart}><RefreshCw size={16}/> Restart</button><button className="button button-primary" onClick={()=>{if(finished)restart();else if(playing)setPlaying(false);else setPlaying(true);}}>{playing ? "Pause walkthrough" : finished ? "Play again" : "Resume"} <ArrowRight size={16}/></button><button className="button button-secondary" onClick={goNext} disabled={finished}>Next step</button></div>
-        </div>
+        {file && <div className="demo-real-metadata"><div className="demo-section-title"><div><span className="eyebrow">SOURCE FILE DATA</span><h2>Metadata found in this image</h2></div><span>{metadataCount} readable values</span></div>
+          {groups.length ? <div className="demo-real-metadata-grid">{groups.map(group=><section className="metadata-category" key={group.id}><h4>{group.label}<span>{group.rows.length}</span></h4><div className="metadata-table">{group.rows.map(row=><div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></section>)}</div> : <div className="empty-metadata"><Fingerprint size={25}/><b>No readable embedded EXIF fields found</b><span>This file may not contain camera, date, GPS, IPTC or XMP metadata. File properties above are read separately from the browser.</span></div>}
+          {cleaned && <div className="demo-real-diff"><b>Before / after verification</b><span>Original readable privacy fields: {metadataCount}</span><span>Clean copy readable privacy fields: {verification?.error ? "Not verified" : cleanCount}</span><span>Original size: {formatBytes(file.size)} · Clean copy: {formatBytes(cleaned.size)}</span></div>}
+        </div>}
+        {error && <p className="error-text demo-real-message" role="alert">{error}</p>}
+        {notice && <p className="demo-real-message" role="status">{notice}</p>}
       </section>
-      <div className="demo-disclaimer"><ShieldCheck size={17}/><span><b>Demonstration only.</b> Metadata and coordinates are synthetic examples. The walkthrough illustrates the workflow; it does not process or upload a real photo.</span></div>
-      <div className="demo-bottom-link"><a href="/metadata-cleaner#tool">Ready to inspect your own image? Start cleaning <ArrowRight size={16}/></a></div>
+      <div className="demo-disclaimer"><ShieldCheck size={17}/><span><b>Privacy note.</b> The selected image is read and processed in this browser tab. CleanExif does not upload the image for this demo. Metadata removal is limited to supported fields and is not a forensic guarantee.</span></div>
+      <div className="demo-bottom-link"><a href="/metadata-cleaner#tool">Ready to clean more images? Open the full CleanExif tool <ArrowRight size={16}/></a></div>
     </main>
+    <style>{`.demo-real-stage{overflow:hidden}.demo-real-upload{padding:30px}.demo-real-empty{min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}.demo-real-empty h2{margin:0;font-size:25px}.demo-real-empty p{max-width:560px;margin:0;color:#52647c;line-height:1.7}.demo-real-empty small{color:#708198}.demo-real-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.demo-real-preview{display:flex;flex-direction:column;gap:12px}.demo-real-preview img{width:100%;max-height:520px;object-fit:contain;border-radius:16px;background:#edf3fb}.demo-real-preview div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.demo-real-preview span,.demo-real-inspector p{color:#52647c;font-size:13px}.demo-real-inspector h2{font-size:24px;margin:22px 0 8px}.demo-real-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.demo-real-stats div{padding:13px;border:1px solid #e1e9f4;border-radius:12px;background:#f7faff;display:flex;flex-direction:column;gap:6px}.demo-real-stats span{font-size:12px;color:#65778e}.demo-real-stats b{font-size:14px;overflow-wrap:anywhere}.demo-real-gps,.demo-real-verification{margin:14px 0;padding:14px;border-radius:12px;background:#f7faff;border:1px solid #e1e9f4;display:flex;gap:10px;align-items:flex-start}.demo-real-gps small,.demo-real-verification small{display:block;line-height:1.6;margin-top:5px;overflow-wrap:anywhere}.demo-real-actions{margin-top:18px}.demo-real-metadata{padding:24px 30px 30px;border-top:1px solid #e7edf5}.demo-section-title{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.demo-section-title h2{margin:6px 0 0;font-size:22px}.demo-section-title>span{font-size:13px;color:#60738b}.demo-real-metadata-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.demo-real-diff{display:flex;flex-wrap:wrap;gap:10px 20px;padding:15px;margin-top:16px;border-radius:12px;background:#f1f7ff;font-size:13px}.demo-real-diff b{width:100%}.demo-real-message{margin:12px 30px;padding:12px 15px;border-radius:10px;background:#f2f7ff;color:#244c7c}.demo-real-verification.verification-warning{background:#fff9ed;border-color:#f3dfb4}@media(max-width:760px){.demo-real-upload{padding:16px}.demo-real-grid,.demo-real-metadata-grid{grid-template-columns:1fr}.demo-real-metadata{padding:20px 16px}.demo-section-title{align-items:start;flex-direction:column}.demo-real-empty{min-height:300px}.demo-real-inspector h2{font-size:21px}}`}</style>
     <SiteFooter />
   </div>;
 }
-
 
 type RepeatWatermarkSettings = { text: string; opacity: number; size: number; spacing: number; rotation: number; color: "white" | "charcoal" };
 type WatermarkFile = { id: string; file: File; url: string; width: number; height: number; output?: Blob; outputUrl?: string; downloaded?: boolean };
