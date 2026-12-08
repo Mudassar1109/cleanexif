@@ -421,8 +421,7 @@ const blogArticles = [
       ["How to inspect the different fields", ["Use an image metadata reader that checks more than one metadata family. CleanExif's Privacy Scanner and Metadata Cleaner display the supported readable fields they detect in JPEG, PNG and WebP images.", "If a field is not shown, that means the current parser did not return it; it does not establish that every possible metadata structure is absent."]],
       ["Choose whether to preserve or remove metadata", ["Photographers may want to preserve capture settings and authorship information. Before publishing a sensitive image, you may prefer to create a separate copy without common embedded metadata.", "Keep an untouched original when its capture details matter, and independently inspect any exported copy before relying on it for a sensitive purpose."]]
     ]
-  }
-
+  },
   {
     slug: "how-to-scan-photo-metadata-for-privacy",
     publishedDate: "2026-12-08",
