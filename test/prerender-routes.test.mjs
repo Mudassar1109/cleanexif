@@ -13,7 +13,7 @@ const template = '<!doctype html><html><head>' +
   '<link rel="canonical" href="' + SITE_URL + '/" />' +
   '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Old homepage schema"}</script>' +
   '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"name":"Old homepage FAQ question"}]}</script>' +
-  '</head><body></body></html>';
+  '</head><body><div id="root"></div></body></html>';
 test("public plans route gets its own title, description and canonical", () => {
   const route = routeMetadata.find((item) => item.path === "plans");
   const html = renderRouteHtml(template, route);
@@ -102,4 +102,19 @@ test("tool-page navigation does not point at the removed homepage tool-card anch
   assert.ok(privacyTools.includes('href="/tools-guide"'));
   assert.ok(reducer.includes('href="/tools-guide"'));
   assert.doesNotMatch(privacyTools + reducer, /#all-tools/);
+});
+
+test("tool landing pages include crawlable HTML content without JavaScript", () => {
+  for (const path of ["watermark", "privacy-scanner", "metadata-editor"]) {
+    const route = routeMetadata.find((item) => item.path === path);
+    assert.ok(route, "missing route metadata for " + path);
+    const html = renderRouteHtml(template, route);
+    assert.match(html, /<div id="root"><main class="container ce-prerender-content">/);
+    assert.match(html, /<h1>/);
+    assert.match(html, /<h2>/);
+    assert.match(html, /<a href=/);
+    assert.match(html, /Frequently asked questions/);
+    assert.ok(html.includes("application/ld+json"));
+    assert.ok(!html.includes('<div id="root"></div>'));
+  }
 });

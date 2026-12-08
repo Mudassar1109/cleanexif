@@ -62,8 +62,75 @@ const routeFaqs = {
     ["Does every photo contain GPS location?", "No. GPS data is only present when the device or app records it and keeps it in the image file. The tool shows readable GPS fields when the parser finds them."],
     ["Does this remove only GPS data?", "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too."],
     ["Will your original photo be changed?", "No. CleanExif creates a separate output file; your selected original remains unchanged."]
+  ],
+  watermark: [
+    ["Which image formats are supported?", "The Watermark Maker supports JPEG, PNG and WebP images."],
+    ["Can I watermark multiple images?", "Yes. Add supported images within your plan limits, preview them and export the processed files in a ZIP."],
+    ["Can I remove a watermark after export?", "The watermark is drawn into the exported image pixels. Keep an untouched original if you may need an unwatermarked copy."]
+  ],
+  "privacy-scanner": [
+    ["What information can the scanner find?", "It can report parser-readable GPS, camera, date, author, copyright and other metadata fields."],
+    ["Does scanning change my image?", "No. The Privacy Scanner is read-only and does not edit or re-export the selected image."],
+    ["Does an empty scan prove the image has no hidden data?", "No. An empty result only means the parser did not find readable fields in the categories it checks."]
+  ],
+  "metadata-editor": [
+    ["Which formats does the EXIF Editor support?", "The editor currently supports JPEG and JPG images only."],
+    ["Which EXIF fields can I edit?", "You can edit Description, Artist or Author, Copyright and Date & Time."],
+    ["Will my original JPEG be overwritten?", "No. CleanExif creates a separate edited JPEG for download."]
   ]
 };
+
+const staticToolContent = {
+  watermark: {
+    intro: "Add a repeating text watermark to JPEG, PNG and WebP images before sharing or publishing them. Customize the watermark in the interactive editor, preview the result, and export a separate watermarked copy. Image processing happens locally in your browser.",
+    sections: [
+      ["Customize a visible text watermark", "Enter a name, brand or copyright notice, then adjust the text size, opacity, spacing, rotation and colour. The live preview helps you check placement before exporting."],
+      ["Watermark one image or a batch", "Add supported images within the limits shown for your plan. Preview each image, apply the watermark and download individual results or a ZIP containing the processed batch."],
+      ["Keep an original copy", "A watermark is drawn into the exported image pixels. It is not a metadata label and is not designed to be removed after export. Keep an untouched original if you may need an unwatermarked version."],
+      ["Privacy and supported formats", "The editor accepts JPEG, PNG and WebP images. Files are processed in your browser; selected images are not uploaded to CleanExif application servers for watermarking."]
+    ],
+    links: [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Size Reducer", "/image-size-reducer"], ["All tool guides", "/tools-guide"]]
+  },
+  "privacy-scanner": {
+    intro: "Check an image for metadata that the browser's image parser can read before you share it. CleanExif's Image Privacy Scanner is read-only: it reports available GPS, camera, date, author and other metadata fields without changing the selected image.",
+    sections: [
+      ["What information can a privacy scan find?", "Depending on the source file, readable fields may include GPS coordinates, camera and device details, capture date and time, author, copyright and other EXIF, IPTC or XMP values. Not every image contains these fields."],
+      ["How to scan an image", "Choose a JPEG, PNG or WebP image in the scanner. CleanExif reads supported metadata locally in your browser, groups the available fields and highlights findings that may reveal location, device or identity information. You can export a TXT report for review."],
+      ["Understand an empty scan", "If no readable fields are found, that does not prove the file contains no metadata or hidden data. Parser support varies, and proprietary or non-standard structures may not be recognized. For sensitive files, verify the exported or original image with a separate reputable metadata reader."],
+      ["Scanning does not remove metadata", "The scanner does not edit or re-export your image. If you decide to create a cleaner copy, use the Metadata Cleaner or GPS Remover, then inspect the resulting file again."]
+    ],
+    links: [["Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["What is EXIF data?", "/blog/what-is-exif-data-in-photos"]]
+  },
+  "metadata-editor": {
+    intro: "Edit selected EXIF fields in a JPEG image and export a separate edited copy. CleanExif's browser-based editor supports image description, artist or author, copyright and capture date and time, with an optional GPS-removal setting.",
+    sections: [
+      ["Which fields can you edit?", "The editor supports Description, Artist or Author, Copyright, and Date & Time. Capture date and time must use the EXIF format YYYY:MM:DD HH:MM:SS. These controls do not expose every camera-specific EXIF field."],
+      ["JPEG files only", "Choose a JPEG or JPG image to begin. PNG and WebP editing are not supported by this workflow. The editor reads the supported values and lets you update the fields shown in the interface."],
+      ["Optionally remove GPS tags", "When saving, you can enable the available GPS-removal option. Review the settings before exporting because removing location tags is separate from editing description, author, copyright or capture time."],
+      ["Export and verify a separate copy", "CleanExif creates a new edited JPEG in your browser and does not overwrite the selected original. Keep the original as a backup and inspect the exported copy with another metadata reader if the values are important."]
+    ],
+    links: [["Image Privacy Scanner", "/privacy-scanner"], ["GPS Location Remover", "/gps-remover"], ["How to edit EXIF in JPEG", "/blog/how-to-edit-exif-metadata-in-jpeg"]]
+  }
+};
+
+function renderStaticToolContent(route) {
+  const content = staticToolContent[route.path];
+  if (!content || route.noindex) return "";
+  const sections = content.sections.map(([heading, body]) =>
+    "<section><h2>" + escapeHtml(heading) + "</h2><p>" + escapeHtml(body) + "</p></section>"
+  ).join("");
+  const links = content.links.map(([label, href]) =>
+    '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + "</a></li>"
+  ).join("");
+  const faqs = (routeFaqs[route.path] ?? []).map(([question, answer]) =>
+    "<details><summary>" + escapeHtml(question) + "</summary><p>" + escapeHtml(answer) + "</p></details>"
+  ).join("");
+  return '<main class="container ce-prerender-content"><header><p>CleanExif Tool Guide</p><h1>' +
+    escapeHtml(route.title.replace(/ \| CleanExif$/, "")) + "</h1><p>" + escapeHtml(content.intro) +
+    '</p></header>' + sections + '<nav aria-label="Related CleanExif tools and guides"><h2>Related tools and guides</h2><ul>' +
+    links + '</ul></nav>' + (faqs ? '<section aria-label="Frequently asked questions"><h2>Frequently asked questions</h2>' + faqs + "</section>" : "") +
+    "</main>";
+}
 
 function buildRouteStructuredData(route, canonical, siteUrl) {
   const websiteId = siteUrl + "/#website";
@@ -145,6 +212,10 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   if (!route.noindex) {
     const structuredData = JSON.stringify(buildRouteStructuredData(route, canonical, siteUrl));
     html = html.replace("</head>", '  <script type="application/ld+json">' + structuredData + "</script>\n</head>");
+  }
+  const staticContent = renderStaticToolContent(route);
+  if (staticContent) {
+    html = html.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + staticContent + "</div>");
   }
   return html;
 }
