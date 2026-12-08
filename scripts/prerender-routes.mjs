@@ -19,7 +19,7 @@ export const routeMetadata = [
   { path: "metadata-editor", title: "EXIF Metadata Editor for JPEG Images | CleanExif", description: "Edit supported JPEG description, author, copyright and capture-time fields and export a separate copy." },
   { path: "blog", title: "Photo Privacy and EXIF Metadata Guides | CleanExif Blog", description: "Read practical guides about EXIF data, photo metadata, GPS location privacy and safer image sharing." },
   { path: "blog/inspect-photo-metadata-online", title: "How to Inspect Photo Metadata Online | CleanExif", description: "Learn how to inspect readable EXIF, GPS, camera, date and image details in your browser before sharing photos." },
-  { path: "blog/remove-exif-data-from-jpg-png-webp", title: "Remove EXIF Data from JPG, PNG & WebP | CleanExif", description: "Understand how to create a fresh image copy with common embedded metadata removed from supported formats." },
+  { path: "blog/remove-exif-data-from-jpg-png-webp", title: "How to Remove EXIF Data from JPG, PNG and WebP | CleanExif", description: "Understand how to create a fresh image copy with common embedded metadata removed from supported formats." },
   { path: "blog/remove-gps-location-from-photos", title: "How to Remove GPS Location from Photos | CleanExif", description: "Learn where GPS location tags appear in photos and how to create a cleaner copy before sharing." },
   { path: "blog/add-watermark-to-photos-online", title: "How to Add a Watermark to Photos Online | CleanExif", description: "Follow a practical guide to adding repeating text watermarks to images in your browser." },
   { path: "blog/cleanexif-image-privacy-workflow", title: "A Simple Photo Privacy Workflow | CleanExif", description: "Follow an inspect, clean, verify and download workflow for safer image sharing with CleanExif." },
@@ -97,22 +97,22 @@ function buildRouteStructuredData(route, canonical, siteUrl) {
 }
 
 function upsertMeta(html, attribute, key, value) {
-  const expression = new RegExp("<meta\\s+" + attribute + "=\\\"" + key + "\\\"[^>]*>", "i");
+  const expression = new RegExp("<meta\\s+" + attribute + "=\"" + key + "\"[^>]*>", "i");
   const element = '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(value) + '" />';
   if (expression.test(html)) return html.replace(expression, element);
-  return html.replace("</head>", "  " + element + "\\n</head>");
+  return html.replace("</head>", "  " + element + "\n</head>");
 }
 export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   const canonical = siteUrl + "/" + route.path;
   const robots = route.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
-  let html = template.replace(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>[\\s\\S]*?<\\/script>\\s*/gi, "");
+  let html = template.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
   const titleTag = "<title>" + escapeHtml(route.title) + "</title>";
   const titleStart = html.indexOf("<title>");
   const titleEnd = html.indexOf("</title>", titleStart);
   if (titleStart >= 0 && titleEnd >= 0) {
     html = html.slice(0, titleStart) + titleTag + html.slice(titleEnd + 8);
   } else {
-    html = html.replace("</head>", "  " + titleTag + "\\n</head>");
+    html = html.replace("</head>", "  " + titleTag + "\n</head>");
   }
   html = upsertMeta(html, "name", "description", route.description);
   html = upsertMeta(html, "name", "robots", robots);
@@ -129,11 +129,11 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   if (canonicalStart >= 0 && canonicalEnd >= 0) {
     html = html.slice(0, canonicalStart) + canonicalTag + html.slice(canonicalEnd + 1);
   } else {
-    html = html.replace("</head>", "  " + canonicalTag + "\\n</head>");
+    html = html.replace("</head>", "  " + canonicalTag + "\n</head>");
   }
   if (!route.noindex) {
     const structuredData = JSON.stringify(buildRouteStructuredData(route, canonical, siteUrl));
-    html = html.replace("</head>", '  <script type="application/ld+json">' + structuredData + "</script>\\n</head>");
+    html = html.replace("</head>", '  <script type="application/ld+json">' + structuredData + "</script>\n</head>");
   }
   return html;
 }
