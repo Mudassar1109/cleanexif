@@ -58,6 +58,7 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 
 export function SiteHeader(){
  const [categoriesOpen,setCategoriesOpen]=useState(false);
+ const [mobileCategoriesOpen,setMobileCategoriesOpen]=useState(false);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
@@ -73,6 +74,13 @@ export function SiteHeader(){
   return()=>{document.removeEventListener("pointerdown",onPointerDown);document.removeEventListener("keydown",onKeyDown);};
  },[categoriesOpen]);
  const closeCategories=()=>setCategoriesOpen(false);
+ const closeMobileCategories=()=>setMobileCategoriesOpen(false);
+ useEffect(()=>{
+  if(!mobileCategoriesOpen)return;
+  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")closeMobileCategories();};
+  document.addEventListener("keydown",onKeyDown);
+  return()=>document.removeEventListener("keydown",onKeyDown);
+ },[mobileCategoriesOpen]);
  const isActive=(href:string)=>href==="/account"
   ? window.location.pathname.startsWith("/account")
   : href==="/"
@@ -146,7 +154,10 @@ export function SiteHeader(){
  <nav className="ce-bottom-nav" aria-label="Mobile navigation">
    {bottomItem("Home","/",Home)}
    {bottomItem("Metadata","/metadata-cleaner",Eye)}
-   {bottomItem("Reducer","/image-size-reducer",Minimize2)}
+   <button className={"ce-bottom-nav-item ce-bottom-nav-categories"+(mobileCategoriesOpen?" is-active":"")} type="button" aria-label="Categories" aria-haspopup="dialog" aria-expanded={mobileCategoriesOpen} onClick={()=>setMobileCategoriesOpen(open=>!open)}>
+    <span className="ce-bottom-nav-icon"><Grid2X2 size={22} strokeWidth={2}/></span>
+    <span className="ce-bottom-nav-label">Categories</span>
+   </button>
    {bottomItem("Converter","/converter",Repeat2)}
    <div className={"ce-bottom-nav-item ce-bottom-nav-profile"+(isActive("/account")?" is-active":"")}>
     <span className="ce-bottom-nav-icon ce-bottom-nav-account-icon">
@@ -155,6 +166,29 @@ export function SiteHeader(){
     <span className="ce-bottom-nav-label">Profile</span>
    </div>
  </nav>
+ {mobileCategoriesOpen&&<div className="ce-mobile-category-backdrop" role="presentation" onClick={closeMobileCategories}>
+  <section className="ce-mobile-category-sheet" role="dialog" aria-modal="true" aria-label="CleanExif categories" onClick={event=>event.stopPropagation()}>
+   <div className="ce-mobile-category-sheet-head">
+    <div><strong>Categories</strong><small>Explore CleanExif tools</small></div>
+    <button type="button" className="ce-mobile-category-close" aria-label="Close categories" onClick={closeMobileCategories}>×</button>
+   </div>
+   <a className="ce-mobile-category-all" href="/tools-guide" onClick={closeMobileCategories}><Grid2X2 size={18}/> View all tools <ArrowRight size={16}/></a>
+   <div className="ce-mobile-category-groups">
+    {categoryGroups.map(group=>{
+     const GroupIcon=group.icon;
+     return <section className="ce-mobile-category-group" key={group.title}>
+      <div className="ce-mobile-category-group-title"><span><GroupIcon size={18}/></span><div><strong>{group.title}</strong><small>{group.description}</small></div></div>
+      <div className="ce-mobile-category-items">
+       {group.items.map(item=>{
+        const Icon=item.icon;
+        return <a key={item.href} href={item.href} onClick={closeMobileCategories}><span><Icon size={17}/></span><b>{item.label}</b><ArrowRight size={15}/></a>;
+       })}
+      </div>
+     </section>;
+    })}
+   </div>
+  </section>
+ </div>}
  </>;
 }
 
