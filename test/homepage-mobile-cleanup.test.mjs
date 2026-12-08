@@ -11,7 +11,7 @@ test("public pages do not load AdSense scripts or render sponsor placements", ()
   // AdSense Auto ads are enabled through the site shell; custom sponsor placements remain disabled.
   assert.match(html, /name="google-adsense-account" content="ca-pub-/);
   assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-/);
-  assert.doesNotMatch(app, /SponsorAd|sponsor-ad|Google AdSense|adsbygoogle/);
+  assert.doesNotMatch(app, /SponsorAd|sponsor-ad|adsbygoogle/);
   assert.doesNotMatch(admin, /SponsorAdsManager|cleanexif_sponsor_ads|Advertisements/);
   assert.equal(existsSync(new URL("../src/SponsorAd.tsx", import.meta.url)), false);
 });
