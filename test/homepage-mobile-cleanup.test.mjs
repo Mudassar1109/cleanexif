@@ -8,18 +8,19 @@ test("public pages do not load AdSense scripts or render sponsor placements", ()
   const html = read("../index.html");
   const app = read("../src/App.tsx");
   const admin = read("../src/AdminPage.tsx");
-  // The publisher-account meta tag is required for AdSense site association; it does not load or render ads.
+  // AdSense Auto ads are enabled through the site shell; custom sponsor placements remain disabled.
   assert.match(html, /name="google-adsense-account" content="ca-pub-/);
-  assert.doesNotMatch(html, /adsbygoogle|pagead2\.googlesyndication/);
-  assert.doesNotMatch(app, /SponsorAd|sponsor-ad|Google AdSense|adsbygoogle/);
+  assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-/);
+  assert.doesNotMatch(app, /SponsorAd|sponsor-ad|adsbygoogle/);
   assert.doesNotMatch(admin, /SponsorAdsManager|cleanexif_sponsor_ads|Advertisements/);
   assert.equal(existsSync(new URL("../src/SponsorAd.tsx", import.meta.url)), false);
 });
 
-test("privacy and cookie policies no longer describe advertising that is not enabled", () => {
+test("privacy and cookie policies disclose the active AdSense integration", () => {
   const app = read("../src/App.tsx");
-  assert.doesNotMatch(app, /AdSense|advertising partners|personalized advertising|adssettings\.google/);
-  assert.match(app, /does not currently display advertisements or use analytics trackers/);
+  assert.match(app, /CleanExif may display advertising provided by Google AdSense/);
+  assert.match(app, /Google and its advertising partners may use cookies or similar technologies/);
+  assert.match(app, /The site may load Google AdSense to display advertisements/);
 });
 
 test("homepage omits duplicate trust and long education sections", () => {
