@@ -292,6 +292,8 @@ const blogArticles = [
   ,
   {
     slug: "does-instagram-remove-exif-data",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
     title: "Does Instagram Remove EXIF Data from Photos?",
     category: "Social Media Privacy",
     image: "/blog/metadata-inspector.svg",
@@ -308,6 +310,8 @@ const blogArticles = [
   },
   {
     slug: "what-is-exif-data-in-photos",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
     title: "What Is EXIF Data? A Plain-English Guide to Photo Metadata",
     category: "Photo Metadata",
     image: "/blog/metadata-inspector.svg",
@@ -325,6 +329,8 @@ const blogArticles = [
   },
   {
     slug: "how-to-remove-location-data-from-iphone-photos",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
     title: "How to Remove Location Data from iPhone Photos Before Sharing",
     category: "Mobile Privacy",
     image: "/blog/gps-photo-privacy.svg",
@@ -346,7 +352,8 @@ function BlogPage({ slug }: { slug?: string }) {
   const isArticle = Boolean(slug && article);
   const title = article?.title ?? (slug ? "Article not found" : "The CleanExif Blog");
   const description = article?.description ?? (slug ? "This CleanExif article could not be found." : "Practical guides to EXIF data, photo metadata, GPS privacy and safer image sharing.");
-  const publishedDate = "2026-11-26";
+  const publishedDate = article?.publishedDate ?? "2026-11-26";
+  const modifiedDate = article?.modifiedDate ?? publishedDate;
   useEffect(() => {
     const canonical = window.location.origin + window.location.pathname;
     document.title = title + " | CleanExif";
@@ -386,7 +393,7 @@ function BlogPage({ slug }: { slug?: string }) {
         headline: article.title,
         description: article.description,
         datePublished: publishedDate,
-        dateModified: publishedDate,
+        dateModified: modifiedDate,
         author: { "@type": "Organization", name: "CleanExif" },
         publisher: { "@type": "Organization", name: "CleanExif" },
         mainEntityOfPage: canonical
@@ -420,13 +427,25 @@ function BlogPage({ slug }: { slug?: string }) {
       document.getElementById("blog-breadcrumb-schema")?.remove();
     };
   }, [title, description, article, isArticle, slug]);
-  const related = article ? blogArticles.filter(item => item.slug !== article.slug).slice(0, 3) : [];
+  const relatedArticleSlugs: Record<string, string[]> = {
+    "inspect-photo-metadata-online": ["what-is-exif-data-in-photos", "does-instagram-remove-exif-data", "cleanexif-image-privacy-workflow"],
+    "remove-exif-data-from-jpg-png-webp": ["cleanexif-image-privacy-workflow", "what-is-exif-data-in-photos", "does-instagram-remove-exif-data"],
+    "remove-gps-location-from-photos": ["how-to-remove-location-data-from-iphone-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"],
+    "add-watermark-to-photos-online": ["cleanexif-image-privacy-workflow", "inspect-photo-metadata-online", "remove-exif-data-from-jpg-png-webp"],
+    "cleanexif-image-privacy-workflow": ["remove-exif-data-from-jpg-png-webp", "inspect-photo-metadata-online", "remove-gps-location-from-photos"],
+    "does-instagram-remove-exif-data": ["what-is-exif-data-in-photos", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
+    "what-is-exif-data-in-photos": ["inspect-photo-metadata-online", "does-instagram-remove-exif-data", "remove-gps-location-from-photos"],
+    "how-to-remove-location-data-from-iphone-photos": ["remove-gps-location-from-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"]
+  };
+  const related = article ? (relatedArticleSlugs[article.slug] ?? [])
+    .map(relatedSlug => blogArticles.find(item => item.slug === relatedSlug))
+    .filter((item): item is typeof blogArticles[number] => Boolean(item)) : [];
   return <div className="blog-page">
     <SiteHeader />
     <main className="container blog-content">
       <a className="blog-back" href="/blog">← All articles</a>
       {article ? <article className="blog-article">
-        <span className="eyebrow">CLEANEXIF GUIDES · UPDATED NOVEMBER 26, 2026</span>
+        <span className="eyebrow">CLEANEXIF GUIDES · UPDATED {modifiedDate}</span>
         <div className="blog-article-cover"><img src={article.image} alt={article.title} /></div>
         <h1>{article.title}</h1>
         <div className="blog-article-meta"><span>{article.category}</span><span>{article.readTime}</span><span>CleanExif Guide</span></div>
@@ -444,7 +463,7 @@ function BlogPage({ slug }: { slug?: string }) {
           <img src="/blog/cleanexif-workflow.svg" alt="CleanExif image workflow illustration" />
         </section>
         <section className="blog-featured"><div className="blog-section-heading"><div><span className="eyebrow">START HERE</span><h2>Featured Guides</h2></div><span>Built around the tools on CleanExif</span></div>
-          <div className="blog-featured-grid">{blogArticles.slice(0,3).map((item)=><article className="blog-card blog-featured-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
+          <div className="blog-featured-grid">{blogArticles.slice(-3).reverse().map((item)=><article className="blog-card blog-featured-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-category">{item.category} · {item.readTime}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read guide <ArrowRight size={14}/></a></div></article>)}</div>
         </section>
         <section className="blog-all-guides"><div className="blog-section-heading"><div><span className="eyebrow">THE LIBRARY</span><h2>All CleanExif Guides</h2></div><span>{blogArticles.length} practical articles</span></div>
           <div className="blog-grid">{blogArticles.map((item,index)=><article className="blog-card" key={item.slug}><a className="blog-card-image" href={"/blog/"+item.slug}><img src={item.image} alt={item.title}/></a><div className="blog-card-copy"><span className="blog-card-number">GUIDE 0{index+1} · {item.category}</span><h3><a href={"/blog/"+item.slug}>{item.title}</a></h3><p>{item.description}</p><a className="blog-read" href={"/blog/"+item.slug}>Read article <ArrowRight size={14}/></a></div></article>)}</div>
