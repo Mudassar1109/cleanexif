@@ -50,7 +50,6 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
-  const [openHelp, setOpenHelp] = useState<number | null>(0);
   const metadata = usePlanAccess("metadata");
   const watermark = usePlanAccess("watermark");
   const gps = usePlanAccess("gps");
@@ -228,27 +227,86 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
           <div className="account-subscription-foot"><p>Need a higher daily allowance? Compare the available plans or contact us for activation.</p><a href="/plans">View plans <ChevronRight size={16}/></a></div>
         </div>}
         {view==="help"&&<div className="account-help-layout">
-          <div className="account-help-intro"><span className="account-kicker">CLEANEXIF SUPPORT</span><h2>How can we help?</h2><p>Find answers about your account, subscription, image privacy and CleanExif tools.</p></div>
-          <div className="account-help-card"><div className="account-help-card-head"><div><h2>Frequently asked questions</h2><p>Quick answers to common questions.</p></div><span><HelpCircle size={20}/></span></div>
-            <div className="account-help-list">{[
-              ["What is EXIF data?","EXIF (Exchangeable Image File Format) is metadata embedded in many photos. Depending on the camera and app, it can include the device and lens model, capture date and time, exposure settings, orientation and GPS coordinates. Images may also contain IPTC or XMP metadata such as author, copyright, captions and editing details. Not every image contains every field."],
-              ["Does CleanExif upload my photos?","No. CleanExif's image tools process selected media locally in your browser. Your image files are not uploaded to CleanExif application servers for metadata inspection, cleaning, watermarking or compression. Your browser still needs to load the website and its normal account services, but those services do not need your photo file to manage your account or plan."],
-              ["Can I remove GPS location from an image?","Yes. Open GPS Location Remover, select a supported image and export a cleaned copy. The export re-encodes the image and removes common embedded metadata, which can include GPS coordinates as well as camera and capture details. It does not edit your original file. Re-open the exported copy in Metadata Cleaner or another metadata reader to check the result. Parser and format limitations mean no tool can promise removal of every proprietary or non-standard data block."],
-              ["Which image formats are supported?","The Metadata Cleaner, GPS Location Remover, Privacy Scanner, EXIF Metadata Editor, Watermark Maker and Image Size Reducer support JPEG, PNG and WebP images. HEIC, animated GIF and SVG are not supported by these image tools. The Image & Video Converter has its own format selector and supported input/output combinations; choose a file and check the available options in that tool before starting a conversion."],
-              ["Does removing EXIF data affect image quality?","Metadata inspection is read-only and does not change image pixels. Cleaning creates a new image by re-encoding it: PNG export is lossless, while JPEG and WebP re-encoding can cause a small visual or file-size difference depending on the source and export settings. Your original file remains unchanged, so keep it if you need an untouched copy."],
-              ["What is the difference between Metadata Cleaner, GPS Remover and Privacy Scanner?","Metadata Cleaner lets you inspect available metadata and create a cleaner image copy. GPS Location Remover focuses on location privacy, while its re-encoded output can also remove other common metadata. Privacy Scanner is read-only: it reports metadata the parser can read and does not edit or export the selected image. Use the scanner to review a file, then use a cleaner tool if you want a separate cleaned copy."],
-              ["What does the EXIF Metadata Editor do?","The EXIF Metadata Editor is intended for editing supported metadata fields in an image. Available fields depend on the file and the editor's current controls. Not every proprietary, embedded or read-only metadata field can be changed. Keep an original copy before making edits and inspect the exported result."],
-              ["How does the Watermark Maker work?","Choose a supported image, enter the text you want to display and adjust the available watermark settings in the editor. Preview the result before exporting. The watermark is drawn into the output image pixels; it is not a removable metadata label. Keep an untouched original if you may need an unwatermarked version."],
-              ["How does the Image Size Reducer work?","Select a supported image and choose the available compression or resize settings. The tool creates a smaller or resized output copy in your browser. The final size depends on the source image, dimensions and export settings; a target size is not guaranteed for every image. Your original remains unchanged."],
-              ["How do image and video conversions work?","Open Image & Video Converter, add your media and choose an output format from the options shown for that input. Not every input format can be converted to every output format, and converting a file to the same format may be unavailable or unnecessary. Video conversion can take longer than image conversion because it depends on file size, duration, browser performance and device resources. Keep the tab open while a conversion is running."],
-              ["How do daily tool and conversion limits work?","Your plan has seven separate daily allowances: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter, and Image Size Reducer. Each tool has its own allowance, so using one tool does not deduct credits from another. Allowances reset daily at midnight Pakistan time (Asia/Karachi) and unused credits do not roll over. Your current remaining credits and limits are shown in Account → Subscription. The limits shown there are the ones that apply to your account."],
-              ["Where can I see my plan, remaining credits and expiry date?","Sign in and open Account → Subscription. The page shows your current plan, each tool's remaining daily allowance and, when one is set, your plan expiry date. If usage or plan information is unavailable, refresh after signing in. If the issue continues, contact support and share the email address on your CleanExif account—never send your password."],
-              ["How can I change or renew my subscription?","Open the Pricing page to compare the available plans. Paid plan activation and changes are handled by CleanExif support. Follow the payment instructions shown on the site, then contact support with your account email and payment reference so the team can verify the request. Do not send card PINs, passwords or one-time verification codes."],
-              ["What happens when my paid plan expires?","Paid access is time-limited. Once the expiry date has passed, paid entitlements are no longer available and your account falls back to the Free plan limits. Open Account → Subscription to review the plan status and expiry date. Contact support if you believe the displayed date or access status is incorrect."],
-              ["How do I create an account or sign in?","Open Get Started or Account. You can create an account with your email and password or continue with Google. If email confirmation is required, open the confirmation message sent to your inbox before signing in. Use the same account each time so your subscription and tool usage stay associated with the correct profile."],
-              ["I forgot my password. How can I reset it?","On the sign-in screen, choose Forgot password and enter the email address linked to your account. You can also sign in, open Account → Settings and request a password reset email. Follow the link in the email. If it does not arrive, check spam or junk and make sure you entered the correct address."],
-              ["I need more help. What should I send to support?","Use the WhatsApp support button on CleanExif. Include the email address associated with your account, the tool or page you were using, a short description of what happened, and the exact error message if one appeared. You can also mention your browser and device. Do not send passwords, one-time codes or private image files; support can usually troubleshoot account and plan issues without seeing your photos."]
-            ].map(([question,answer],index)=><section className={"account-help-item"+(openHelp===index?" open":"")} key={question}><button type="button" onClick={()=>setOpenHelp(openHelp===index?null:index)} aria-expanded={openHelp===index}><span>{question}</span><ChevronRight size={17}/></button>{openHelp===index&&<p>{answer}</p>}</section>)}</div>
+          <div className="account-help-intro"><span className="account-kicker">CLEANEXIF SUPPORT</span><h2>Help &amp; product guide</h2><p>Learn how CleanExif works, understand each tool, manage your account and make informed choices about your image privacy.</p></div>
+          <div className="account-help-card">
+            <div className="account-help-card-head"><div><h2>Using CleanExif</h2><p>Product information and practical guidance for your workflow.</p></div><span><HelpCircle size={20}/></span></div>
+            <div className="account-help-articles">
+              <section className="account-help-article">
+                <h3>Understanding image metadata</h3>
+                <p>EXIF (Exchangeable Image File Format) is information embedded in many digital photos. Depending on the camera or app, it can include the camera and lens model, capture date and time, exposure settings, image orientation and GPS coordinates. Images may also contain IPTC or XMP information such as author, copyright, captions and editing details. The available fields vary by image, and not every file contains every type of metadata.</p>
+                <p>Metadata can be useful for organizing and documenting photographs, but it may also reveal information you do not intend to share. Review an image before publishing it whenever location, device or personal details matter.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Private, browser-based image processing</h3>
+                <p>CleanExif's image tools process selected media locally in your browser. Your image files are not uploaded to CleanExif application servers for metadata inspection, cleaning, watermarking or compression. The website still loads its normal pages and account services, but those services do not need your photo file to manage your profile or plan.</p>
+                <p>Because processing takes place on your device, available memory, browser capabilities and device performance can affect how quickly larger files are handled. Keep the page open while a task is running.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Metadata Cleaner, GPS Location Remover and Privacy Scanner</h3>
+                <p>Metadata Cleaner lets you inspect the metadata available in a selected image and create a cleaner copy. GPS Location Remover focuses on location privacy; its re-encoded output can also remove other common embedded metadata, including camera and capture details. The original file is not edited.</p>
+                <p>Image Privacy Scanner is a read-only inspection tool. It reports metadata that its parser can read and does not edit or export the selected image. You can use the scanner to review a file, then open a cleaning tool if you want to create a separate copy.</p>
+                <p>To check a cleaned result, open the exported copy in Metadata Cleaner or another metadata reader. Parser and format limitations mean that no tool can guarantee removal of every proprietary or non-standard data block.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Supported image formats and image quality</h3>
+                <p>Metadata Cleaner, GPS Location Remover, Privacy Scanner, EXIF Metadata Editor, Watermark Maker and Image Size Reducer support JPEG, PNG and WebP images. HEIC, animated GIF and SVG are not supported by these image tools. Image &amp; Video Converter has its own format selector and supported input/output combinations; choose a file and review the options shown by the converter before starting.</p>
+                <p>Metadata inspection is read-only and does not change image pixels. Cleaning creates a new image by re-encoding it. PNG export is lossless, while JPEG and WebP re-encoding can cause a small visual or file-size difference depending on the source and export settings. Your original file remains unchanged, so keep it if you need an untouched copy.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Editing metadata and adding watermarks</h3>
+                <p>EXIF Metadata Editor is intended for editing supported metadata fields. The available fields depend on the selected file and the editor's current controls. Some proprietary, embedded or read-only metadata cannot be changed. Keep an original copy and inspect the exported result after editing.</p>
+                <p>Watermark Maker lets you choose a supported image, enter text and adjust the available watermark settings. Preview the result before exporting. The watermark is drawn into the output image pixels; it is not a removable metadata label. Keep an untouched original if you may need an unwatermarked version.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Reducing image size</h3>
+                <p>Image Size Reducer creates a smaller or resized output copy in your browser. Select an image and choose the available compression or resize settings. The final file size depends on the source image, dimensions and export settings, so a specific target size cannot be guaranteed for every image. Your original remains unchanged.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Image and video conversion</h3>
+                <p>Open Image &amp; Video Converter, add your media and choose an output format from the options shown for that input. Not every input format can be converted to every output format, and converting a file to the same format may be unavailable or unnecessary.</p>
+                <p>Video conversion can take longer than image conversion because processing time depends on file size, duration, browser performance and device resources. Keep the browser tab open while conversion is running. If an output option is not offered for a selected file, that input/output combination is not currently available.</p>
+              </section>
+            </div>
+          </div>
+          <div className="account-help-card">
+            <div className="account-help-card-head"><div><h2>Account &amp; subscription guide</h2><p>Manage your profile, plan access and daily tool allowances.</p></div><span><CreditCard size={20}/></span></div>
+            <div className="account-help-articles">
+              <section className="account-help-article">
+                <h3>Creating an account and signing in</h3>
+                <p>Open Get Started or Account to create an account with your email address and password, or continue with Google. If email confirmation is required, open the confirmation message sent to your inbox before signing in. Use the same account each time so your subscription and tool usage remain associated with the correct profile.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Daily tool allowances and credits</h3>
+                <p>Your plan has seven separate daily allowances: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image &amp; Video Converter, and Image Size Reducer. Each tool has its own allowance, so using one tool does not deduct credits from another.</p>
+                <p>Allowances reset daily at midnight Pakistan time (Asia/Karachi), and unused credits do not roll over. Your current remaining credits and limits are shown in Account → Subscription. The limits displayed there are the ones that apply to your account.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Checking your plan, credits and expiry</h3>
+                <p>Sign in and open Account → Subscription. This page displays your current plan, the remaining daily allowance for each tool and, when one is set, your plan expiry date. If usage or plan information is unavailable, refresh the page after signing in. If the issue continues, contact support with the email address associated with your CleanExif account. Never share your password.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Changing or renewing a subscription</h3>
+                <p>Open the Pricing page to compare the available plans. Paid plan activation and changes are handled by CleanExif support. Follow the payment instructions shown on the website, then contact support with your account email and payment reference so the team can verify your request. Do not send card PINs, passwords or one-time verification codes.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>What happens when a paid plan expires</h3>
+                <p>Paid access is time-limited. Once the expiry date has passed, paid entitlements are no longer available and your account returns to the Free plan limits. Open Account → Subscription to review the plan status and expiry date. Contact support if you believe the displayed date or access status is incorrect.</p>
+              </section>
+              <section className="account-help-article">
+                <h3>Changing or recovering your password</h3>
+                <p>On the sign-in screen, select Forgot password and enter the email address linked to your account. You can also sign in, open Account → Settings and request a password reset email. Follow the link in the email to continue. If it does not arrive, check your spam or junk folder and confirm that you entered the correct email address.</p>
+              </section>
+            </div>
+          </div>
+          <div className="account-help-card">
+            <div className="account-help-card-head"><div><h2>Contact &amp; troubleshooting</h2><p>Information that helps support resolve an issue efficiently.</p></div><span><Mail size={20}/></span></div>
+            <div className="account-help-articles">
+              <section className="account-help-article">
+                <h3>Getting help from CleanExif support</h3>
+                <p>Use the WhatsApp support button on CleanExif to contact the team. Include the email address associated with your account, the tool or page you were using, a short description of the issue and the exact error message if one appeared. You can also mention your browser and device to help with troubleshooting.</p>
+                <p>For your security, never send passwords, one-time verification codes or card PINs. Do not send private image files; support can usually troubleshoot account and plan issues without seeing your photos.</p>
+              </section>
+            </div>
           </div>
           <div className="account-help-note"><ShieldCheck size={17}/><span><b>Your privacy matters.</b> Image processing stays in your browser; support does not need your image files to troubleshoot account or plan issues.</span></div>
         </div>}
