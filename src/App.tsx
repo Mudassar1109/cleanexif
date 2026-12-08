@@ -78,7 +78,7 @@ const getMetaCategories = (meta: Meta | null) => {
     { id: "other", label: "Other metadata", rows: [] as { key: string; label: string; value: string }[] }
   ];
   if (!meta) return groups;
-  const excluded = /^(?:Thumbnail|MakerNote|UserCommentEncoding|Binary|JFIFThumbnail|ImageData|StripOffsets|StripByteCounts)/i;
+  const excluded = /^(?:Thumbnail|UserCommentEncoding|Binary|JFIFThumbnail|ImageData|StripOffsets|StripByteCounts)/i;
   for (const [key, value] of flattenMetadata(meta)) {
     if (excluded.test(key) || value === undefined || value === null || typeof value === "function") continue;
     const row = { key, label: labelMetadataKey(key), value: displayValue(value) };
