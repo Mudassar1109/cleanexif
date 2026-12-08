@@ -164,7 +164,7 @@ export function SiteFooter(){
    <div className="ce-footer-columns">
     <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/tools-guide">All tools</a><a href="/plans">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
     <section><h3>TOOLS</h3><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Location Remover</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/metadata-editor">EXIF Editor</a><a href="/converter">Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/tools-guide">Tool Guides & Security</a></section>
-    <section><h3>RESOURCES</h3><a href="/privacy">Privacy by design</a><a href="/blog">Photo privacy guides</a><a href="/account?tab=help">Account help</a><a href="/payment">Payment & activation</a></section>
+    <section><h3>RESOURCES</h3><a href="/privacy">Privacy by design</a><a href="/blog">Blog</a><a href="/account?tab=help">Account help</a><a href="/payment">Payment & activation</a></section>
     <section><h3>LEGAL</h3><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></section>
    </div>
    <div className="ce-footer-bottom">
