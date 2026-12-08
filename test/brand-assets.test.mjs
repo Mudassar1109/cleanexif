@@ -13,15 +13,17 @@ test("all shared site headers use the new CleanExif logo asset", () => {
   assert.doesNotMatch(chrome, /cleanexif-logo-v2\.svg/);
 });
 
-test("new favicon and social preview use the updated CleanExif branding", () => {
+test("new favicon and social preview use the production CleanExif domain", () => {
   const html = read("../index.html");
   const favicon = read("../public/favicon.svg");
   const browserIcon = readBytes("../public/favicon.ico");
   assert.match(html, /href="\/favicon\.ico\?v=2"/);
   assert.doesNotMatch(html, /cleanexif-favicon-192\.png/);
   assert.doesNotMatch(html, /rel="apple-touch-icon".*cleanexif-favicon-192/);
-  assert.match(html, /property="og:image" content="https:\/\/cleanexif\.vercel\.app\/cleanexif-logo\.png"/);
-  assert.match(html, /name="twitter:image" content="https:\/\/cleanexif\.vercel\.app\/cleanexif-logo\.png"/);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.cleanexif\.online\/"/);
+  assert.match(html, /property="og:url" content="https:\/\/www\.cleanexif\.online\/"/);
+  assert.match(html, /property="og:image" content="https:\/\/www\.cleanexif\.online\/cleanexif-logo\.png"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/www\.cleanexif\.online\/cleanexif-logo\.png"/);
   assert.match(favicon, /viewBox="0 0 192 192"/);
   assert.match(favicon, /href="\/favicon\.ico\?v=2"/);
   assert.equal(browserIcon.subarray(0, 4).toString("hex"), "00000100");

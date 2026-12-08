@@ -4,11 +4,13 @@ import { readFileSync, existsSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("public pages no longer load AdSense or render sponsor placements", () => {
+test("public pages do not load AdSense scripts or render sponsor placements", () => {
   const html = read("../index.html");
   const app = read("../src/App.tsx");
   const admin = read("../src/AdminPage.tsx");
-  assert.doesNotMatch(html, /adsbygoogle|google-adsense-account|pagead2\.googlesyndication/);
+  // The publisher-account meta tag is required for AdSense site association; it does not load or render ads.
+  assert.match(html, /name="google-adsense-account" content="ca-pub-/);
+  assert.doesNotMatch(html, /adsbygoogle|pagead2\.googlesyndication/);
   assert.doesNotMatch(app, /SponsorAd|sponsor-ad|Google AdSense|adsbygoogle/);
   assert.doesNotMatch(admin, /SponsorAdsManager|cleanexif_sponsor_ads|Advertisements/);
   assert.equal(existsSync(new URL("../src/SponsorAd.tsx", import.meta.url)), false);
