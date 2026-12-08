@@ -307,3 +307,17 @@
     width: calc(100vw - 20px) !important;
   }
 }
+
+
+/* Help Center article layout: readable heading-and-paragraph documentation. */
+.account-help-articles{display:grid;gap:0}
+.account-help-article{padding:20px 0;border-top:1px solid #edf1f6}
+.account-help-article:first-child{border-top:0;padding-top:8px}
+.account-help-article h3{margin:0 0 9px;color:#172b48;font:750 14px/1.45 Inter,sans-serif;letter-spacing:-.15px}
+.account-help-article p{margin:0 0 10px;color:#667991;font-size:12px;line-height:1.85}
+.account-help-article p:last-child{margin-bottom:0}
+@media(max-width:560px){
+  .account-help-article{padding:16px 0}
+  .account-help-article h3{font-size:13px}
+  .account-help-article p{font-size:11px;line-height:1.8}
+}
