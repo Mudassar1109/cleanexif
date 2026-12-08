@@ -52,16 +52,18 @@ test("formal legal pages disclose paid plans, Supabase account data and persiste
   assert.match(app, /Supabase Authentication and its database/i);
   assert.match(app, /WhatsApp number/i);
   assert.match(app, /persisted in browser storage/i);
-  assert.match(app, /does not currently display advertisements or use analytics trackers/i);
+  assert.match(app, /CleanExif may display advertising provided by Google AdSense/i);
   assert.match(app, /Last updated: November 30, 2026/);
   assert.match(infoPages, /Account and subscription records/);
 });
 
-test("README no longer claims that AdSense is part of the site shell", () => {
-  assert.doesNotMatch(readme, /Google AdSense script is included in the site shell/i);
-  assert.match(readme, /does not load a Google AdSense script/i);
+test("README accurately documents the active AdSense integration", () => {
+  assert.match(readme, /Google AdSense Auto ads are enabled through the site shell/i);
+  assert.match(readme, /advertising and cookie disclosures are maintained in the Privacy and Cookie policies/i);
+  assert.match(indexHtml, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i);
+  assert.match(app, /CleanExif may display advertising provided by Google AdSense/i);
+  assert.match(app, /The site may load Google AdSense to display advertisements/i);
   assert.match(readme, /202611300001_identity_expiry_privacy_hardening\.sql/);
-  assert.doesNotMatch(indexHtml, /pagead2\.googlesyndication\.com|adsbygoogle\.js/i);
 });
 
 test("prerendered legal metadata matches the current policy pages", () => {
