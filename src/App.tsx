@@ -328,6 +328,30 @@ const blogArticles = [
     ]
   },
   {
+    slug: "remove-photo-metadata-on-android",
+    publishedDate: "2026-12-08",
+    modifiedDate: "2026-12-08",
+    title: "Remove Photo Metadata on Android",
+    category: "Mobile Privacy",
+    image: "/blog/gps-photo-privacy.svg",
+    readTime: "6 min read",
+    description: "Learn what Android's built-in photo tools can remove, where their limits are, and how to check a separate image copy before sharing.",
+    intro: "Android phones and gallery apps do not all handle photo metadata in the same way. Some provide controls for location details, but removing a location field is not the same as removing every metadata field from an image.",
+    toolPath: "/metadata-cleaner",
+    sources: [
+      ["Google Photos Help: Understand, find and edit your photos' locations", "https://support.google.com/photos/answer/6153599?co=GENIE.Platform%3DAndroid&hl=en"],
+      ["Samsung Support: Remove location data from pictures and videos", "https://www.samsung.com/us/support/answer/ANS10002535/"]
+    ],
+    sections: [
+      ["First, understand what you want to remove", ["Photo metadata can include GPS coordinates, capture date and time, camera or device details, and other embedded fields. Android settings and gallery tools may focus only on location information, so check the exact result you need rather than assuming one toggle removes everything."]],
+      ["Check Google Photos' location controls", ["Google Photos can let you edit or remove locations that were estimated by the app or added manually. Google's help documentation notes that a location automatically embedded by the camera cannot be removed through that Google Photos control.", "Also check the sharing options for the specific album, link or conversation. Location-sharing behavior can differ from the metadata embedded in a downloaded original file."]],
+      ["Samsung Gallery may offer a direct location-removal option", ["On supported Galaxy devices, Samsung documents a Gallery workflow: open the picture, choose More options and Details, tap Edit, remove the location field, then save. Menu names and availability can vary by device and software version.", "This is a location-field control. Do not treat it as proof that camera, date, author or every other metadata field has been removed."]],
+      ["Prevent new location tags where possible", ["Review the Camera app's location or location-tag setting on your Android device. The exact menu path depends on the phone manufacturer and software version. Turning this setting off affects future captures; it does not clean metadata already stored in existing photos."]],
+      ["Create and verify a separate clean copy", ["For a broader metadata-cleaning workflow, select the exact JPEG, PNG or WebP image in CleanExif's Metadata Cleaner. Review readable fields, export a separate copy, then inspect that downloaded copy before sharing.", "CleanExif processes selected images locally in your browser. Its export is designed to omit common embedded EXIF, GPS, IPTC and XMP information, but the built-in check is not a forensic guarantee for every possible file structure. Keep your original file as a backup."]],
+      ["A practical Android photo-privacy checklist", ["Check the exact file you plan to send, review GPS and other readable metadata, use the appropriate device-level location controls, and verify the exported copy. Remember that visible landmarks or signs in an image can still reveal a location even when GPS metadata is absent."]]
+    ]
+  },
+  {
     slug: "how-to-remove-location-data-from-iphone-photos",
     publishedDate: "2026-12-08",
     modifiedDate: "2026-12-08",
@@ -435,7 +459,8 @@ function BlogPage({ slug }: { slug?: string }) {
     "cleanexif-image-privacy-workflow": ["remove-exif-data-from-jpg-png-webp", "inspect-photo-metadata-online", "remove-gps-location-from-photos"],
     "does-instagram-remove-exif-data": ["what-is-exif-data-in-photos", "remove-exif-data-from-jpg-png-webp", "cleanexif-image-privacy-workflow"],
     "what-is-exif-data-in-photos": ["inspect-photo-metadata-online", "does-instagram-remove-exif-data", "remove-gps-location-from-photos"],
-    "how-to-remove-location-data-from-iphone-photos": ["remove-gps-location-from-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"]
+    "how-to-remove-location-data-from-iphone-photos": ["remove-gps-location-from-photos", "what-is-exif-data-in-photos", "cleanexif-image-privacy-workflow"],
+    "remove-photo-metadata-on-android": ["remove-gps-location-from-photos", "remove-exif-data-from-jpg-png-webp", "what-is-exif-data-in-photos"]
   };
   const related = article ? (relatedArticleSlugs[article.slug] ?? [])
     .map(relatedSlug => blogArticles.find(item => item.slug === relatedSlug))
@@ -455,6 +480,7 @@ function BlogPage({ slug }: { slug?: string }) {
           {paragraphs.map((paragraph: string) => <p key={paragraph}>{paragraph}</p>)}
           {bullets && <ul>{bullets.map((item: string) => <li key={item}>{item}</li>)}</ul>}
         </section>)}</div>
+        {"sources" in article && Array.isArray(article.sources) && article.sources.length > 0 && <section className="blog-sources"><h2>Official references</h2><ul>{article.sources.map((source: string[]) => { const [label, url] = source; return <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a></li>; })}</ul></section>}
 <div className="blog-cta"><h2>Inspect and clean your photos</h2><p>Check readable metadata and create a fresh copy of supported images in your browser.</p><a className="button button-primary" href={"toolPath" in article ? article.toolPath : "/"}>{"toolPath" in article ? "Open the relevant CleanExif tool →" : "Open the free tool →"}</a></div>
         <section className="blog-related"><h2>Related guides</h2><div className="blog-related-grid">{related.map(item => <a className="blog-related-card" href={"/blog/" + item.slug} key={item.slug}><b>{item.title}</b><span>Read guide →</span></a>)}</div></section>
 </article> : slug ? <section className="blog-not-found"><h1>Article not found</h1><p>This page may have moved or the address may be incorrect.</p><a className="button button-primary" href="/blog">Browse all guides</a></section> : <>
