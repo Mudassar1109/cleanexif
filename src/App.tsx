@@ -230,7 +230,7 @@ const blogArticles = [
   },
   {
     slug: "remove-exif-data-from-jpg-png-webp",
-    title: "How to Remove EXIF Metadata from JPG, PNG and WebP",
+    title: "Remove EXIF Data from JPG, PNG and WebP",
     category: "How To",
     image: "/blog/metadata-removal.svg",
     readTime: "5 min read",
