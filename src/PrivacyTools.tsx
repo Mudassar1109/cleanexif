@@ -261,7 +261,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
       <UploadCloud size={30}/>
       <b>{file?file.name:"Drop your image here or choose a file"}</b>
       <span>{file?bytes(file.size)+" · "+(mimeFor(file)||"Unknown image type"):(mode==="editor"?"JPEG files only · Up to "+limits.maxFileMB+" MB":"Select a JPEG, PNG or WebP image · Up to "+limits.maxFileMB+" MB")}</span>
-      {file&&<img className="privacy-tool-upload-thumb" src={previewUrl} alt={"Selected "+file.name}/ >}
+      {file&&<img className="privacy-tool-upload-thumb" src={previewUrl} alt={"Selected "+file.name} style={{display:"block",width:110,height:110,objectFit:"contain",margin:"12px auto 0",borderRadius:12}}/>}
     </label>
     <input ref={fileInputRef} key={inputKey} id="privacy-tool-file-input" className="privacy-tool-file-input" type="file" accept={mode==="editor"?"image/jpeg,.jpg,.jpeg":"image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"} onChange={onFileChange} disabled={busy||planLoading}/>
     {notice&&!hasResult&&<p className={"privacy-tool-notice is-"+noticeType} role="status" aria-live="polite">{notice}</p>}
