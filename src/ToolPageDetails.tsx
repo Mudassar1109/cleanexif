@@ -2,7 +2,7 @@ import { CheckCircle2, FileImage, ShieldCheck, Sparkles } from "lucide-react";
 import "./tool-page-details.css";
 import "./mobile-first.css";
 
-type ToolDetailsKey = "gps" | "scanner" | "editor" | "watermark";
+type ToolDetailsKey = "cleaner" | "gps" | "scanner" | "editor" | "watermark";
 type ToolDetails = {
   eyebrow: string;
   title: string;
@@ -15,6 +15,25 @@ type ToolDetails = {
 };
 
 const details: Record<ToolDetailsKey, ToolDetails> = {
+  cleaner: {
+    eyebrow: "INSPECT BEFORE YOU SHARE",
+    title: "Inspect and Remove Image Metadata Online",
+    intro: "Review readable EXIF, GPS, camera, date and other metadata in a JPEG, PNG or WebP image. Create a separate re-encoded copy designed to omit common embedded metadata.",
+    features: [
+      { title: "Review readable metadata", text: "Inspect available GPS coordinates, camera and device details, capture dates and other fields returned by the image parser." },
+      { title: "Create a separate clean copy", text: "Re-encode supported image pixels and export a new file. Your selected original is not overwritten." },
+      { title: "Check the exported copy", text: "Review the post-export metadata check and independently inspect sensitive files with another reputable metadata reader." },
+    ],
+    steps: ["Choose a JPEG, PNG or WebP image", "Review the readable metadata fields", "Create, verify and download a separate copy"],
+    formats: "JPEG, JPG, PNG and WebP. Per-file, batch and daily limits depend on your plan and are displayed in the tool.",
+    privacy: "Image inspection and re-encoding run locally in your browser. Selected media is not uploaded to CleanExif application servers for processing. Parser checks are not a forensic guarantee for every proprietary or non-standard data structure.",
+    faqs: [
+      { q: "Which image formats can I clean?", a: "The Metadata Cleaner supports JPEG/JPG, PNG and WebP images. Check the current file-size and batch limits shown in the tool." },
+      { q: "Does CleanExif remove GPS and EXIF data?", a: "The tool re-encodes the image to create a fresh copy designed to omit common embedded EXIF, GPS, IPTC and XMP metadata. Some proprietary or non-standard data may not be recognized." },
+      { q: "Will cleaning overwrite my original image?", a: "No. CleanExif creates a separate output file. Your selected original remains unchanged." },
+      { q: "Does a clean verification result prove that no metadata remains?", a: "No. It means the parser did not find readable privacy-related fields in the exported copy. For sensitive files, verify the downloaded image with another reputable metadata reader." },
+    ],
+  },
   gps: {
     eyebrow: "UNDERSTAND THE LOCATION DATA",
     title: "Remove GPS Location from Photos",
