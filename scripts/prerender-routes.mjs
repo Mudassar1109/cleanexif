@@ -1,8 +1,53 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 export const SITE_URL = "https://www.cleanexif.online";
+
+let prerenderBlogArticles = [];
+
+function extractArrayLiteral(source, declaration) {
+  const declarationIndex = source.indexOf(declaration);
+  if (declarationIndex < 0) throw new Error("Could not locate " + declaration);
+  const start = source.indexOf("[", declarationIndex + declaration.length);
+  if (start < 0) throw new Error("Could not locate blog article array");
+  let depth = 0;
+  let quote = "";
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+  for (let index = start; index < source.length; index += 1) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (lineComment) { if (char === "\n") lineComment = false; continue; }
+    if (blockComment) { if (char === "*" && next === "/") { blockComment = false; index += 1; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (char === "\\") { escaped = true; continue; }
+      if (char === quote) quote = "";
+      continue;
+    }
+    if (char === "/" && next === "/") { lineComment = true; index += 1; continue; }
+    if (char === "/" && next === "*") { blockComment = true; index += 1; continue; }
+    if (char === "'" || char === '"') { quote = char; continue; }
+    if (char === "[") depth += 1;
+    if (char === "]") {
+      depth -= 1;
+      if (depth === 0) return source.slice(start, index + 1);
+    }
+  }
+  throw new Error("Unterminated blog article array in App.tsx");
+}
+
+async function loadBlogArticles() {
+  const appSource = await readFile(path.resolve("src/App.tsx"), "utf8");
+  const literal = extractArrayLiteral(appSource, "const blogArticles =");
+  const articles = vm.runInNewContext("(" + literal + ")", Object.create(null), { timeout: 1000 });
+  if (!Array.isArray(articles)) throw new Error("Blog article data did not parse as an array");
+  return articles;
+}
+
 export const routeMetadata = [
   { path: "how-it-works", title: "How CleanExif Works | Seven Image and Video Tools", description: "Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result." },
   { path: "tools-guide", title: "CleanExif Tool Guides & Security | Formats, Usage and Privacy", description: "Explore all seven CleanExif tools, their supported formats, step-by-step workflows, browser-based processing and security limitations." },
@@ -206,7 +251,30 @@ function renderStaticToolContent(route) {
       ["Image Privacy Scanner", "/privacy-scanner"]
     ]).concat([["All CleanExif articles", "/blog"]])
       .map(([label, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>').join("");
-    return '<main class="container ce-prerender-content"><article><p>PHOTO PRIVACY GUIDE</p><h1>' + escapeHtml(route.title.replace(/ \| CleanExif$/, "")) + '</h1><p>' + escapeHtml(route.description) + '</p><section><h2>What to know</h2><p>Image metadata varies by file, camera, editing application and sharing workflow. Check the exact image you intend to share and review the fields that a metadata reader can identify. Parser results do not guarantee that every proprietary or non-standard data structure has been detected.</p></section><section><h2>Explore related CleanExif tools</h2><ul>' + related + '</ul></section></article></main>';
+    const article = prerenderBlogArticles.find(item => item.slug === route.path.slice("blog/".length));
+    if (!article) return "";
+    const image = article.image
+      ? '<figure><img src="' + escapeHtml(article.image) + '" alt="' + escapeHtml(article.title) + '" width="1200" height="675" loading="eager" /></figure>'
+      : "";
+    const sections = (article.sections ?? []).map(([heading, paragraphs, bullets]) => {
+      const paragraphHtml = (paragraphs ?? []).map(paragraph => "<p>" + escapeHtml(paragraph) + "</p>").join("");
+      const bulletHtml = bullets?.length
+        ? "<ul>" + bullets.map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>"
+        : "";
+      return "<section><h2>" + escapeHtml(heading) + "</h2>" + paragraphHtml + bulletHtml + "</section>";
+    }).join("");
+    const sources = Array.isArray(article.sources) && article.sources.length
+      ? '<section><h2>Official references</h2><ul>' + article.sources.map(([label, href]) =>
+          '<li><a href="' + escapeHtml(href) + '" rel="noopener noreferrer">' + escapeHtml(label) + "</a></li>"
+        ).join("") + "</ul></section>"
+      : "";
+    const toolPath = article.toolPath ?? "/";
+    return '<main class="container ce-prerender-content"><article><p>CLEANEXIF GUIDES · ' +
+      escapeHtml(article.category ?? "Photo Privacy") + " · " + escapeHtml(article.readTime ?? "Guide") +
+      "</p>" + image + "<h1>" + escapeHtml(article.title) + '</h1><p class="blog-lead">' +
+      escapeHtml(article.intro ?? article.description) + "</p>" + sections + sources +
+      '<section><h2>Explore related CleanExif tools</h2><ul>' + related +
+      '</ul><p><a href="' + escapeHtml(toolPath) + '">Open the relevant CleanExif tool</a></p></section></article></main>'
   }
   const content = staticToolContent[route.path];
   if (!content) return "";
@@ -254,6 +322,23 @@ function buildRouteStructuredData(route, canonical, siteUrl) {
       ]
     }
   ];
+  const article = route.path.startsWith("blog/")
+    ? prerenderBlogArticles.find(item => item.slug === route.path.slice("blog/".length))
+    : null;
+  if (article) {
+    const publishedDate = article.publishedDate ?? "2026-11-26";
+    graph.push({
+      "@type": "Article",
+      "headline": article.title,
+      "description": article.description,
+      "datePublished": publishedDate,
+      "dateModified": article.modifiedDate ?? publishedDate,
+      "author": { "@type": "Organization", "name": "CleanExif" },
+      "publisher": { "@type": "Organization", "name": "CleanExif" },
+      "mainEntityOfPage": canonical,
+      ...(article.image ? { "image": siteUrl + article.image } : {})
+    });
+  }
   const faqs = routeFaqs[route.path];
   if (faqs) {
     graph.push({
@@ -335,6 +420,7 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   return html;
 }
 export async function prerenderRoutes(outDir = path.resolve("dist")) {
+  prerenderBlogArticles = await loadBlogArticles();
   const template = await readFile(path.join(outDir, "index.html"), "utf8");
   const home = {
     path: "",
