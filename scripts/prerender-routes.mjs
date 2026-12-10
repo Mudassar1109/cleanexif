@@ -241,9 +241,9 @@ function renderStaticHomeContent(siteUrl) {
   return '<main class="container ce-prerender-content"><header><p>PRIVATE IMAGE TOOLS</p><h1>Remove EXIF Data and Inspect Photo Metadata Online</h1><p>CleanExif helps you inspect readable image metadata, check for GPS location details, create cleaner image copies, add watermarks, convert media and reduce image file sizes. Supported image processing runs locally in your browser.</p></header><section><h2>Understand what your photos contain</h2><p>Images may include metadata such as camera information, capture dates, author details and GPS coordinates. The fields present depend on the image and the software used to create or edit it.</p></section><section><h2>Process images in your browser</h2><p>CleanExif creates separate output files for supported workflows. Your selected media is not uploaded to CleanExif application servers for image processing. Account, plan and usage features use separate services.</p></section><nav aria-label="CleanExif tools and guides"><h2>Explore CleanExif tools</h2><ul>' + links + '</ul></nav><p><a href="' + escapeHtml(siteUrl) + '/how-it-works">Learn how CleanExif works</a></p></main>';
 }
 
-function renderSitemap(siteUrl = SITE_URL, buildDate = new Date().toISOString().slice(0, 10)) {
-  const urls = [{ path: "", lastmod: buildDate }, ...routeMetadata.filter(route => !route.noindex).map(route => ({ path: route.path, lastmod: buildDate }))];
-  const entries = urls.map(({ path, lastmod }) => "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc><lastmod>" + lastmod + "</lastmod></url>").join("\n");
+function renderSitemap(siteUrl = SITE_URL) {
+  const urls = [{ path: "" }, ...routeMetadata.filter(route => !route.noindex).map(route => ({ path: route.path }))];
+  const entries = urls.map(({ path }) => "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc></url>").join("\n");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "\n</urlset>\n";
 }
 
