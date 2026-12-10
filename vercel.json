@@ -50,6 +50,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cleanexif.vercel.app"
+        }
+      ],
+      "destination": "https://www.cleanexif.online/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
