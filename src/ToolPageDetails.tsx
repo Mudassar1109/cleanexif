@@ -2,7 +2,7 @@ import { CheckCircle2, FileImage, ShieldCheck, Sparkles } from "lucide-react";
 import "./tool-page-details.css";
 import "./mobile-first.css";
 
-type ToolDetailsKey = "gps" | "scanner" | "editor" | "watermark";
+type ToolDetailsKey = "cleaner" | "converter" | "reducer" | "gps" | "scanner" | "editor" | "watermark";
 type ToolDetails = {
   eyebrow: string;
   title: string;
@@ -15,6 +15,65 @@ type ToolDetails = {
 };
 
 const details: Record<ToolDetailsKey, ToolDetails> = {
+  converter: {
+    eyebrow: "CHOOSE THE RIGHT OUTPUT FORMAT",
+    title: "Convert Image and Video Formats in Your Browser",
+    intro: "Convert supported image and video files into an available output format without sending the selected media to CleanExif. Format availability depends on the browser, codec support and the selected source.",
+    features: [
+      { title: "Convert images", text: "Choose supported JPG, PNG, WebP or AVIF output. AVIF export depends on browser encoding support." },
+      { title: "Convert video", text: "Convert supported video inputs to available MP4, MOV, WebM, MKV or OGV outputs. Codec availability can vary by browser." },
+      { title: "Keep a separate copy", text: "Preview and download the converted file. The source file is not overwritten." },
+    ],
+    steps: ["Choose image or video mode and select a file", "Choose a supported source and output format", "Convert, preview and download the new file"],
+    formats: "Image inputs include JPG/JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC/HEIF, BMP, ICO and APNG where browser decoding permits. Image outputs are JPG, PNG, WebP and browser-supported AVIF. Video inputs include MP4, MOV, WebM, MKV, OGV, AVI, M4V, MPEG, 3GP, MTS, TS, M2TS, FLV, WMV, VOB and MXF; output choices are limited to formats available in the selector.",
+    privacy: "Image conversion runs in the browser; video conversion uses a browser-based engine. Files are not uploaded to CleanExif application servers. Video conversion can use substantial memory and processing time, especially for long or high-resolution clips.",
+    faqs: [
+      { q: "Which image formats can I convert?", a: "The converter accepts common browser-readable formats such as JPG/JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC/HEIF, BMP, ICO and APNG. Output options are JPG, PNG, WebP and AVIF when the browser supports AVIF encoding." },
+      { q: "Can I convert videos to MP4 or WebM?", a: "The video selector offers MP4, MOV, WebM, MKV and OGV outputs when the required browser engine and encoder are available. A source file may still fail if its video or audio codec cannot be decoded." },
+      { q: "Will animated GIF or APNG files stay animated?", a: "No. Animated GIF and APNG inputs are converted as a still first frame; animation is not preserved by the current image workflow." },
+      { q: "Why is a format unavailable?", a: "Some formats are listed for reference but cannot currently be decoded or exported by the available browser engine. The selector disables unavailable options, and AVIF or WebM support can depend on the browser." },
+      { q: "Are my files uploaded during conversion?", a: "No. Conversion runs on your device in the browser. Large video files may need several times their source size in temporary memory." },
+    ],
+  },
+  reducer: {
+    eyebrow: "CONTROL FILE SIZE AND IMAGE QUALITY",
+    title: "Compress Images to a Target File Size",
+    intro: "Create a smaller copy for websites, forms and documents. Choose a preset size, enter a custom KB or MB target, or set a percentage reduction, then compare the result before downloading.",
+    features: [
+      { title: "Set a target", text: "Choose 1 MB, 500 KB, 200 KB or 100 KB, enter a custom size, or select a percentage reduction." },
+      { title: "Choose output settings", text: "Export as WebP, JPEG or PNG, with AVIF available when the browser supports it. Adjust quality where the format allows." },
+      { title: "Compare and batch download", text: "Review before-and-after previews, download individual images or save completed batches as a ZIP." },
+    ],
+    steps: ["Select one or more supported images", "Choose a target size, output format and quality", "Compare the result and download the optimized copy"],
+    formats: "The tool accepts images that the current browser can decode. Output formats are WebP, JPEG and PNG; AVIF is enabled only when browser encoding support is detected. The current processing limit is 80 megapixels per image, alongside your plan's file and batch limits.",
+    privacy: "Image decoding, resizing and compression run locally in your browser. Selected files are not uploaded to CleanExif application servers. Very large images can exceed available browser memory, and a strict target may not be achievable without reducing dimensions or visible quality.",
+    faqs: [
+      { q: "Can I compress an image to 100 KB?", a: "You can set 100 KB as a target. The browser will try to reach the requested size, but some images cannot meet every target without noticeable quality loss or smaller dimensions." },
+      { q: "Which output formats are available?", a: "Choose WebP, JPEG or PNG. AVIF appears only when the current browser confirms that it can encode AVIF." },
+      { q: "Does image compression reduce quality?", a: "JPEG, WebP and AVIF are lossy formats, so stronger compression can reduce detail. PNG is lossless, but its file size may remain larger; compare the preview before downloading." },
+      { q: "Can I compress multiple images together?", a: "Yes. Add a batch within the image count and per-file limits shown for your plan. Download completed files individually or together in a ZIP." },
+      { q: "Are my images uploaded?", a: "No. Image decoding, resizing and compression run in your browser. The original file is not overwritten; CleanExif creates a separate optimized copy." },
+    ],
+  },
+  cleaner: {
+    eyebrow: "INSPECT BEFORE YOU SHARE",
+    title: "Inspect and Remove Image Metadata Online",
+    intro: "Review readable EXIF, GPS, camera, date and other metadata in a JPEG, PNG or WebP image. Create a separate re-encoded copy designed to omit common embedded metadata.",
+    features: [
+      { title: "Review readable metadata", text: "Inspect available GPS coordinates, camera and device details, capture dates and other fields returned by the image parser." },
+      { title: "Create a separate clean copy", text: "Re-encode supported image pixels and export a new file. Your selected original is not overwritten." },
+      { title: "Check the exported copy", text: "Review the post-export metadata check and independently inspect sensitive files with another reputable metadata reader." },
+    ],
+    steps: ["Choose a JPEG, PNG or WebP image", "Review the readable metadata fields", "Create, verify and download a separate copy"],
+    formats: "JPEG, JPG, PNG and WebP. Per-file, batch and daily limits depend on your plan and are displayed in the tool.",
+    privacy: "Image inspection and re-encoding run locally in your browser. Selected media is not uploaded to CleanExif application servers for processing. Parser checks are not a forensic guarantee for every proprietary or non-standard data structure.",
+    faqs: [
+      { q: "Which image formats can I clean?", a: "The Metadata Cleaner supports JPEG/JPG, PNG and WebP images. Check the current file-size and batch limits shown in the tool." },
+      { q: "Does CleanExif remove GPS and EXIF data?", a: "The tool re-encodes the image to create a fresh copy designed to omit common embedded EXIF, GPS, IPTC and XMP metadata. Some proprietary or non-standard data may not be recognized." },
+      { q: "Will cleaning overwrite my original image?", a: "No. CleanExif creates a separate output file. Your selected original remains unchanged." },
+      { q: "Does a clean verification result prove that no metadata remains?", a: "No. It means the parser did not find readable privacy-related fields in the exported copy. For sensitive files, verify the downloaded image with another reputable metadata reader." },
+    ],
+  },
   gps: {
     eyebrow: "UNDERSTAND THE LOCATION DATA",
     title: "Remove GPS Location from Photos",

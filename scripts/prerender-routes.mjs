@@ -1,8 +1,53 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 export const SITE_URL = "https://www.cleanexif.online";
+
+let prerenderBlogArticles = [];
+
+function extractArrayLiteral(source, declaration) {
+  const declarationIndex = source.indexOf(declaration);
+  if (declarationIndex < 0) throw new Error("Could not locate " + declaration);
+  const start = source.indexOf("[", declarationIndex + declaration.length);
+  if (start < 0) throw new Error("Could not locate blog article array");
+  let depth = 0;
+  let quote = "";
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+  for (let index = start; index < source.length; index += 1) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (lineComment) { if (char === "\n") lineComment = false; continue; }
+    if (blockComment) { if (char === "*" && next === "/") { blockComment = false; index += 1; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (char === "\\") { escaped = true; continue; }
+      if (char === quote) quote = "";
+      continue;
+    }
+    if (char === "/" && next === "/") { lineComment = true; index += 1; continue; }
+    if (char === "/" && next === "*") { blockComment = true; index += 1; continue; }
+    if (char === "'" || char === '"') { quote = char; continue; }
+    if (char === "[") depth += 1;
+    if (char === "]") {
+      depth -= 1;
+      if (depth === 0) return source.slice(start, index + 1);
+    }
+  }
+  throw new Error("Unterminated blog article array in App.tsx");
+}
+
+async function loadBlogArticles() {
+  const appSource = await readFile(path.resolve("src/App.tsx"), "utf8");
+  const literal = extractArrayLiteral(appSource, "const blogArticles =");
+  const articles = vm.runInNewContext("(" + literal + ")", Object.create(null), { timeout: 1000 });
+  if (!Array.isArray(articles)) throw new Error("Blog article data did not parse as an array");
+  return articles;
+}
+
 export const routeMetadata = [
   { path: "how-it-works", title: "How CleanExif Works | Seven Image and Video Tools", description: "Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result." },
   { path: "tools-guide", title: "CleanExif Tool Guides & Security | Formats, Usage and Privacy", description: "Explore all seven CleanExif tools, their supported formats, step-by-step workflows, browser-based processing and security limitations." },
@@ -11,8 +56,8 @@ export const routeMetadata = [
   { path: "plans", title: "CleanExif Pricing | Free, Pro and Business Plans", description: "Compare CleanExif Free, Pro and Business plans, including daily image credits, batch sizes and file limits." },
   { path: "payment", title: "Complete Your CleanExif Payment", description: "Choose a CleanExif paid plan, select an available local QR payment method and send payment proof for manual activation.", noindex: true },
   { path: "metadata-cleaner", title: "Image Metadata Cleaner | Remove EXIF | CleanExif", description: "Inspect readable GPS, camera and capture details, then create and verify a clean image copy privately in your browser." },
-  { path: "converter", title: "Image & Video Converter | CleanExif", description: "Convert supported image and video formats locally in your browser. No media uploads to CleanExif." },
-  { path: "image-size-reducer", title: "Image Size Reducer | Compress Images | CleanExif", description: "Compress images to a preset or custom file size, resize dimensions and download smaller copies privately in your browser." },
+  { path: "converter", title: "Image & Video Converter Online | CleanExif", description: "Convert supported image and video files in your browser. Check available JPG, PNG, WebP, AVIF, MP4 and WebM options; no media uploads to CleanExif." },
+  { path: "image-size-reducer", title: "Image Size Reducer | Compress Images to a Target Size Online | CleanExif", description: "Reduce image file size with a custom file size target, 100 KB to 1 MB presets and WebP, JPEG or PNG output. Browser-supported AVIF is also available." },
   { path: "watermark", title: "Free Online Image Watermark Maker | CleanExif", description: "Add repeating text watermarks to supported images in your browser. Keep your original photo unchanged." },
   { path: "gps-remover", title: "Remove GPS Location from Photos Online | CleanExif", description: "Inspect and remove common GPS and EXIF metadata from JPEG, PNG and WebP images locally in your browser." },
   { path: "privacy-scanner", title: "Image Privacy Scanner | Check EXIF & GPS | CleanExif", description: "Scan supported images for readable GPS, camera, author and capture details before sharing." },
@@ -58,10 +103,30 @@ const routeFaqs = {
     ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
     ["Are my selected images and videos uploaded?", "Media processing runs locally in your browser. Selected media files and generated copies are not uploaded to CleanExif application servers."]
   ],
+  "metadata-cleaner": [
+    ["Which image formats can I clean?", "The Metadata Cleaner supports JPEG/JPG, PNG and WebP images. Check the current file-size and batch limits shown in the tool."],
+    ["Does CleanExif remove GPS and EXIF data?", "The tool re-encodes the image to create a fresh copy designed to omit common embedded EXIF, GPS, IPTC and XMP metadata. Some proprietary or non-standard data may not be recognized."],
+    ["Will cleaning overwrite my original image?", "No. CleanExif creates a separate output file. Your selected original remains unchanged."],
+    ["Does a clean verification result prove that no metadata remains?", "No. It means the parser did not find readable privacy-related fields in the exported copy. For sensitive files, verify the downloaded image with another reputable metadata reader."]
+  ],
   "gps-remover": [
     ["Does every photo contain GPS location?", "No. GPS data is only present when the device or app records it and keeps it in the image file. The tool shows readable GPS fields when the parser finds them."],
     ["Does this remove only GPS data?", "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too."],
     ["Will your original photo be changed?", "No. CleanExif creates a separate output file; your selected original remains unchanged."]
+  ],
+  "converter": [
+    ["Which image formats can I convert?", "The converter accepts common browser-readable formats such as JPG/JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC/HEIF, BMP, ICO and APNG. Output options are JPG, PNG, WebP and AVIF when the browser supports AVIF encoding."],
+    ["Can I convert videos to MP4 or WebM?", "The video selector offers MP4, MOV, WebM, MKV and OGV outputs when the required browser engine and encoder are available. A source file may still fail if its video or audio codec cannot be decoded."],
+    ["Will animated GIF or APNG files stay animated?", "No. Animated GIF and APNG inputs are converted as a still first frame; animation is not preserved by the current image workflow."],
+    ["Why is a format unavailable?", "Some formats are listed for reference but cannot currently be decoded or exported by the available browser engine. The selector disables unavailable options, and AVIF or WebM support can depend on the browser."],
+    ["Are my files uploaded during conversion?", "No. Conversion runs on your device in the browser. Large video files may need several times their source size in temporary memory."]
+  ],
+  "image-size-reducer": [
+    ["Can I compress an image to 100 KB?", "You can set 100 KB as a target. The browser will try to reach the requested size, but some images cannot meet every target without noticeable quality loss or smaller dimensions."],
+    ["Which output formats are available?", "Choose WebP, JPEG or PNG. AVIF appears only when the current browser confirms that it can encode AVIF."],
+    ["Does image compression reduce quality?", "JPEG, WebP and AVIF are lossy formats, so stronger compression can reduce detail. PNG is lossless, but its file size may remain larger; compare the preview before downloading."],
+    ["Can I compress multiple images together?", "Yes. Add a batch within the image count and per-file limits shown for your plan. Download completed files individually or together in a ZIP."],
+    ["Are my images uploaded?", "No. Image decoding, resizing and compression run in your browser. The original file is not overwritten; CleanExif creates a separate optimized copy."]
   ],
   watermark: [
     ["Which image formats are supported?", "The Watermark Maker supports JPEG, PNG and WebP images."],
@@ -81,6 +146,16 @@ const routeFaqs = {
 };
 
 const staticToolContent = {
+  "gps-remover": {
+    intro: "Check readable GPS location tags in JPEG, PNG and WebP photos, then create a separate image copy designed to remove common embedded location and metadata fields. Processing runs locally in your browser.",
+    sections: [
+      ["Why check GPS metadata?", "Some cameras and mobile apps can store latitude, longitude and related location details inside an image. GPS fields are not present in every photo; their availability depends on device settings, the camera app and any editing or sharing performed afterward."],
+      ["Inspect location fields before export", "Choose a supported JPEG, PNG or WebP image and review the GPS values that the parser can read. If no coordinates appear, that only means the tool did not find readable GPS fields in the supported metadata it checks."],
+      ["Create a separate copy without common GPS tags", "The export re-encodes the image and is designed to omit common embedded GPS, EXIF, IPTC and XMP metadata. Other metadata may also be removed. Your original file is not overwritten."],
+      ["Verify the downloaded photo", "Review the exported copy with the available post-processing check. Parser checks are not a forensic guarantee for every proprietary or non-standard structure; use another reputable metadata reader when handling sensitive images."]
+    ],
+    links: [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["How to remove GPS location from photos", "/blog/remove-gps-location-from-photos"], ["All tool guides", "/tools-guide"]]
+  },
   watermark: {
     intro: "Add a repeating text watermark to JPEG, PNG and WebP images before sharing or publishing them. Customize the watermark in the interactive editor, preview the result, and export a separate watermarked copy. Image processing happens locally in your browser.",
     sections: [
@@ -101,6 +176,36 @@ const staticToolContent = {
     ],
     links: [["Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["What is EXIF data?", "/blog/what-is-exif-data-in-photos"]]
   },
+  "metadata-cleaner": {
+    intro: "Inspect readable EXIF, GPS, camera, date and other image metadata, then create a separate clean copy of supported JPEG, PNG and WebP images. CleanExif processes selected image files locally in your browser.",
+    sections: [
+      ["Inspect before cleaning", "Review metadata that the parser can read, including location, camera, date and capture fields. Available fields depend on what the original image contains."],
+      ["Create a separate clean copy", "CleanExif re-encodes image pixels and exports a new file designed to omit common embedded metadata. Your selected original is not overwritten."],
+      ["Verify the exported image", "The tool checks for readable privacy-related metadata after export. Parser results are not a forensic guarantee for every proprietary or non-standard data structure."],
+      ["Supported formats and privacy", "The metadata workflow accepts JPEG, PNG and WebP. Processing takes place in your browser; account and plan services are handled separately."]
+    ],
+    links: [["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"], ["What is EXIF data?", "/blog/what-is-exif-data-in-photos"]]
+  },
+  "converter": {
+    intro: "Convert supported image and video files into an available output format without sending the selected media to CleanExif. Choose image or video mode, review browser-supported formats, preview the result and download a separate converted copy.",
+    sections: [
+      ["Image format conversion", "The image workflow accepts common browser-readable formats including JPG/JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC/HEIF, BMP, ICO and APNG. Available output formats are JPG, PNG, WebP and AVIF when the browser supports AVIF encoding. HEIC decoding depends on browser support; SVG is rasterized for image export."],
+      ["Video format conversion", "The video workflow accepts common containers such as MP4, MOV, WebM, MKV, OGV, AVI, M4V, MPEG, 3GP, MTS, TS, M2TS, FLV, WMV, VOB and MXF. Output choices include MP4, MOV, WebM, MKV and OGV when the required browser engine and encoders are available. A container extension does not guarantee that every codec inside it can be decoded."],
+      ["Animation, quality and compatibility", "Animated GIF and APNG inputs are converted as a still first frame; animation is not preserved. Conversion may change quality, transparency, file size or compatibility. Preview the output and test it in the destination app before deleting the source."],
+      ["Local processing and device requirements", "Image conversion runs in your browser; video conversion uses a browser-based engine that may be loaded from a third-party content delivery network. Files are not uploaded to CleanExif application servers, but large videos can require several times their source size in temporary memory and may take longer on phones or lower-powered devices."]
+    ],
+    links: [["Image Size Reducer", "/image-size-reducer"], ["Metadata Cleaner", "/metadata-cleaner"], ["All tool guides", "/tools-guide"]]
+  },
+  "image-size-reducer": {
+    intro: "Create smaller image copies for website uploads, online forms and documents. Set a preset or custom KB/MB target, choose a percentage reduction, select an output format and compare the result before downloading.",
+    sections: [
+      ["Choose a target size", "Use the 1 MB, 500 KB, 200 KB or 100 KB presets, enter a custom size in KB or MB, or choose a percentage reduction. The target is a maximum output size; the browser may need to reduce dimensions as well as quality to reach it."],
+      ["Choose format and quality", "Export as WebP, JPEG or PNG. AVIF is offered only when browser encoding support is detected. Quality controls apply to lossy output formats; PNG is lossless, so its quality slider is disabled. WebP or JPEG may produce smaller files than PNG for photographic images."],
+      ["Compare results and process batches", "The tool shows before-and-after previews and reports the resulting file size. Download individual images or export completed results as a ZIP. Batch and per-file limits are determined by your current plan."],
+      ["Browser limits and privacy", "Image decoding, resizing and compression run locally in your browser. The current processing limit is 80 megapixels per image, and very large files may exceed available browser memory. A requested target cannot always be reached without visible quality loss or smaller dimensions. The original file is not overwritten."]
+    ],
+    links: [["Image & Video Converter", "/converter"], ["Watermark Maker", "/watermark"], ["Metadata Cleaner", "/metadata-cleaner"]]
+  },
   "metadata-editor": {
     intro: "Edit selected EXIF fields in a JPEG image and export a separate edited copy. CleanExif's browser-based editor supports image description, artist or author, copyright and capture date and time, with an optional GPS-removal setting.",
     sections: [
@@ -114,8 +219,65 @@ const staticToolContent = {
 };
 
 function renderStaticToolContent(route) {
+  if (route.noindex) return "";
+  if (route.path === "blog") {
+    const articles = routeMetadata.filter(item => item.path.startsWith("blog/")).map(item =>
+      '<li><a href="/' + escapeHtml(item.path) + '">' + escapeHtml(item.title.replace(/ \| CleanExif$/, "")) + '</a><p>' + escapeHtml(item.description) + '</p></li>'
+    ).join("");
+    return '<main class="container ce-prerender-content"><header><p>PHOTO PRIVACY EDUCATION</p><h1>Photo Privacy and EXIF Metadata Guides</h1><p>Practical explanations of image metadata, GPS privacy, image formats and safer photo sharing.</p></header><section><h2>Explore the guides</h2><ul>' + articles + '</ul></section></main>';
+  }
+  if (route.path.startsWith("blog/")) {
+    const articleLinks = {
+      "blog/inspect-photo-metadata-online": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["EXIF Metadata Editor", "/metadata-editor"]],
+      "blog/remove-exif-data-from-jpg-png-webp": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/remove-gps-location-from-photos": [["GPS Location Remover", "/gps-remover"], ["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/add-watermark-to-photos-online": [["Watermark Maker", "/watermark"], ["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"]],
+      "blog/cleanexif-image-privacy-workflow": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/does-instagram-remove-exif-data": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["Image & Video Converter", "/converter"]],
+      "blog/what-is-exif-data-in-photos": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/how-to-remove-location-data-from-iphone-photos": [["GPS Location Remover", "/gps-remover"], ["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/remove-photo-metadata-on-android": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/does-whatsapp-remove-photo-metadata": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["Image & Video Converter", "/converter"]],
+      "blog/how-to-remove-photo-metadata-on-windows": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"]],
+      "blog/photo-metadata-vs-exif-difference": [["Image Metadata Cleaner", "/metadata-cleaner"], ["EXIF Metadata Editor", "/metadata-editor"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/how-to-scan-photo-metadata-for-privacy": [["Image Privacy Scanner", "/privacy-scanner"], ["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"]],
+      "blog/how-to-edit-exif-metadata-in-jpeg": [["EXIF Metadata Editor", "/metadata-editor"], ["Image Privacy Scanner", "/privacy-scanner"], ["GPS Location Remover", "/gps-remover"]],
+      "blog/convert-jpg-png-webp-image-formats-online": [["Image & Video Converter", "/converter"], ["Image Size Reducer", "/image-size-reducer"], ["Metadata Cleaner", "/metadata-cleaner"]],
+      "blog/reduce-image-file-size-online": [["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"], ["Watermark Maker", "/watermark"]]
+    };
+    const related = (articleLinks[route.path] ?? [
+      ["Image Metadata Cleaner", "/metadata-cleaner"],
+      ["GPS Location Remover", "/gps-remover"],
+      ["Image Privacy Scanner", "/privacy-scanner"]
+    ]).concat([["All CleanExif articles", "/blog"]])
+      .map(([label, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>').join("");
+    const article = prerenderBlogArticles.find(item => item.slug === route.path.slice("blog/".length));
+    if (!article) return "";
+    const image = article.image
+      ? '<figure><img src="' + escapeHtml(article.image) + '" alt="' + escapeHtml(article.title) + '" width="1200" height="675" loading="eager" /></figure>'
+      : "";
+    const sections = (article.sections ?? []).map(([heading, paragraphs, bullets]) => {
+      const paragraphHtml = (paragraphs ?? []).map(paragraph => "<p>" + escapeHtml(paragraph) + "</p>").join("");
+      const bulletHtml = bullets?.length
+        ? "<ul>" + bullets.map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>"
+        : "";
+      return "<section><h2>" + escapeHtml(heading) + "</h2>" + paragraphHtml + bulletHtml + "</section>";
+    }).join("");
+    const sources = Array.isArray(article.sources) && article.sources.length
+      ? '<section><h2>Official references</h2><ul>' + article.sources.map(([label, href]) =>
+          '<li><a href="' + escapeHtml(href) + '" rel="noopener noreferrer">' + escapeHtml(label) + "</a></li>"
+        ).join("") + "</ul></section>"
+      : "";
+    const toolPath = article.toolPath ?? "/";
+    return '<main class="container ce-prerender-content"><article><p>CLEANEXIF GUIDES · ' +
+      escapeHtml(article.category ?? "Photo Privacy") + " · " + escapeHtml(article.readTime ?? "Guide") +
+      "</p>" + image + "<h1>" + escapeHtml(article.title) + '</h1><p class="blog-lead">' +
+      escapeHtml(article.intro ?? article.description) + "</p>" + sections + sources +
+      '<section><h2>Explore related CleanExif tools</h2><ul>' + related +
+      '</ul><p><a href="' + escapeHtml(toolPath) + '">Open the relevant CleanExif tool</a></p></section></article></main>'
+  }
   const content = staticToolContent[route.path];
-  if (!content || route.noindex) return "";
+  if (!content) return "";
   const sections = content.sections.map(([heading, body]) =>
     "<section><h2>" + escapeHtml(heading) + "</h2><p>" + escapeHtml(body) + "</p></section>"
   ).join("");
@@ -160,6 +322,23 @@ function buildRouteStructuredData(route, canonical, siteUrl) {
       ]
     }
   ];
+  const article = route.path.startsWith("blog/")
+    ? prerenderBlogArticles.find(item => item.slug === route.path.slice("blog/".length))
+    : null;
+  if (article) {
+    const publishedDate = article.publishedDate ?? "2026-11-26";
+    graph.push({
+      "@type": "Article",
+      "headline": article.title,
+      "description": article.description,
+      "datePublished": publishedDate,
+      "dateModified": article.modifiedDate ?? publishedDate,
+      "author": { "@type": "Organization", "name": "CleanExif" },
+      "publisher": { "@type": "Organization", "name": "CleanExif" },
+      "mainEntityOfPage": canonical,
+      ...(article.image ? { "image": siteUrl + article.image } : {})
+    });
+  }
   const faqs = routeFaqs[route.path];
   if (faqs) {
     graph.push({
@@ -180,6 +359,27 @@ function upsertMeta(html, attribute, key, value) {
   if (expression.test(html)) return html.replace(expression, element);
   return html.replace("</head>", "  " + element + "\n</head>");
 }
+function renderStaticHomeContent(siteUrl) {
+  const links = [
+    ["Image Metadata Cleaner", "/metadata-cleaner"],
+    ["GPS Location Remover", "/gps-remover"],
+    ["Image Privacy Scanner", "/privacy-scanner"],
+    ["EXIF Metadata Editor", "/metadata-editor"],
+    ["Image & Video Converter", "/converter"],
+    ["Image Size Reducer", "/image-size-reducer"],
+    ["Watermark Maker", "/watermark"],
+    ["Photo Privacy Guides", "/blog"],
+    ["Plans and Limits", "/plans"]
+  ].map(([label, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>').join("");
+  return '<main class="container ce-prerender-content"><header><p>PRIVATE IMAGE TOOLS</p><h1>Remove EXIF Data and Inspect Photo Metadata Online</h1><p>CleanExif helps you inspect readable image metadata, check for GPS location details, create cleaner image copies, add watermarks, convert media and reduce image file sizes. Supported image processing runs locally in your browser.</p></header><section><h2>Understand what your photos contain</h2><p>Images may include metadata such as camera information, capture dates, author details and GPS coordinates. The fields present depend on the image and the software used to create or edit it.</p></section><section><h2>Process images in your browser</h2><p>CleanExif creates separate output files for supported workflows. Your selected media is not uploaded to CleanExif application servers for image processing. Account, plan and usage features use separate services.</p></section><nav aria-label="CleanExif tools and guides"><h2>Explore CleanExif tools</h2><ul>' + links + '</ul></nav><p><a href="' + escapeHtml(siteUrl) + '/how-it-works">Learn how CleanExif works</a></p></main>';
+}
+
+function renderSitemap(siteUrl = SITE_URL) {
+  const urls = [{ path: "" }, ...routeMetadata.filter(route => !route.noindex).map(route => ({ path: route.path }))];
+  const entries = urls.map(({ path }) => "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc></url>").join("\n");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "\n</urlset>\n";
+}
+
 export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   const canonical = siteUrl + "/" + route.path;
   const robots = route.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
@@ -220,13 +420,23 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   return html;
 }
 export async function prerenderRoutes(outDir = path.resolve("dist")) {
+  prerenderBlogArticles = await loadBlogArticles();
   const template = await readFile(path.join(outDir, "index.html"), "utf8");
+  const home = {
+    path: "",
+    title: "CleanExif — Remove EXIF Data & Photo Metadata Online",
+    description: "Inspect photo metadata, check GPS location and remove common EXIF data from supported images in your browser. Private image processing with CleanExif."
+  };
+  const homeHtml = renderRouteHtml(template, home);
+  const homeContent = renderStaticHomeContent(SITE_URL);
+  await writeFile(path.join(outDir, "index.html"), homeHtml.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + homeContent + "</div>"), "utf8");
   for (const route of routeMetadata) {
     const targetDir = path.join(outDir, route.path);
     await mkdir(targetDir, { recursive: true });
     await writeFile(path.join(targetDir, "index.html"), renderRouteHtml(template, route), "utf8");
   }
-  return routeMetadata.length;
+  await writeFile(path.join(outDir, "sitemap.xml"), renderSitemap(), "utf8");
+  return routeMetadata.length + 1;
 }
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : "";
 if (invokedPath && pathToFileURL(invokedPath).href === import.meta.url) {

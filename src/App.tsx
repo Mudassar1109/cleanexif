@@ -1288,6 +1288,8 @@ function App() {
         
       </section>
 
+      {isMetadataCleanerPage && <Suspense fallback={<div className="container" role="status">Loading metadata cleaner guide…</div>}><ToolPageDetails tool="cleaner" /></Suspense>}
+
       {!isMetadataCleanerPage && items.length === 0 && <Suspense fallback={<div className="container" aria-hidden="true" />}><HomeShowcase /></Suspense>}
 
       {items.length > 0 && <section id="metadata-workspace" className="tool-workspace" aria-live="polite"><div className="container">
