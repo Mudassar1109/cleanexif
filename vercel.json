@@ -47,5 +47,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "cleanexif.vercel.app"
+        }
+      ],
+      "destination": "https://www.cleanexif.online/:path*",
+      "permanent": true
+    }
   ]
 }
