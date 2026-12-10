@@ -6,6 +6,7 @@ import {
   Search, ShieldCheck, UploadCloud, Video, X
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
+import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 import "./converter.css";
 import "./mobile-first.css";
@@ -1292,6 +1293,8 @@ export default function ConverterPage() {
           <div className="converter-limit-note"><b>Format availability</b><p>Some formats are shown in the selector but remain marked as coming soon because the browser or current codec engine cannot reliably decode or export them yet. More formats will be enabled after codec testing.</p></div>
         </div>
       </section>
+
+      <section className="container section-pad"><ToolPageDetails tool="converter" /></section>
     </main>
     <SiteFooter/>
   </div>;
