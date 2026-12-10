@@ -58,6 +58,12 @@ const routeFaqs = {
     ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
     ["Are my selected images and videos uploaded?", "Media processing runs locally in your browser. Selected media files and generated copies are not uploaded to CleanExif application servers."]
   ],
+  "metadata-cleaner": [
+    ["Which image formats can I clean?", "The Metadata Cleaner supports JPEG/JPG, PNG and WebP images. Check the current file-size and batch limits shown in the tool."],
+    ["Does CleanExif remove GPS and EXIF data?", "The tool re-encodes the image to create a fresh copy designed to omit common embedded EXIF, GPS, IPTC and XMP metadata. Some proprietary or non-standard data may not be recognized."],
+    ["Will cleaning overwrite my original image?", "No. CleanExif creates a separate output file. Your selected original remains unchanged."],
+    ["Does a clean verification result prove that no metadata remains?", "No. It means the parser did not find readable privacy-related fields in the exported copy. For sensitive files, verify the downloaded image with another reputable metadata reader."]
+  ],
   "gps-remover": [
     ["Does every photo contain GPS location?", "No. GPS data is only present when the device or app records it and keeps it in the image file. The tool shows readable GPS fields when the parser finds them."],
     ["Does this remove only GPS data?", "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too."],
