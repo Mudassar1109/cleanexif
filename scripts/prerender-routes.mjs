@@ -101,6 +101,16 @@ const routeFaqs = {
 };
 
 const staticToolContent = {
+  "gps-remover": {
+    intro: "Check readable GPS location tags in JPEG, PNG and WebP photos, then create a separate image copy designed to remove common embedded location and metadata fields. Processing runs locally in your browser.",
+    sections: [
+      ["Why check GPS metadata?", "Some cameras and mobile apps can store latitude, longitude and related location details inside an image. GPS fields are not present in every photo; their availability depends on device settings, the camera app and any editing or sharing performed afterward."],
+      ["Inspect location fields before export", "Choose a supported JPEG, PNG or WebP image and review the GPS values that the parser can read. If no coordinates appear, that only means the tool did not find readable GPS fields in the supported metadata it checks."],
+      ["Create a separate copy without common GPS tags", "The export re-encodes the image and is designed to omit common embedded GPS, EXIF, IPTC and XMP metadata. Other metadata may also be removed. Your original file is not overwritten."],
+      ["Verify the downloaded photo", "Review the exported copy with the available post-processing check. Parser checks are not a forensic guarantee for every proprietary or non-standard structure; use another reputable metadata reader when handling sensitive images."]
+    ],
+    links: [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["How to remove GPS location from photos", "/blog/remove-gps-location-from-photos"], ["All tool guides", "/tools-guide"]]
+  },
   watermark: {
     intro: "Add a repeating text watermark to JPEG, PNG and WebP images before sharing or publishing them. Customize the watermark in the interactive editor, preview the result, and export a separate watermarked copy. Image processing happens locally in your browser.",
     sections: [
@@ -172,12 +182,30 @@ function renderStaticToolContent(route) {
     return '<main class="container ce-prerender-content"><header><p>PHOTO PRIVACY EDUCATION</p><h1>Photo Privacy and EXIF Metadata Guides</h1><p>Practical explanations of image metadata, GPS privacy, image formats and safer photo sharing.</p></header><section><h2>Explore the guides</h2><ul>' + articles + '</ul></section></main>';
   }
   if (route.path.startsWith("blog/")) {
-    const related = [
+    const articleLinks = {
+      "blog/inspect-photo-metadata-online": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["EXIF Metadata Editor", "/metadata-editor"]],
+      "blog/remove-exif-data-from-jpg-png-webp": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/remove-gps-location-from-photos": [["GPS Location Remover", "/gps-remover"], ["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/add-watermark-to-photos-online": [["Watermark Maker", "/watermark"], ["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"]],
+      "blog/cleanexif-image-privacy-workflow": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/does-instagram-remove-exif-data": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["Image & Video Converter", "/converter"]],
+      "blog/what-is-exif-data-in-photos": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/how-to-remove-location-data-from-iphone-photos": [["GPS Location Remover", "/gps-remover"], ["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/remove-photo-metadata-on-android": [["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/does-whatsapp-remove-photo-metadata": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Privacy Scanner", "/privacy-scanner"], ["Image & Video Converter", "/converter"]],
+      "blog/how-to-remove-photo-metadata-on-windows": [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"]],
+      "blog/photo-metadata-vs-exif-difference": [["Image Metadata Cleaner", "/metadata-cleaner"], ["EXIF Metadata Editor", "/metadata-editor"], ["Image Privacy Scanner", "/privacy-scanner"]],
+      "blog/how-to-scan-photo-metadata-for-privacy": [["Image Privacy Scanner", "/privacy-scanner"], ["Image Metadata Cleaner", "/metadata-cleaner"], ["GPS Location Remover", "/gps-remover"]],
+      "blog/how-to-edit-exif-metadata-in-jpeg": [["EXIF Metadata Editor", "/metadata-editor"], ["Image Privacy Scanner", "/privacy-scanner"], ["GPS Location Remover", "/gps-remover"]],
+      "blog/convert-jpg-png-webp-image-formats-online": [["Image & Video Converter", "/converter"], ["Image Size Reducer", "/image-size-reducer"], ["Metadata Cleaner", "/metadata-cleaner"]],
+      "blog/reduce-image-file-size-online": [["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"], ["Watermark Maker", "/watermark"]]
+    };
+    const related = (articleLinks[route.path] ?? [
       ["Image Metadata Cleaner", "/metadata-cleaner"],
       ["GPS Location Remover", "/gps-remover"],
-      ["Image Privacy Scanner", "/privacy-scanner"],
-      ["All CleanExif articles", "/blog"]
-    ].map(([label, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>').join("");
+      ["Image Privacy Scanner", "/privacy-scanner"]
+    ]).concat([["All CleanExif articles", "/blog"]])
+      .map(([label, href]) => '<li><a href="' + escapeHtml(href) + '</a></li>').join("");
     return '<main class="container ce-prerender-content"><article><p>PHOTO PRIVACY GUIDE</p><h1>' + escapeHtml(route.title.replace(/ \| CleanExif$/, "")) + '</h1><p>' + escapeHtml(route.description) + '</p><section><h2>What to know</h2><p>Image metadata varies by file, camera, editing application and sharing workflow. Check the exact image you intend to share and review the fields that a metadata reader can identify. Parser results do not guarantee that every proprietary or non-standard data structure has been detected.</p></section><section><h2>Explore related CleanExif tools</h2><ul>' + related + '</ul></section></article></main>';
   }
   const content = staticToolContent[route.path];
