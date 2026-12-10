@@ -205,7 +205,7 @@ function renderStaticToolContent(route) {
       ["GPS Location Remover", "/gps-remover"],
       ["Image Privacy Scanner", "/privacy-scanner"]
     ]).concat([["All CleanExif articles", "/blog"]])
-      .map(([label, href]) => '<li><a href="' + escapeHtml(href) + '</a></li>').join("");
+      .map(([label, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>').join("");
     return '<main class="container ce-prerender-content"><article><p>PHOTO PRIVACY GUIDE</p><h1>' + escapeHtml(route.title.replace(/ \| CleanExif$/, "")) + '</h1><p>' + escapeHtml(route.description) + '</p><section><h2>What to know</h2><p>Image metadata varies by file, camera, editing application and sharing workflow. Check the exact image you intend to share and review the fields that a metadata reader can identify. Parser results do not guarantee that every proprietary or non-standard data structure has been detected.</p></section><section><h2>Explore related CleanExif tools</h2><ul>' + related + '</ul></section></article></main>';
   }
   const content = staticToolContent[route.path];
