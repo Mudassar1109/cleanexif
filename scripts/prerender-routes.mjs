@@ -69,6 +69,20 @@ const routeFaqs = {
     ["Does this remove only GPS data?", "The export re-encodes image pixels and removes common embedded metadata. Other metadata may be removed too."],
     ["Will your original photo be changed?", "No. CleanExif creates a separate output file; your selected original remains unchanged."]
   ],
+  "converter": [
+    ["Which image formats can I convert?", "The converter accepts common browser-readable formats such as JPG/JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC/HEIF, BMP, ICO and APNG. Output options are JPG, PNG, WebP and AVIF when the browser supports AVIF encoding."],
+    ["Can I convert videos to MP4 or WebM?", "The video selector offers MP4, MOV, WebM, MKV and OGV outputs when the required browser engine and encoder are available. A source file may still fail if its video or audio codec cannot be decoded."],
+    ["Will animated GIF or APNG files stay animated?", "No. Animated GIF and APNG inputs are converted as a still first frame; animation is not preserved by the current image workflow."],
+    ["Why is a format unavailable?", "Some formats are listed for reference but cannot currently be decoded or exported by the available browser engine. The selector disables unavailable options, and AVIF or WebM support can depend on the browser."],
+    ["Are my files uploaded during conversion?", "No. Conversion runs on your device in the browser. Large video files may need several times their source size in temporary memory."]
+  ],
+  "image-size-reducer": [
+    ["Can I compress an image to 100 KB?", "You can set 100 KB as a target. The browser will try to reach the requested size, but some images cannot meet every target without noticeable quality loss or smaller dimensions."],
+    ["Which output formats are available?", "Choose WebP, JPEG or PNG. AVIF appears only when the current browser confirms that it can encode AVIF."],
+    ["Does image compression reduce quality?", "JPEG, WebP and AVIF are lossy formats, so stronger compression can reduce detail. PNG is lossless, but its file size may remain larger; compare the preview before downloading."],
+    ["Can I compress multiple images together?", "Yes. Add a batch within the image count and per-file limits shown for your plan. Download completed files individually or together in a ZIP."],
+    ["Are my images uploaded?", "No. Image decoding, resizing and compression run in your browser. The original file is not overwritten; CleanExif creates a separate optimized copy."]
+  ],
   watermark: [
     ["Which image formats are supported?", "The Watermark Maker supports JPEG, PNG and WebP images."],
     ["Can I watermark multiple images?", "Yes. Add supported images within your plan limits, preview them and export the processed files in a ZIP."],
@@ -118,22 +132,22 @@ const staticToolContent = {
     links: [["GPS Location Remover", "/gps-remover"], ["Image Privacy Scanner", "/privacy-scanner"], ["What is EXIF data?", "/blog/what-is-exif-data-in-photos"]]
   },
   "converter": {
-    intro: "Convert supported image and video files to available output formats using a browser-based workflow. Choose an input, select an output format when supported, preview the result and download a separate converted copy.",
+    intro: "Convert supported image and video files into an available output format without sending the selected media to CleanExif. Choose image or video mode, review browser-supported formats, preview the result and download a separate converted copy.",
     sections: [
-      ["Choose the correct conversion workflow", "The converter offers separate image and video workflows. Available formats depend on the selected media type and browser support; check the options shown in the converter before starting."],
-      ["Review the output before downloading", "Conversion can change file size, visual quality, transparency or compatibility. Inspect the result and confirm it works in the destination app or website."],
-      ["Local processing and browser support", "Media conversion runs in your browser. Video conversion may load its WebAssembly engine from a third-party content delivery network; browser memory and device performance can affect large files."],
-      ["Keep the original media", "CleanExif creates a separate converted output. Keep your source file until you have checked the converted result."]
+      ["Image format conversion", "The image workflow accepts common browser-readable formats including JPG/JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC/HEIF, BMP, ICO and APNG. Available output formats are JPG, PNG, WebP and AVIF when the browser supports AVIF encoding. HEIC decoding depends on browser support; SVG is rasterized for image export."],
+      ["Video format conversion", "The video workflow accepts common containers such as MP4, MOV, WebM, MKV, OGV, AVI, M4V, MPEG, 3GP, MTS, TS, M2TS, FLV, WMV, VOB and MXF. Output choices include MP4, MOV, WebM, MKV and OGV when the required browser engine and encoders are available. A container extension does not guarantee that every codec inside it can be decoded."],
+      ["Animation, quality and compatibility", "Animated GIF and APNG inputs are converted as a still first frame; animation is not preserved. Conversion may change quality, transparency, file size or compatibility. Preview the output and test it in the destination app before deleting the source."],
+      ["Local processing and device requirements", "Image conversion runs in your browser; video conversion uses a browser-based engine that may be loaded from a third-party content delivery network. Files are not uploaded to CleanExif application servers, but large videos can require several times their source size in temporary memory and may take longer on phones or lower-powered devices."]
     ],
     links: [["Image Size Reducer", "/image-size-reducer"], ["Metadata Cleaner", "/metadata-cleaner"], ["All tool guides", "/tools-guide"]]
   },
   "image-size-reducer": {
-    intro: "Reduce image file size by choosing a target size or compression setting, adjusting dimensions where available and exporting a smaller copy. Processing runs locally in your browser.",
+    intro: "Create smaller image copies for website uploads, online forms and documents. Set a preset or custom KB/MB target, choose a percentage reduction, select an output format and compare the result before downloading.",
     sections: [
-      ["Choose a target size", "Select a preset or enter a custom target, then review the available quality and dimension controls. A target may not be achievable without visible quality loss for every source image."],
-      ["Balance file size and image quality", "Compression and resizing can affect fine detail, gradients, text and edges. Compare the original and optimized result before using it."],
-      ["Keep the original image", "The reducer exports a separate optimized file and does not overwrite your selected source. Retain the original if you may need a different output later."],
-      ["Privacy and supported formats", "Supported image formats and file limits are displayed in the tool. Image processing happens in your browser; account and plan checks are separate."]
+      ["Choose a target size", "Use the 1 MB, 500 KB, 200 KB or 100 KB presets, enter a custom size in KB or MB, or choose a percentage reduction. The target is a maximum output size; the browser may need to reduce dimensions as well as quality to reach it."],
+      ["Choose format and quality", "Export as WebP, JPEG or PNG. AVIF is offered only when browser encoding support is detected. Quality controls apply to lossy output formats; PNG is lossless, so its quality slider is disabled. WebP or JPEG may produce smaller files than PNG for photographic images."],
+      ["Compare results and process batches", "The tool shows before-and-after previews and reports the resulting file size. Download individual images or export completed results as a ZIP. Batch and per-file limits are determined by your current plan."],
+      ["Browser limits and privacy", "Image decoding, resizing and compression run locally in your browser. The current processing limit is 80 megapixels per image, and very large files may exceed available browser memory. A requested target cannot always be reached without visible quality loss or smaller dimensions. The original file is not overwritten."]
     ],
     links: [["Image & Video Converter", "/converter"], ["Watermark Maker", "/watermark"], ["Metadata Cleaner", "/metadata-cleaner"]]
   },
