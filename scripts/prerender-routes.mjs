@@ -227,8 +227,8 @@ function renderStaticHomeContent(siteUrl) {
 
 function renderSitemap(siteUrl = SITE_URL, buildDate = new Date().toISOString().slice(0, 10)) {
   const urls = [{ path: "", lastmod: buildDate }, ...routeMetadata.filter(route => !route.noindex).map(route => ({ path: route.path, lastmod: buildDate }))];
-  const entries = urls.map(({ path, lastmod }) => "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc><lastmod>" + lastmod + "</lastmod></url>").join("\\n");
-  return '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + entries + "\\n</urlset>\\n";
+  const entries = urls.map(({ path, lastmod }) => "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc><lastmod>" + lastmod + "</lastmod></url>").join("\n");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "\n</urlset>\n";
 }
 
 export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
@@ -266,7 +266,7 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   }
   const staticContent = renderStaticToolContent(route);
   if (staticContent) {
-    html = html.replace(/<div id=["']root["']><\\/div>/i, '<div id="root">' + staticContent + "</div>");
+    html = html.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + staticContent + "</div>");
   }
   return html;
 }
@@ -279,7 +279,7 @@ export async function prerenderRoutes(outDir = path.resolve("dist")) {
   };
   const homeHtml = renderRouteHtml(template, home);
   const homeContent = renderStaticHomeContent(SITE_URL);
-  await writeFile(path.join(outDir, "index.html"), homeHtml.replace(/<div id=["']root["']><\\/div>/i, '<div id="root">' + homeContent + "</div>"), "utf8");
+  await writeFile(path.join(outDir, "index.html"), homeHtml.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + homeContent + "</div>"), "utf8");
   for (const route of routeMetadata) {
     const targetDir = path.join(outDir, route.path);
     await mkdir(targetDir, { recursive: true });
