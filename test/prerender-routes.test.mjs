@@ -71,7 +71,7 @@ test("Image Size Reducer has a dedicated SEO route", () => {
   assert.ok(route.title.includes("Reduce Image File Size Online"));
   const html = renderRouteHtml(template, route);
   assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/image-size-reducer"'));
-  assert.ok(html.includes("custom file size"));
+  assert.ok(html.includes("100 KB to 1 MB presets"));
 });
 
 
