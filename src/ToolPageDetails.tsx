@@ -38,7 +38,7 @@ const details: Record<ToolDetailsKey, ToolDetails> = {
   reducer: {
     eyebrow: "CONTROL FILE SIZE AND IMAGE QUALITY",
     title: "Compress Images to a Target File Size",
-    intro: "Create a smaller copy for websites, forms and documents. Choose a preset size, enter a custom KB or MB target, or set a percentage reduction, then compare the result before downloading.",
+    intro: "Reduce image file size for website uploads, online forms and documents. Choose a 100 KB to 1 MB preset, enter a custom KB or MB target, or set a percentage reduction, then compare the optimized copy before downloading.",
     features: [
       { title: "Set a target", text: "Choose 1 MB, 500 KB, 200 KB or 100 KB, enter a custom size, or select a percentage reduction." },
       { title: "Choose output settings", text: "Export as WebP, JPEG or PNG, with AVIF available when the browser supports it. Adjust quality where the format allows." },
