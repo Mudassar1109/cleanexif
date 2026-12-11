@@ -63,3 +63,8 @@ For /image-size-reducer:
 - Keyword volume, KD, and live SERP overlap were not purchased in this pass because the connected SEO research account reported only 3 remaining credits. Do not invent those metrics.
 - Review Search Console again after Google has recrawled the changed page. Do not repeatedly request indexing for every minor copy edit.
 - Keep processing client-side and preserve the existing privacy, format, and file-limit qualifications.
+
+
+## Full-site crawl findings (11 Dec 2026)
+
+A 34-URL crawl completed successfully. All 34 sampled URLs returned HTTP 200, were marked indexable, and appeared in the sitemap. The crawler reported three overlong titles: the Image Size Reducer page and two blog articles. This PR shortens all three. The crawl also reported nine JavaScript-rendering warnings on informational/legal pages because the non-rendered crawler saw zero body words; these warnings are not proof Google cannot index those pages. Verify with a rendered crawl or URL Inspection before changing index directives. The homepage's prerendered HTML contained 148 words; compare the rendered homepage before deciding whether to expand visible copy.
