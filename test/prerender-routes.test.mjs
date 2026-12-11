@@ -68,7 +68,7 @@ test("blog articles receive article Open Graph metadata", () => {
 test("Image Size Reducer has a dedicated SEO route", () => {
   const route = routeMetadata.find((item) => item.path === "image-size-reducer");
   assert.ok(route);
-  assert.ok(route.title.includes("Image Size Reducer"));
+  assert.ok(route.title.includes("Reduce Image File Size Online"));
   const html = renderRouteHtml(template, route);
   assert.ok(html.includes('rel="canonical" href="' + SITE_URL + '/image-size-reducer"'));
   assert.ok(html.includes("custom file size"));
