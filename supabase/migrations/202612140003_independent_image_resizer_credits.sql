@@ -72,7 +72,7 @@ declare
   v_used integer := 0;
   v_allowed boolean := false;
 begin
-  if p_tool is null or p_tool not in ('metadata','watermark','gps','scanner','editor','converter','compressor') then
+  if p_tool is null or p_tool not in ('metadata','watermark','gps','scanner','editor','converter','compressor','resizer') then
     raise exception 'Invalid CleanExif tool.';
   end if;
   if v_user_id is null then
