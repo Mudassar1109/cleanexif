@@ -137,7 +137,7 @@ export function SiteHeader(){
        })}
      </div>}
     </div>
-    <a className={"ce-main-nav-link"+(isActive("/plans")?" is-active":"")} href="/pricing">Pricing</a>
+    <a className={"ce-main-nav-link"+(isActive("/pricing")?" is-active":"")} href="/pricing">Pricing</a>
     <a className={"ce-main-nav-link"+(isActive("/how-it-works")?" is-active":"")} href="/how-it-works">How It Works</a>
     <a className={"ce-main-nav-link"+(isActive("/blog")?" is-active":"")} href="/blog">Blog</a>
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
