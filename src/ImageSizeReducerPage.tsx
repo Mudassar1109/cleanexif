@@ -7,7 +7,7 @@ import {
 import JSZip from "jszip";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import ToolPageDetails from "./ToolPageDetails";
-import { usePlanAccess } from "./planAccess";
+import { checkGuestBatchLimit, usePlanAccess } from "./planAccess";
 import "./image-size-reducer.css";
 import "./mobile-first.css";
 
@@ -249,6 +249,7 @@ export default function ImageSizeReducerPage() {
   function addFiles(fileList: FileList | File[]) {
     const incoming = Array.from(fileList);
     if (!incoming.length) return;
+    if (!checkGuestBatchLimit(email, incoming.length, items.length)) return;
     const remainingSlots = Math.max(0, maxBatchImages - items.length);
     if (!remainingSlots) {
       showNotice("Your " + limits.name + " plan allows up to " + maxBatchImages + " images in one batch.", "error");
