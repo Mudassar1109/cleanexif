@@ -139,6 +139,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
 
   useEffect(() => {
     if (!cleanexifSupabase) {
+      setLimits(GUEST);
+      setDailyUsage(guestUsage());
       setLoading(false);
       return;
     }
