@@ -91,7 +91,7 @@ const FAQ_GROUPS = [
     items: [
       ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with eight working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter, Image Size Reducer and Image Resizer."],
       ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
-      ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own separate daily counter."],
+      ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool category has its own daily counter. Image Resizer and Image Size Reducer share the Image Optimization allowance."],
       ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image optimization count each successfully processed image. Image resizing and file-size reduction share the Image Optimization allowance. Failed operations do not consume a credit."],
       ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
       ["Where can I see my limits and usage?", "The relevant tool page shows its daily allowance, while your Account page displays the separate usage counters. The Plans page lists each plan's image, video and batch limits."]
@@ -137,6 +137,14 @@ const FAQ_GROUPS = [
       ["Which EXIF fields can I edit?", "You can edit Description, Artist / Author, Copyright and Date & Time. The date must use YYYY:MM:DD HH:MM:SS format."],
       ["Can I remove GPS while editing?", "Yes. The editor includes an optional setting to remove GPS tags when saving the edited JPEG."],
       ["Will my original JPEG be changed?", "No. The editor creates a separate edited JPEG for download. Your original file is not overwritten."]
+    ]
+  },
+  {
+    title: "Image Resizer",
+    items: [
+      ["Can I set exact image dimensions?", "Yes. Enter a width and height in pixels. Keep aspect ratio enabled to fit the image proportionally within those dimensions without stretching."],
+      ["Which output formats are supported?", "Choose WebP, JPEG or PNG. JPEG uses a white background where the source image has transparency; PNG keeps transparency."],
+      ["Does Image Resizer use separate credits?", "Image Resizer and Image Size Reducer share the Image Optimization daily credit allowance. Each successfully exported image uses one optimization credit."]
     ]
   },
   {
