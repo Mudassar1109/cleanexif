@@ -770,8 +770,8 @@ strong, b,
 .ce-mobile-extra-links { display:none; }
 @media (max-width: 767px) {
   .ce-site-header { position:sticky; top:0; z-index:1000; }
-  .ce-site-header .ce-nav-inner { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; }
-  .ce-site-header .ce-mobile-toggle { display:grid !important; place-items:center; flex:0 0 44px; width:44px; height:44px; min-width:44px; margin-left:auto; position:relative; z-index:1003; }
+  .ce-site-header .ce-nav-inner { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; }
+  .ce-site-header .ce-mobile-toggle { display:grid !important; place-items:center; flex:0 0 44px; width:44px; height:44px; min-width:44px; margin:0 0 0 auto !important; position:static !important; inset:auto !important; float:none !important; transform:none !important; align-self:center; order:2; z-index:1003; }
   .ce-site-header .ce-nav-links.ce-desktop-nav { display:none !important; }
   .ce-site-header .ce-nav-links.ce-desktop-nav.ce-nav-open {
     display:flex !important; position:fixed; z-index:1002; top:64px; right:0; bottom:0;
