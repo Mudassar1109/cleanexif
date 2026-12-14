@@ -8,7 +8,7 @@ export function WhatsAppBrandIcon({ className = "whatsapp-brand-icon" }: WhatsAp
 
 export default function WhatsAppFloat() {
   const message = encodeURIComponent("Hi CleanExif, I need help with your plans and watermark tool.");
-  return <aside className="whatsapp-support-landmark ce-whatsapp-support" aria-label="CleanExif support">
+  return <aside className="whatsapp-support-landmark" aria-label="CleanExif support">
     <a className="whatsapp-float ce-whatsapp-float" href={"https://wa.me/923197013743?text=" + message} target="_blank" rel="noreferrer" aria-label="Chat with CleanExif on WhatsApp" title="Chat with us on WhatsApp">
       <WhatsAppBrandIcon />
     </a>
