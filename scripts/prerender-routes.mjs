@@ -49,8 +49,8 @@ async function loadBlogArticles() {
 }
 
 export const routeMetadata = [
-  { path: "how-it-works", title: "How CleanExif Works | Seven Image and Video Tools", description: "Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result." },
-  { path: "tools-guide", title: "CleanExif Tool Guides & Security | Formats, Usage and Privacy", description: "Explore all seven CleanExif tools, their supported formats, step-by-step workflows, browser-based processing and security limitations." },
+  { path: "how-it-works", title: "How CleanExif Works | Eight Image and Video Tools", description: "Learn how to use CleanExif's eight image and video tools, from selecting media to downloading your result." },
+  { path: "tools-guide", title: "CleanExif Tool Guides & Security | Formats, Usage and Privacy", description: "Explore all eight CleanExif tools, their supported formats, step-by-step workflows, browser-based processing and security limitations." },
   { path: "privacy", title: "Your Privacy at CleanExif | Local Browser Processing", description: "Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources." },
   { path: "faq", title: "CleanExif FAQ | Tools, Formats, Credits and Privacy", description: "Find answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter and Image Size Reducer." },
   { path: "plans", title: "CleanExif Pricing | Free, Pro and Business Plans", description: "Compare CleanExif Free, Pro and Business plans, including daily image credits, batch sizes and file limits." },
@@ -98,7 +98,7 @@ function escapeHtml(value) {
 
 const routeFaqs = {
   faq: [
-    ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer."],
+    ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with eight working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter, Image Size Reducer and Image Resizer."],
     ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
     ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own separate daily counter."],
     ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
@@ -172,7 +172,8 @@ const staticToolContent = {
       ["Keep an original copy", "A watermark is drawn into the exported image pixels. It is not a metadata label and is not designed to be removed after export. Keep an untouched original if you may need an unwatermarked version."],
       ["Privacy and supported formats", "The editor accepts JPEG, PNG and WebP images. Files are processed in your browser; selected images are not uploaded to CleanExif application servers for watermarking."]
     ],
-    links: [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Size Reducer", "/image-size-reducer"], ["All tool guides", "/tools-guide"]]
+    links: [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image Size Reducer", "/image-size-reducer"],
+    ["Image Resizer", "/image-resizer"], ["All tool guides", "/tools-guide"]]
   },
   "privacy-scanner": {
     intro: "Check an image for metadata that the browser's image parser can read before you share it. CleanExif's Image Privacy Scanner is read-only: it reports available GPS, camera, date, author and other metadata fields without changing the selected image.",
