@@ -10,8 +10,8 @@ update public.cleanexif_plans
 set
   daily_images_limit = case code
     when 'free' then 15
-    when 'pro' then 2147483647
-    when 'business' then 2147483647
+    when 'pro' then 200
+    when 'business' then 500
     else daily_images_limit
   end,
   watermark_images_per_batch = case code
@@ -56,8 +56,8 @@ set
   end,
   description = case code
     when 'free' then 'For everyday image privacy, cleanup and compression.'
-    when 'pro' then 'For creators who need large image batches and larger files.'
-    when 'business' then 'For high-volume image workflows and larger media files.'
+    when 'pro' then 'For creators who need 200 images per tool each day and batches up to 100 images.'
+    when 'business' then 'For high-volume image workflows with 500 images per tool each day and batches up to 500 images.'
     else description
   end,
   updated_at = now()
