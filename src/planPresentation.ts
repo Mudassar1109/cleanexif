@@ -64,13 +64,13 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
       code === "free"
         ? "Start free · No payment required"
         : code === "pro"
-          ? "200 images/day · 100-image batches"
-          : "500 images/day · 500-image batches",
+          ? "200 images/day per tool · 100-image batches"
+          : "500 images/day per tool · 500-image batches",
     bullets: [
       `${dailyLimitLabel} daily images for each working tool`,
       `Images up to ${imageLimit} per file`,
       `Full access to available CleanExif tools`,
-      `${batchImages} images per cleaner / watermark batch`,
+      `Up to ${batchImages} images per batch on supported batch tools`,
       `${batchTotal} combined batch size`,
       "Private processing in your browser",
     ],
