@@ -2,7 +2,7 @@ import HomepagePricing from "./HomepagePricing";
 import "./homepage-pricing.css";
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
-  Image as ImageIcon, MapPin, Minimize2, Repeat2,
+  Image as ImageIcon, LockKeyhole, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Video, Zap
 } from "lucide-react";
 
