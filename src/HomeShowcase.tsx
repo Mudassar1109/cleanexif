@@ -29,7 +29,7 @@ function UnifiedWorkflowTabs(){
   const [activeId,setActiveId]=useState("deep-clean");
   const active=workflowGroups.find(group=>group.id===activeId)??workflowGroups[0];
   return <section className="ce-home-workspace container" aria-labelledby="ce-home-workspace-title">
-    <div className="ce-home-workspace-heading"><span className="eyebrow">ONE PRIVATE WORKSPACE</span><h2 id="ce-home-workspace-title">Choose what you need to do.</h2><p>Seven core tools are grouped into three clear workflows. Image Resizer is also available in the optimization workspace.</p></div>
+    <div className="ce-home-workspace-heading"><span className="eyebrow">ONE PRIVATE WORKSPACE</span><h2 id="ce-home-workspace-title">Choose what you need to do.</h2><p>Seven core tools are grouped into three clear workflows. Image Resizer is available as an additional optimization tool.</p></div>
     <div className="ce-home-workspace-tabs" role="tablist" aria-label="Image workflow">
       {workflowGroups.map(group=><button key={group.id} type="button" role="tab" aria-selected={activeId===group.id} aria-controls={"ce-workflow-panel-"+group.id} className={activeId===group.id?"is-active":""} onClick={()=>setActiveId(group.id)}>{group.label}</button>)}
     </div>
@@ -131,7 +131,7 @@ function FeaturedTools(){
       <div className="ce-premium-section-heading">
         <span className="eyebrow">FEATURED WORKFLOWS</span>
         <h2>Seven tools. Three clear workflows.</h2>
-        <p>Explore seven focused tools grouped into three simple workflows—without losing access to their individual guides.</p>
+        <p>Explore the seven core tools grouped into three simple workflows, plus the dedicated Image Resizer page.</p>
       </div>
       <div className="ce-featured-tools-list">
         {featured.map(item=><article className={"ce-feature-row"+(item.reverse?" is-reversed":"")} key={item.id}>
