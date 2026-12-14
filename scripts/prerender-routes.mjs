@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
@@ -454,9 +454,47 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
   }
   return html;
 }
+function assetTags(html) {
+  const tags = [...html.matchAll(/<(?:link|script)\b[^>]*>/gi)].map(match => match[0]);
+  return {
+    stylesheets: tags.filter(tag => /^<link\b/i.test(tag) && /\brel=["']stylesheet["']/i.test(tag)),
+    moduleScripts: tags.filter(tag => /^<script\b/i.test(tag) && /\btype=["']module["']/i.test(tag))
+  };
+}
+
+async function assertViteAssets(template, outDir) {
+  const tags = assetTags(template);
+  if (!tags.stylesheets.length) throw new Error("Vite production HTML is missing its stylesheet link.");
+  if (!tags.moduleScripts.length) throw new Error("Vite production HTML is missing its JavaScript module entry.");
+  const assetUrls = [...tags.stylesheets, ...tags.moduleScripts].flatMap(tag => {
+    const match = tag.match(/(?:href|src)=["']([^"']+)["']/i);
+    return match ? [match[1]] : [];
+  });
+  for (const assetUrl of assetUrls) {
+    const pathname = assetUrl.split("?")[0].split("#")[0];
+    if (!pathname.startsWith("/assets/") && !pathname.startsWith("assets/")) throw new Error("Unexpected Vite asset path: " + assetUrl);
+    await access(path.resolve(outDir, pathname.replace(/^\//, "")));
+  }
+}
+
+function assertAssetsPreserved(before, after, routePath) {
+  const expected = assetTags(before);
+  const actual = assetTags(after);
+  for (const kind of Object.keys(expected)) {
+    if (expected[kind].length !== actual[kind].length) throw new Error("Prerendering changed " + kind + " count for /" + routePath + ".");
+    const attr = kind === "stylesheets" ? "href" : "src";
+    for (const tag of expected[kind]) {
+      const match = tag.match(new RegExp(attr + "=[\\"']([^\\"']+)[\\"']", "i"));
+      const url = match?.[1];
+      if (url && !actual[kind].some(candidate => candidate.includes(url))) throw new Error("Prerendering removed Vite asset " + url + " from /" + routePath + ".");
+    }
+  }
+}
+
 export async function prerenderRoutes(outDir = path.resolve("dist")) {
   prerenderBlogArticles = await loadBlogArticles();
   const template = await readFile(path.join(outDir, "index.html"), "utf8");
+  await assertViteAssets(template, outDir);
   const home = {
     path: "",
     title: "CleanExif — Remove EXIF Data & Photo Metadata Online",
@@ -464,11 +502,15 @@ export async function prerenderRoutes(outDir = path.resolve("dist")) {
   };
   const homeHtml = renderRouteHtml(template, home);
   const homeContent = renderStaticHomeContent(SITE_URL);
-  await writeFile(path.join(outDir, "index.html"), homeHtml.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + homeContent + "</div>"), "utf8");
+  const finalHomeHtml = homeHtml.replace(/<div id=["']root["']><\/div>/i, '<div id="root">' + homeContent + "</div>");
+  assertAssetsPreserved(template, finalHomeHtml, "");
+  await writeFile(path.join(outDir, "index.html"), finalHomeHtml, "utf8");
   for (const route of routeMetadata) {
     const targetDir = path.join(outDir, route.path);
     await mkdir(targetDir, { recursive: true });
-    await writeFile(path.join(targetDir, "index.html"), renderRouteHtml(template, route), "utf8");
+    const routeHtml = renderRouteHtml(template, route);
+    assertAssetsPreserved(template, routeHtml, route.path);
+    await writeFile(path.join(targetDir, "index.html"), routeHtml, "utf8");
   }
   await writeFile(path.join(outDir, "sitemap.xml"), renderSitemap(), "utf8");
   return routeMetadata.length + 1;
