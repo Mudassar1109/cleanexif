@@ -39,7 +39,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
   const code = String(plan.code || "").toLowerCase();
   const title = plan.name || (code ? code[0].toUpperCase() + code.slice(1) : "Plan");
   const dailyLimit = Number(plan.daily_images_limit ?? 0);
-  const dailyLimitLabel = dailyLimit >= 1000000 ? "Unlimited" : String(dailyLimit);
+  const dailyLimitLabel = String(dailyLimit);
   const videoLimitMB = Number(plan.max_video_file_mb ?? (code === "business" ? 1024 : code === "pro" ? 500 : 100));
   const imageLimit = sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb);
   const batchImages = Number(plan.watermark_images_per_batch ?? 0);
@@ -69,7 +69,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     bullets: [
       `${dailyLimitLabel} daily images for each working tool`,
       `Images up to ${imageLimit} per file`,
-      `Videos up to ${sizeLabel(videoLimitMB)} per file`,
+      `Full access to available CleanExif tools`,
       `${batchImages} images per cleaner / watermark batch`,
       `${batchTotal} combined batch size`,
       "Private processing in your browser",
