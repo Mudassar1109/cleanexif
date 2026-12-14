@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home,
+  ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home, Menu, X,
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles
 } from "lucide-react";
@@ -59,6 +59,7 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 
 export function SiteHeader(){
  const [categoriesOpen,setCategoriesOpen]=useState(false);
+ const [mobileOpen,setMobileOpen]=useState(false);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
@@ -89,7 +90,7 @@ export function SiteHeader(){
  <header className="site-header ce-site-header reference-header">
   <div className="container nav-inner ce-nav-inner">
    <BrandLockup />
-   <nav ref={navRef} className="ce-nav-links ce-desktop-nav" aria-label="Main navigation">
+   <nav ref={navRef} id="cleanexif-mobile-menu" className={"ce-nav-links ce-desktop-nav"+(mobileOpen?" ce-nav-open":"")} aria-label="Main navigation" onClick={event=>{if((event.target as HTMLElement).closest("a"))setMobileOpen(false);}}>
     <a className={"ce-main-nav-link"+(isActive("/")?" is-active":"")} href="/">Home</a>
     <div
       className={"ce-categories-wrap"+(categoriesOpen?" is-open":"")}
@@ -164,14 +165,14 @@ export function SiteFooter(){
   <div className="container">
    <div className="ce-footer-columns">
     <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/tools-guide">All tools</a><a href="/plans">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
-    <section><h3>TOOLS</h3><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Location Remover</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/metadata-editor">EXIF Editor</a><a href="/converter">Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/image-resizer">Image Resizer</a><a href="/tools-guide">Tool Guides & Security</a></section>
+    <section className="ce-footer-tools"><h3>TOOLS</h3><div className="ce-footer-tools-list"><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Location Remover</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/metadata-editor">EXIF Editor</a><a href="/converter">Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/image-resizer">Image Resizer</a><a href="/tools-guide">Tool Guides & Security</a></div></section>
     <section><h3>RESOURCES</h3><a href="/privacy">Privacy by design</a><a href="/blog">Blog</a><a href="/account?tab=help">Account help</a><a href="/payment">Payment & activation</a></section>
     <section><h3>LEGAL</h3><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></section>
    </div>
    <div className="ce-footer-bottom">
     <BrandLockup compact/>
-    <span>© 2027 CleanExif · Private image processing in your browser</span>
-    <span className="ce-footer-bottom-links"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></span>
+    <span>© 2026 CleanExif · Private image processing in your browser</span>
+    <span className="ce-footer-bottom-links"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="/account?tab=help">Support & Feedback</a></span>
    </div>
   </div>
  </footer>;
