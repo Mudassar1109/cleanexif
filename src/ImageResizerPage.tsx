@@ -37,7 +37,7 @@ export default function ImageResizerPage() {
   const maxFileMB = Math.max(1, limits.maxImageFileMB || limits.maxFileMB || 25);
   const totalBytes = items.reduce((sum, item) => sum + item.file.size, 0);
 
-  useEffect(() => () => items.forEach(item => { URL.revokeObjectURL(item.url); if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); }), []);
+  const itemsRef = useRef<ResizeItem[]>([]);\n  itemsRef.current = items;\n  useEffect(() => () => itemsRef.current.forEach(item => { URL.revokeObjectURL(item.url); if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); }), []);
 
   async function addFiles(list: FileList | File[]) {
     const incoming = Array.from(list).filter(file => file.type.startsWith("image/"));
