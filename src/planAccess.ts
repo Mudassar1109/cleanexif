@@ -77,7 +77,6 @@ const PLAN_LIMIT_DEFAULTS: Record<string, Omit<PlanLimits, "expiresAt" | "code" 
 function mapAccessLimits(row:any):PlanLimits {
   const code=String(row.plan_code||"free");
   const fallback=PLAN_LIMIT_DEFAULTS[code]??PLAN_LIMIT_DEFAULTS.free;
-  const mediaColumnsReady=row.max_image_file_mb!=null&&row.max_video_file_mb!=null;
   return {
     code,
     name:String(row.plan_name||"Free"),
