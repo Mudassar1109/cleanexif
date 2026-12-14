@@ -38,7 +38,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
       const defaults=DEFAULT_PLANS.find(plan=>plan.code===row.code);
       const mediaLimitsReady=row.max_image_file_mb!=null&&row.max_video_file_mb!=null;
       if(!mediaLimitsReady&&defaults){
-       return {...row,watermark_images_per_batch:defaults.watermark_images_per_batch,watermark_total_mb:defaults.watermark_total_mb,max_file_mb:defaults.max_file_mb,max_image_file_mb:defaults.max_image_file_mb,max_video_file_mb:defaults.max_video_file_mb,daily_images_limit:defaults.daily_images_limit,description:defaults.description};
+       return {...row,price_monthly:defaults.price_monthly,price_annual:defaults.price_annual,watermark_images_per_batch:defaults.watermark_images_per_batch,watermark_total_mb:defaults.watermark_total_mb,max_file_mb:defaults.max_file_mb,max_image_file_mb:defaults.max_image_file_mb,max_video_file_mb:defaults.max_video_file_mb,daily_images_limit:defaults.daily_images_limit,description:defaults.description};
       }
       return {...row,price_monthly:canonical?.price_monthly??Number(row.price_monthly),price_annual:canonical?.price_annual??row.price_annual,max_image_file_mb:Number(canonical?.max_image_file_mb??row.max_image_file_mb??row.max_file_mb??15),max_video_file_mb:Number(canonical?.max_video_file_mb??row.max_video_file_mb??15),watermark_images_per_batch:Number(canonical?.watermark_images_per_batch??row.watermark_images_per_batch),watermark_total_mb:Number(canonical?.watermark_total_mb??row.watermark_total_mb),max_file_mb:Number(canonical?.max_file_mb??row.max_file_mb??15),daily_images_limit:Number(canonical?.daily_images_limit??row.daily_images_limit)};
      }) as PricingPlan[]);
