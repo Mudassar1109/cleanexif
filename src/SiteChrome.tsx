@@ -42,7 +42,7 @@ const categoryGroups = [
     description: "Access the complete collection of tools.",
     icon: Grid2X2,
     items: [
-      { label: "View All Tools", description: "Explore all seven CleanExif tools", href: "/tools-guide", icon: Grid2X2 }
+      { label: "View All Tools", description: "Explore all eight CleanExif tools", href: "/tools-guide", icon: Grid2X2 }
     ]
   }
 ];
