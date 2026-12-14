@@ -89,8 +89,8 @@ const FAQ_GROUPS = [
   {
     title: "Getting started",
     items: [
-      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with eight working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter, Image Size Reducer and Image Resizer."],
-      ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
+      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven core tools—Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer—plus a dedicated Image Resizer."],
+      ["Do I need an account?", "You can process up to 5 images per day as a guest without signing up. A free account raises the daily allowance to 15 images per tool. Guest usage is stored locally in your browser; clearing browser storage can reset that local counter."],
       ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool category has its own daily counter. Image Resizer and Image Size Reducer share the Image Optimization allowance."],
       ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image optimization count each successfully processed image. Image resizing and file-size reduction share the Image Optimization allowance. Failed operations do not consume a credit."],
       ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
@@ -101,7 +101,8 @@ const FAQ_GROUPS = [
     title: "Image Metadata Cleaner",
     items: [
       ["Which files can the Metadata Cleaner process?", "The cleaner accepts JPEG / JPG, PNG and WebP images. Other formats are not accepted by this tool."],
-      ["What does cleaning do?", "CleanExif creates a fresh image copy by decoding and re-encoding the supported image, then checks the exported copy for readable metadata. This is not a forensic guarantee that every possible hidden data structure has been removed."],
+      ["What does cleaning do?", "CleanExif decodes and freshly re-encodes supported images to strip standard EXIF, GPS, IPTC and XMP metadata, then checks the exported copy for readable fields. Rare proprietary vendor-specific binary chunks may not be exposed consistently by browser parsers, so this is not a forensic sanitization guarantee."],
+      ["Does a clean scan prove that every hidden field is gone?", "No parser can promise that every proprietary binary block in every image format has been identified. CleanExif freshly re-encodes supported images to strip standard EXIF, GPS, IPTC and XMP metadata, then checks for readable fields. Rare vendor-specific binary chunks may not be consistently exposed by browser parsers; independently inspect sensitive exports before sharing."],
       ["Can I clean multiple images together?", "Yes. Add multiple supported images within your plan's per-file, image-count and combined batch-size limits. The cleaned images are bundled into a ZIP download."]
     ]
   },
