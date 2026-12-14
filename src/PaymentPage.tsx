@@ -113,8 +113,8 @@ export default function PaymentPage() {
             const active = item.code === selectedCode;
             return <button key={item.code} type="button" className={"payment-plan-option" + (active ? " is-active" : "")} aria-pressed={active} onClick={() => { setSelectedCode(item.code); setSelectedMethodId(null); }}>
               <span className="payment-plan-option-top"><b>{item.name}</b>{active && <CheckCircle2 size={17} />}</span>
-              <strong>{"$" + (billingCycle === "annual" && item.code === "pro" ? Number(item.price_annual ?? 59) : item.price_monthly).toFixed(2)} <small>/ {billingCycle === "annual" && item.code === "pro" ? "year" : "month"}</small></strong>
-              <span className="payment-plan-pkr">{fxRate ? "≈ PKR " + formatPkr((billingCycle === "annual" && item.code === "pro" ? Number(item.price_annual ?? 59) : item.price_monthly) * fxRate.rate) + (billingCycle === "annual" && item.code === "pro" ? " / year" : " / month") : "PKR reference rate unavailable"}</span>
+              <strong>{"$" + (billingCycle === "annual" && item.code === "pro" ? Number(item.price_annual ?? 41.99) : item.price_monthly).toFixed(2)} <small>/ {billingCycle === "annual" && item.code === "pro" ? "year" : "month"}</small></strong>
+              <span className="payment-plan-pkr">{fxRate ? "≈ PKR " + formatPkr((billingCycle === "annual" && item.code === "pro" ? Number(item.price_annual ?? 41.99) : item.price_monthly) * fxRate.rate) + (billingCycle === "annual" && item.code === "pro" ? " / year" : " / month") : "PKR reference rate unavailable"}</span>
             </button>;
           })}
         </div>
