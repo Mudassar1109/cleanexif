@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 const PLAN_CARDS = [
   { name: "Free", subtitle: "Get started", tone: "free" },
   { name: "Pro", subtitle: "More features", tone: "pro" },
-  { name: "Business", subtitle: "For teams", tone: "business" },
+  { name: "Business", subtitle: "Higher daily quotas", tone: "business" },
 ] as const;
 
 export default function HomepagePricing() {
@@ -12,7 +12,7 @@ export default function HomepagePricing() {
       <div className="container">
         <div className="ce-home-pricing-grid">
           {PLAN_CARDS.map((plan) => (
-            <a className={`ce-home-pricing-card is-${plan.tone}`} href="/plans" key={plan.name}>
+            <a className={`ce-home-pricing-card is-${plan.tone}`} href="/pricing" key={plan.name}>
               <span className="ce-home-pricing-name">{plan.name}</span>
               <span className="ce-home-pricing-subtitle">{plan.subtitle}</span>
               <span className="ce-home-pricing-pill">{plan.name}</span>
