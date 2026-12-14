@@ -1290,9 +1290,7 @@ function App() {
             
           </div>
         </div>
-        <div className="container feature-strip" aria-label="CleanExif benefits"><span><ShieldCheck size={15}/> 100% browser-based</span><span><LockKeyhole size={15}/> Zero uploads</span><span><CheckCircle2 size={15}/> Original stays unchanged</span></div>
-        
-      </section>
+        </section>
 
       {isMetadataCleanerPage && <Suspense fallback={<div className="container" role="status">Loading metadata cleaner guide…</div>}><ToolPageDetails tool="cleaner" /></Suspense>}
 
