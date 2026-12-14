@@ -833,3 +833,6 @@ strong, b,
   .drop-zone .upload-actions { display:block !important; }
   .drop-zone .choose-button { min-height:46px !important; }
 }
+
+.verification-note.verification-clean { border-color:#b7e4cb !important; background:#effaf3 !important; color:#176b3a !important; }
+.privacy-tool-empty.is-clean { border-color:#b7e4cb !important; background:#effaf3 !important; color:#176b3a !important; }
