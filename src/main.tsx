@@ -14,6 +14,8 @@ import "./home-tools.css";
 import "./reference-ui.css";
 import "./tool-pages-theme.css";
 import "./premium-home.css";
+/* Keep this last so the shared tool-workspace rules normalize every tool page. */
+import "./unified-tool-polish.css";
 
 const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
 
