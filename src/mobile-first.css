@@ -94,7 +94,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   .brand { max-width: calc(100% - 54px); }
   .brand-logo-image { width: 78px !important; height: 64px !important; }
   .brand-small .brand-logo-image { width: 78px !important; height: 64px !important; }
-  .ce-mobile-toggle { width: 46px; height: 46px; min-width: 46px; min-height: 46px; flex: none; margin-left: auto; }
+  .ce-mobile-toggle { width: 46px; height: 46px; min-width: 46px; min-height: 46px; flex: none; margin: 0 0 0 auto !important; position: static !important; inset: auto !important; transform: none !important; align-self: center; }
   .ce-nav-links.ce-nav-open {
     position: absolute; top: calc(100% + 1px); left: 10px; right: 10px; z-index: 500;
     max-height: calc(100dvh - 78px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
