@@ -4,7 +4,7 @@ import "./homepage-pricing.css";
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
   Image as ImageIcon, LockKeyhole, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Video, Zap
+  ScanSearch, ShieldCheck, Video, WandSparkles, Zap
 } from "lucide-react";
 
 
