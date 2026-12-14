@@ -1,3 +1,4 @@
+import { useState } from "react";
 import HomepagePricing from "./HomepagePricing";
 import "./homepage-pricing.css";
 import {
@@ -6,6 +7,38 @@ import {
   ScanSearch, ShieldCheck, Video, Zap
 } from "lucide-react";
 
+
+const workflowGroups = [
+  { id: "deep-clean", label: "Deep Clean", description: "Create a fresh image copy with common EXIF and GPS details removed.", tools: [
+    { name: "Metadata Cleaner", detail: "Remove common EXIF, IPTC and XMP fields", href: "/metadata-cleaner", Icon: ShieldCheck },
+    { name: "GPS Location Remover", detail: "Remove readable location tags", href: "/gps-remover", Icon: MapPin }
+  ]},
+  { id: "inspect-edit", label: "Inspect & Edit EXIF", description: "Understand what a photo contains and edit supported JPEG fields.", tools: [
+    { name: "Privacy Scanner", detail: "Inspect GPS, camera, date and author fields", href: "/privacy-scanner", Icon: ScanSearch },
+    { name: "EXIF Metadata Editor", detail: "Edit supported JPEG metadata tags", href: "/metadata-editor", Icon: Fingerprint }
+  ]},
+  { id: "optimize", label: "Compress, Convert & Watermark", description: "Prepare smaller, resized, converted and branded image copies.", tools: [
+    { name: "Image Size Reducer", detail: "Reduce file size to a KB or MB target", href: "/image-size-reducer", Icon: Minimize2 },
+    { name: "Image & Video Converter", detail: "Convert formats supported by your browser", href: "/converter", Icon: Repeat2 },
+    { name: "Watermark Maker", detail: "Add repeating text branding", href: "/watermark", Icon: WandSparkles },
+    { name: "Image Resizer", detail: "Set custom image dimensions", href: "/image-resizer", Icon: ImageIcon }
+  ]}
+];
+
+function UnifiedWorkflowTabs(){
+  const [activeId,setActiveId]=useState("deep-clean");
+  const active=workflowGroups.find(group=>group.id===activeId)??workflowGroups[0];
+  return <section className="ce-home-workspace container" aria-labelledby="ce-home-workspace-title">
+    <div className="ce-home-workspace-heading"><span className="eyebrow">ONE PRIVATE WORKSPACE</span><h2 id="ce-home-workspace-title">Choose what you need to do.</h2><p>Seven core tools are grouped into three clear workflows. Image Resizer is also available in the optimization workspace.</p></div>
+    <div className="ce-home-workspace-tabs" role="tablist" aria-label="Image workflow">
+      {workflowGroups.map(group=><button key={group.id} type="button" role="tab" aria-selected={activeId===group.id} aria-controls={"ce-workflow-panel-"+group.id} className={activeId===group.id?"is-active":""} onClick={()=>setActiveId(group.id)}>{group.label}</button>)}
+    </div>
+    <div className="ce-home-workspace-panel" id={"ce-workflow-panel-"+active.id} role="tabpanel">
+      <p>{active.description}</p>
+      <div className="ce-home-workspace-tools">{active.tools.map(tool=><a key={tool.href} href={tool.href} className="ce-home-workspace-tool"><span className="ce-home-workspace-tool-icon"><tool.Icon size={20}/></span><span><b>{tool.name}</b><small>{tool.detail}</small></span><ArrowRight size={17}/></a>)}</div>
+    </div>
+  </section>;
+}
 
 function ToolGuideBanner(){
   const icons=[Eye,ImageIcon,MapPin,ScanSearch,Fingerprint,Video,Minimize2];
@@ -162,6 +195,7 @@ function HomeFaq(){
 
 export default function HomeShowcase(){
   return <>
+    <UnifiedWorkflowTabs/>
     <ToolGuideBanner/>
     <FeaturedTools/>
     <HomepagePricing/>
