@@ -54,7 +54,8 @@ create index if not exists cleanexif_customer_access_plan_idx on public.cleanexi
 
 create table if not exists public.cleanexif_admin_audit (
   id bigint generated always as identity primary key,
-  actor uuid not null default auth.uid() references auth.users(id),
+  -- SQL Editor/system operations may have no authenticated user; admin actions retain auth.uid().
+  actor uuid default auth.uid() references auth.users(id),
   action text not null,
   entity_type text not null,
   entity_id text,
