@@ -470,9 +470,15 @@ async function assertViteAssets(template, outDir) {
     const match = tag.match(/(?:href|src)=["']([^"']+)["']/i);
     return match ? [match[1]] : [];
   });
-  for (const assetUrl of assetUrls) {
+  const localAssetUrls = assetUrls.filter(assetUrl => assetUrl.startsWith("/assets/") || assetUrl.startsWith("assets/"));
+  if (!localAssetUrls.some(assetUrl => tags.stylesheets.some(tag => tag.includes(assetUrl)))) {
+    throw new Error("Vite production HTML has no local CSS bundle link.");
+  }
+  if (!localAssetUrls.some(assetUrl => tags.moduleScripts.some(tag => tag.includes(assetUrl)))) {
+    throw new Error("Vite production HTML has no local JavaScript module bundle.");
+  }
+  for (const assetUrl of localAssetUrls) {
     const pathname = assetUrl.split("?")[0].split("#")[0];
-    if (!pathname.startsWith("/assets/") && !pathname.startsWith("assets/")) throw new Error("Unexpected Vite asset path: " + assetUrl);
     await access(path.resolve(outDir, pathname.replace(/^\//, "")));
   }
 }
