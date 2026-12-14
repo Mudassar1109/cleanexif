@@ -218,8 +218,8 @@ export default function ImageSizeReducerPage() {
     return () => { active = false; };
   }, []);
 
-  const maxFileMB = Math.max(1, Number(limits.maxImageFileMB || limits.maxFileMB || 25));
-  const maxBatchImages = Math.max(1, limits.maxImages || 10);
+  const maxFileMB = limits.maxImageFileMB || limits.maxFileMB;
+  const maxBatchImages = limits.maxImages;
   const completedItems = useMemo(() => items.filter(item => item.outputBlob), [items]);
   const pendingItems = useMemo(() => items.filter(item => item.status === "ready" || item.status === "error"), [items]);
 
