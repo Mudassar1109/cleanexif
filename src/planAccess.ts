@@ -28,12 +28,12 @@ const FREE: PlanLimits = {
   maxFileMB: 25,
   maxImageFileMB: 25,
   maxVideoFileMB: 100,
-  dailyImages: 10,
+  dailyImages: 15,
   expiresAt: null,
 };
 
 const PLAN_LIMIT_DEFAULTS: Record<string, Omit<PlanLimits, "expiresAt" | "code" | "name" | "dailyImages"> & { dailyImages:number }> = {
-  free: { maxImages:10,totalMB:100,maxFileMB:25,maxImageFileMB:25,maxVideoFileMB:100,dailyImages:10 },
+  free: { maxImages:10,totalMB:100,maxFileMB:25,maxImageFileMB:25,maxVideoFileMB:100,dailyImages:15 },
   pro: { maxImages:50,totalMB:500,maxFileMB:50,maxImageFileMB:50,maxVideoFileMB:500,dailyImages:50 },
   business: { maxImages:100,totalMB:1000,maxFileMB:100,maxImageFileMB:100,maxVideoFileMB:1024,dailyImages:200 },
 };
