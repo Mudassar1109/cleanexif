@@ -134,7 +134,7 @@ export function SiteHeader(){
        })}
      </div>}
     </div>
-    <a className={"ce-main-nav-link"+(isActive("/plans")?" is-active":"")} href="/plans">Pricing</a>
+    <a className={"ce-main-nav-link"+(isActive("/plans")?" is-active":"")} href="/pricing">Pricing</a>
     <a className={"ce-main-nav-link"+(isActive("/how-it-works")?" is-active":"")} href="/how-it-works">How It Works</a>
     <a className={"ce-main-nav-link"+(isActive("/blog")?" is-active":"")} href="/blog">Blog</a>
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
@@ -165,7 +165,7 @@ export function SiteFooter(){
  return <footer className="ce-site-footer reference-footer">
   <div className="container">
    <div className="ce-footer-columns">
-    <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/tools-guide">All tools</a><a href="/plans">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
+    <section><h3>PRODUCT</h3><a href="/">Home</a><a href="/tools-guide">All tools</a><a href="/pricing">Pricing</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a></section>
     <section className="ce-footer-tools"><h3>TOOLS</h3><div className="ce-footer-tools-list"><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Location Remover</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/metadata-editor">EXIF Editor</a><a href="/converter">Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/image-resizer">Image Resizer</a><a href="/tools-guide">Tool Guides & Security</a></div></section>
     <section><h3>RESOURCES</h3><a href="/privacy">Privacy by design</a><a href="/blog">Blog</a><a href="/account?tab=help">Account help</a><a href="/payment">Payment & activation</a></section>
     <section><h3>LEGAL</h3><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a><a href="/cookie-policy">Cookie Policy</a></section>
