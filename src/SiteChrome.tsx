@@ -141,6 +141,9 @@ export function SiteHeader(){
     <a className={"ce-main-nav-link"+(isActive("/how-it-works")?" is-active":"")} href="/how-it-works">How It Works</a>
     <a className={"ce-main-nav-link"+(isActive("/blog")?" is-active":"")} href="/blog">Blog</a>
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
+    <div className="ce-mobile-extra-links" aria-label="All CleanExif pages">
+     <a href="/pricing">Pricing</a><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Remover</a><a href="/metadata-editor">EXIF Editor</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/converter">Image Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/image-resizer">Image Resizer</a><a href="/faq">FAQ & Help</a>
+    </div>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-login-link ce-header-login" href="/login">Login</a>}
      <a className="ce-signup-link ce-header-cta" href={email?"/metadata-cleaner#tool":"/signup"}>Get Started <ArrowRight size={16}/></a>

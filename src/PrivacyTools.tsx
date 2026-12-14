@@ -31,7 +31,8 @@ const read = async (file:File):Promise<Meta> => {
   return value && typeof value==="object" ? value as Meta : {};
 };
 const gpsKeys = /^(GPS|latitude|longitude|altitude|position)/i;
-const sensitiveKeys = /gps|latitude|longitude|altitude|serial|owner|artist|author|creator|copyright|date|time|software|comment|description|usercomment/i;
+const sensitiveKeys = /gps|latitude|longitude|altitude|serial|owner|artist|author|creator|copyright|date|time|software|comment|description|usercomment|make|model|lens|camera|xmp|iptc/i;
+const structuralKeys = /^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i;
 const hiddenKeys = /^(Thumbnail|MakerNote|ImageData|StripOffsets|StripByteCounts|UserCommentEncoding)/i;
 const modeInfo:Record<ToolMode,{title:string;description:string;icon:LucideIcon;helper:string;action:string;steps:[string,string,string]}> = {
  gps:{title:"GPS Location Remover",description:"Find location tags and export a clean image copy without embedded metadata.",icon:MapPin,helper:"JPEG, PNG and WebP · Up to 50 MB · Original file remains unchanged",action:"Choose an image to remove GPS",steps:["Inspect location tags","Create a clean image copy","Download the new file"]},
@@ -99,7 +100,8 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  useEffect(()=>()=>{if(outputUrl)URL.revokeObjectURL(outputUrl);},[outputUrl]);
 
  const entries=useMemo(()=>Object.entries(meta??{}).filter(([key,value])=>!hiddenKeys.test(key)&&value!==undefined&&value!==null&&typeof value!=="function"&&!(value instanceof ArrayBuffer)&&!ArrayBuffer.isView(value)),[meta]);
- const findings=useMemo(()=>entries.filter(([key])=>sensitiveKeys.test(key)),[entries]);
+ const findings=useMemo(()=>entries.filter(([key])=>sensitiveKeys.test(key)&&!structuralKeys.test(key)),[entries]);
+ const technicalEntries=useMemo(()=>entries.filter(([key])=>structuralKeys.test(key)),[entries]);
  const gps=findings.filter(([key])=>gpsKeys.test(key));
  const InfoIcon=modeInfo[mode].icon;
  const outputName=mode==="gps"?"no-gps-"+(file?.name??"image"):mode==="editor"?"edited-"+(file?.name??"image"):(file?.name??"image")+".privacy-report.txt";
@@ -166,8 +168,12 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   setBusy(true);setMessage("Removing embedded image metadata and verifying the exported copy…");
   try{
    const mime=mimeFor(file);
-   const bitmap=await createImageBitmap(file);
+   const originalPrivacyFields=Object.entries(meta??{}).filter(([key])=>sensitiveKeys.test(key)&&!structuralKeys.test(key));
    let blob:Blob;
+   if(mime==="image/png"&&originalPrivacyFields.length===0){
+    blob=file;
+   }else{
+   const bitmap=await createImageBitmap(file);
    try{
     if(bitmap.width*bitmap.height>MAX_IMAGE_PIXELS)throw new Error("This image exceeds the 40-megapixel browser processing limit.");
     const canvas=document.createElement("canvas");
@@ -177,9 +183,10 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     if(!ctx)throw new Error("Canvas is unavailable in this browser.");
     if(mime==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}
     ctx.drawImage(bitmap,0,0);
-    blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error("Image export failed.")),mime,mime==="image/png"?undefined:.94));
+    blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error("Image export failed.")),mime,mime==="image/jpeg"?.92:undefined));
    }finally{
     bitmap.close();
+   }
    }
    const verified=await read(new File([blob],file.name,{type:blob.type||mime}));
    await consumeImage();
@@ -286,13 +293,13 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
        {mode==="scanner"&&<div className="privacy-tool-results">
         <div className="privacy-tool-summary">
          <div><span>Readable metadata</span><b>{entries.length}</b></div>
-         <div><span>Privacy-sensitive fields</span><b>{findings.length}</b></div>
+         <div><span>Privacy risks found</span><b>{findings.length}</b></div>
          <div><span>GPS / location fields</span><b>{gps.length}</b></div>
         </div>
         <div className="privacy-tool-result-heading"><h2><ScanSearch size={19}/> Privacy findings</h2><button type="button" className="button button-outline" onClick={download} disabled={busy}><Download size={15}/> Export report</button></div>
-        {findings.length?findings.map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b><em className={gpsKeys.test(key)?"risk-high":"risk-medium"}>{gpsKeys.test(key)?"Location":"Review"}</em></div>):<div className="privacy-tool-empty"><CheckCircle2 size={20}/><b>No common privacy-sensitive fields detected</b><span>This is a parser-based check, not a forensic guarantee.</span></div>}
+        {findings.length?findings.map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b><em className={gpsKeys.test(key)?"risk-high":"risk-medium"}>{gpsKeys.test(key)?"Location":"Review"}</em></div>):<div className="privacy-tool-empty is-clean"><CheckCircle2 size={20}/><b>0 Privacy Risks Found — File is Clean</b><span>Structural image properties are listed separately. This parser-based check is not a forensic guarantee.</span></div>}
         <button type="button" className="privacy-tool-disclosure" onClick={()=>setShowAllMetadata(v=>!v)} aria-expanded={showAllMetadata}>{showAllMetadata?"Hide":"View"} all readable metadata ({entries.length}) <span>{showAllMetadata?"−":"+"}</span></button>
-        {showAllMetadata&&<div className="privacy-tool-all-meta">{entries.length?entries.slice(0,100).map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b></div>):<p>No readable metadata fields were returned by the parser.</p>}</div>}
+        {showAllMetadata&&<div className="privacy-tool-all-meta">{findings.length?findings.slice(0,100).map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b></div>):<p>No sensitive privacy metadata was detected.</p>}{technicalEntries.length>0&&<><h3>Structural image properties</h3>{technicalEntries.map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b></div>)}</>}</div>}
        </div>}
        {mode==="gps"&&<div className="privacy-tool-results">
         <div className="privacy-tool-summary">

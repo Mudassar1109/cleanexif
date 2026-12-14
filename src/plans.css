@@ -599,3 +599,21 @@
 @media(max-width:650px){.pricing-price-current .pricing-pkr-equivalent{font-size:10px}}
 
 .plans-fx-rate-note{max-width:920px;margin:12px auto 0;color:#7e91a7;font-size:9px;line-height:1.6;text-align:center}
+
+
+/* Compact tools directory and precise pricing content on mobile. */
+@media (max-width: 650px) {
+  .plans-working-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+  .plans-working-card { min-width:0; padding:12px !important; border-radius:12px !important; }
+  .plans-working-card h3 { font-size:12px !important; line-height:1.35; }
+  .plans-working-card p { font-size:10px !important; line-height:1.5 !important; }
+  .plans-working-card-top { display:grid !important; gap:7px !important; }
+  .plans-working-card-top small { font-size:8px !important; line-height:1.35; }
+  .plans-working-card-top > span { width:26px; height:26px; }
+  .pricing-card ul { gap:9px !important; }
+  .pricing-card li { font-size:11px !important; }
+}
+@media (max-width:370px) {
+  .plans-working-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .plans-working-card { padding:10px !important; }
+}

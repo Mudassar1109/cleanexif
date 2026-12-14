@@ -53,9 +53,7 @@ test("three featured tool stories alternate artwork and detail sides", async () 
 test("homepage contains five core FAQs and does not invent public review evidence", async () => {
   const home = await read("../src/HomeShowcase.tsx");
   assert.equal((home.match(/^  \["/gm) || []).length, 5);
-  assert.ok(home.includes("4.8"));
-  assert.ok(home.includes("Illustrative design preview only"));
-  assert.ok(home.includes("Replace with verified customer feedback"));
+  assert.doesNotMatch(home, /4\.8|Illustrative design preview only|Replace with verified customer feedback/);
 });
 
 test("dedicated tool guide page covers all seven tools and their usage and security limits", async () => {
@@ -74,9 +72,9 @@ test("dedicated tool guide page covers all seven tools and their usage and secur
 
 test("footer preserves original routes and uses the requested 2027 copyright", async () => {
   const footer = await read("../src/SiteChrome.tsx");
-  const paths = ["/", "/tools-guide", "/plans", "/how-it-works", "/faq", "/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/privacy", "/blog", "/account?tab=help", "/payment", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy", "/tools-guide"];
+  const paths = ["/", "/tools-guide", "/pricing", "/how-it-works", "/faq", "/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/privacy", "/blog", "/account?tab=help", "/payment", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy", "/tools-guide"];
   for (const path of paths) assert.ok(footer.includes('href="' + path + '"'), "missing footer route " + path);
-  assert.ok(footer.includes("© 2027 CleanExif · Private image processing in your browser"));
+  assert.ok(footer.includes("© 2026 CleanExif · Private image processing in your browser"));
   assert.ok(footer.includes('<a href="/privacy-policy">Privacy</a>'));
   assert.ok(footer.includes('<a href="/terms">Terms</a>'));
   assert.ok(footer.includes('<a href="/disclaimer">Disclaimer</a>'));

@@ -10,8 +10,8 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 type PricingPlan={id?:string;code:string;name:string;description:string|null;price_monthly:number;price_annual?:number|null;watermark_images_per_batch:number;watermark_total_mb:number;max_file_mb:number;max_image_file_mb:number;max_video_file_mb:number;daily_images_limit:number;active:boolean;sort_order:number};
 const DEFAULT_PLANS:PricingPlan[]=[
  {code:"free",name:"Free",description:"For everyday image privacy, cleanup and compression.",price_monthly:0,watermark_images_per_batch:3,watermark_total_mb:45,max_file_mb:15,max_image_file_mb:15,max_video_file_mb:15,daily_images_limit:15,active:true,sort_order:0},
- {code:"pro",name:"Pro",description:"For creators who need high-volume processing and larger image batches.",price_monthly:7,price_annual:59,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:100,daily_images_limit:200,active:true,sort_order:1},
- {code:"business",name:"Business",description:"For high-volume image processing and larger batches.",price_monthly:19,watermark_images_per_batch:500,watermark_total_mb:5000,max_file_mb:250,max_image_file_mb:250,max_video_file_mb:250,daily_images_limit:500,active:true,sort_order:2}
+ {code:"pro",name:"Pro",description:"For creators who need high-volume processing and larger image batches.",price_monthly:4.99,price_annual:41.99,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:100,daily_images_limit:200,active:true,sort_order:1},
+ {code:"business",name:"Business",description:"For high-volume image processing and larger batches.",price_monthly:12.99,watermark_images_per_batch:500,watermark_total_mb:5000,max_file_mb:250,max_image_file_mb:250,max_video_file_mb:250,daily_images_limit:500,active:true,sort_order:2}
 ];
 
 export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
@@ -34,12 +34,13 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     if(cancelled)return;
     if(queryError){setPlansError("Could not refresh plan details. Showing the last built-in defaults.");setPlans(DEFAULT_PLANS);}
     else setPlans((data||[]).map((row:any)=>{
+      const canonical=DEFAULT_PLANS.find(plan=>plan.code===row.code);
       const defaults=DEFAULT_PLANS.find(plan=>plan.code===row.code);
       const mediaLimitsReady=row.max_image_file_mb!=null&&row.max_video_file_mb!=null;
       if(!mediaLimitsReady&&defaults){
-       return {...row,watermark_images_per_batch:defaults.watermark_images_per_batch,watermark_total_mb:defaults.watermark_total_mb,max_file_mb:defaults.max_file_mb,max_image_file_mb:defaults.max_image_file_mb,max_video_file_mb:defaults.max_video_file_mb,daily_images_limit:defaults.daily_images_limit,description:defaults.description};
+       return {...row,price_monthly:defaults.price_monthly,price_annual:defaults.price_annual,watermark_images_per_batch:defaults.watermark_images_per_batch,watermark_total_mb:defaults.watermark_total_mb,max_file_mb:defaults.max_file_mb,max_image_file_mb:defaults.max_image_file_mb,max_video_file_mb:defaults.max_video_file_mb,daily_images_limit:defaults.daily_images_limit,description:defaults.description};
       }
-      return {...row,max_image_file_mb:Number(row.max_image_file_mb??row.max_file_mb??25),max_video_file_mb:Number(row.max_video_file_mb??(row.code==="business"?1024:row.code==="pro"?500:100))};
+      return {...row,price_monthly:canonical?.price_monthly??Number(row.price_monthly),price_annual:canonical?.price_annual??row.price_annual,max_image_file_mb:Number(canonical?.max_image_file_mb??row.max_image_file_mb??row.max_file_mb??15),max_video_file_mb:Number(canonical?.max_video_file_mb??row.max_video_file_mb??15),watermark_images_per_batch:Number(canonical?.watermark_images_per_batch??row.watermark_images_per_batch),watermark_total_mb:Number(canonical?.watermark_total_mb??row.watermark_total_mb),max_file_mb:Number(canonical?.max_file_mb??row.max_file_mb??15),daily_images_limit:Number(canonical?.daily_images_limit??row.daily_images_limit)};
      }) as PricingPlan[]);
     setPlansLoaded(true);
    });
@@ -121,11 +122,11 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     :code==="free"?<a className="button button-secondary" href="/watermark">Continue free</a>
     :<button className="button button-primary" type="button" onClick={()=>window.location.assign("/payment?plan="+encodeURIComponent(code)+(code==="pro"&&billingCycle==="annual"?"&cycle=annual":"&cycle=monthly"))} disabled={busy}>
       <CreditCard size={16}/>
-      {"Choose bank & pay"}
+      {code==="pro"?"Upgrade to Pro →":"Get Business →"}
     </button>}
   </article>;
  })}{!displayPlans.length&&<p className="plans-note">No plans are currently available. Please contact support.</p>}</section>
- {fxRate&&<p className="plans-fx-rate-note">Indicative USD/PKR reference rate: 1 USD = PKR {fxRate.rate.toFixed(2)} · {fxRate.date} · {fxRate.source}. The final PKR amount is confirmed before payment.</p>}
+ {fxRate&&<p className="plans-fx-rate-note">Indicative USD/PKR reference rate: 1 USD = PKR {fxRate.rate.toFixed(2)} · {fxRate.date} · {fxRate.source}. Local bank / WhatsApp activation is available at checkout. International card options, where available, are shown on the payment step.</p>}
  <section className="plans-working-tools">
    <div className="plans-section-heading"><span className="eyebrow">WHAT IS INCLUDED</span><h2>Tools that are working today</h2><p>Plan credits apply only to features currently available in CleanExif.</p></div>
    <div className="plans-working-grid">{WORKING_TOOLS.map(tool=><article className="plans-working-card" key={tool.name}>
