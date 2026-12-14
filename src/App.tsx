@@ -76,14 +76,16 @@ const getMetaCategories = (meta: Meta | null) => {
     { id: "camera", label: "Camera & device", rows: [] as { key: string; label: string; value: string }[] },
     { id: "datetime", label: "Date & time", rows: [] as { key: string; label: string; value: string }[] },
     { id: "capture", label: "Exposure & capture", rows: [] as { key: string; label: string; value: string }[] },
-    { id: "other", label: "Other metadata", rows: [] as { key: string; label: string; value: string }[] }
+    { id: "other", label: "Other metadata", rows: [] as { key: string; label: string; value: string }[] },
+    { id: "technical", label: "Technical file specs", rows: [] as { key: string; label: string; value: string }[] }
   ];
   if (!meta) return groups;
   const excluded = /^(?:Thumbnail|UserCommentEncoding|Binary|JFIFThumbnail|ImageData|StripOffsets|StripByteCounts)/i;
   for (const [key, value] of flattenMetadata(meta)) {
     if (excluded.test(key) || value === undefined || value === null || typeof value === "function") continue;
     const row = { key, label: labelMetadataKey(key), value: displayValue(value) };
-    const index = /^GPS|Latitude|Longitude|Altitude|Position/i.test(key) ? 0
+    const index = /^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i.test(key) ? 5
+      : /^GPS|Latitude|Longitude|Altitude|Position/i.test(key) ? 0
       : /Make|Model|Lens|Camera|BodySerial|SerialNumber|OwnerName|Software|HostComputer/i.test(key) ? 1
       : /Date|Time|OffsetTime|SubSec/i.test(key) ? 2
       : /ISO|Exposure|FNumber|Aperture|Shutter|Focal|Flash|Metering|WhiteBalance|Scene|Orientation|Resolution|ColorSpace/i.test(key) ? 3 : 4;
@@ -117,13 +119,17 @@ async function verifyMetadata(blob: Blob): Promise<{ metadata: Meta | null; erro
       "RedTRC", "GreenTRC", "BlueTRC", "ChromaticAdaptation", "Luminance"
     ]);
     const privacyFields = Object.fromEntries(
-      Object.entries(result as Record<string, unknown>).filter(([key]) => !nonPrivacyKeys.has(key))
+      Object.entries(result as Record<string, unknown>).filter(([key]) => !nonPrivacyKeys.has(key) && !/^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i.test(key))
     );
     return { metadata: Object.keys(privacyFields).length ? privacyFields as Meta : null, error: false };
   } catch { return { metadata: null, error: true }; }
 }
 
 async function cleanImage(file: File, onStage?: (stage: string) => void): Promise<Blob> {
+  if (file.type === "image/png") {
+    const existingMetadata = await verifyMetadata(file);
+    if (!existingMetadata.error && !existingMetadata.metadata) return file;
+  }
   onStage?.("Decoding image");
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
@@ -143,7 +149,7 @@ async function cleanImage(file: File, onStage?: (stage: string) => void): Promis
     context.drawImage(bitmap, 0, 0);
     onStage?.("Re-encoding image");
     const output = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), file.type, 0.94);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), file.type, file.type === "image/jpeg" ? 0.92 : undefined);
     });
     if (output.type !== file.type) throw new Error("This browser cannot export the original image format. Try a different browser.");
     return output;
@@ -1061,6 +1067,7 @@ function App() {
   const active = items.find(item => item.id === activeId) ?? items[0] ?? null;
   const metadataCategories = useMemo(() => getMetaCategories(active?.metadata ?? null), [active]);
   const metadataRows = useMemo(() => metadataCategories.flatMap(group => group.rows), [metadataCategories]);
+  const privacyMetadataRows = useMemo(() => metadataRows.filter(row => /gps|latitude|longitude|altitude|serial|owner|artist|author|creator|copyright|date|time|software|comment|description|usercomment|make|model|lens|camera|xmp|iptc/i.test(row.key) && !/^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i.test(row.key)), [metadataRows]);
   useEffect(() => {
     if (!items.length) return;
     const frame = window.requestAnimationFrame(() => document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -1324,8 +1331,8 @@ function App() {
               <button className="button button-primary clean-button" onClick={() => void cleanOne(active)} disabled={ active.status === "cleaning" || busy || isLocked} title={isLocked ? "Guest daily allowance reached" : undefined}>{active.status === "cleaning" ? <><RefreshCw className="spin" size={16} /> Processing image…</> : isLocked ? <><LockKeyhole size={17} /> Daily limit reached · {resetCountdown}</> : <><ShieldCheck size={17} /> Remove metadata</>}</button>}
              {dailyUsage?.remaining === 0 && !email && <a className="clean-sign-in" href="/plans">Guest limit reached · Create a free account</a>}
             {active.status === "cleaning" && <div className="processing-panel" role="status" aria-live="polite"><div className="processing-top"><RefreshCw className="spin" size={15} /><b>{cleaningStage || "Processing locally"}</b><span>In progress</span></div><div className="processing-track"><span /></div><p>Decoding pixels, creating a fresh image and checking its metadata — all in your browser.</p></div>}
-            {active.status === "clean" && <div className="comparison-panel"><div><span>Original privacy fields</span><b>{metadataRows.length}</b></div><div><span>Clean copy fields</span><b>{active.cleanCheckError ? "Not verified" : active.cleanCheck ? Object.keys(active.cleanCheck).length : 0}</b></div><div><span>File size</span><b>{formatBytes(active.file.size)} → {formatBytes(active.cleaned?.size ?? 0)}</b></div></div>}
-            {active.status === "clean" && <p className={"verification-note" + (active.cleanCheckError || (active.cleanCheck && Object.keys(active.cleanCheck).length) ? " verification-warning" : "")}><ShieldCheck size={14} /> {active.cleanCheckError ? "The clean copy is ready, but automatic metadata verification was unavailable. Check the downloaded file with another metadata reader before sharing sensitive images." : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Verification detected remaining readable fields: " + Object.keys(active.cleanCheck).slice(0, 6).join(", ") + ". Review the exported file before sharing." : "No readable metadata fields were detected in the exported copy. This check is not a forensic guarantee."}</p>}<p className="small-disclaimer">A fresh image copy is created. JPEG and WebP are re-encoded at high quality; a small quality or file-size difference may occur.</p>
+            {active.status === "clean" && <div className="comparison-panel"><div><span>Original privacy fields</span><b>{privacyMetadataRows.length}</b></div><div><span>Clean copy fields</span><b>{active.cleanCheckError ? "Not verified" : active.cleanCheck ? Object.keys(active.cleanCheck).length : 0}</b></div><div><span>File size</span><b>{formatBytes(active.file.size)} → {formatBytes(active.cleaned?.size ?? 0)}</b></div></div>}
+            {active.status === "clean" && <p className={"verification-note" + (active.cleanCheckError || (active.cleanCheck && Object.keys(active.cleanCheck).length) ? " verification-warning" : "")}><ShieldCheck size={14} /> {active.cleanCheckError ? "The clean copy is ready, but automatic metadata verification was unavailable. Check the downloaded file with another metadata reader before sharing sensitive images." : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Verification detected remaining privacy-sensitive fields: " + Object.keys(active.cleanCheck).slice(0, 6).join(", ") + ". Review the exported file before sharing." : "No readable metadata fields were detected in the exported copy. This check is not a forensic guarantee."}</p>}<p className="small-disclaimer">A fresh image copy is created. JPEG and WebP are re-encoded at high quality; a small quality or file-size difference may occur.</p>
           </div></div>}
         </div>
       </div></section>}
