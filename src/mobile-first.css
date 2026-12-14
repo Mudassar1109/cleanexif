@@ -795,3 +795,35 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   .plans-pass-card { grid-template-columns: minmax(0,1fr); padding: 17px; }
   .plans-pass-options { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Homepage tabbed workflow chooser. */
+.ce-home-workspace {
+  margin-top: 30px;
+  margin-bottom: 26px;
+  padding: 24px;
+  border: 1px solid #e1e9f4;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px #17345c0a;
+}
+.ce-home-workspace-heading h2 { margin: 8px 0 5px; color: #142944; font-size: clamp(23px,3vw,30px); letter-spacing: -.7px; }
+.ce-home-workspace-heading p { margin: 0; color: #718096; font-size: 13px; line-height: 1.6; }
+.ce-home-workspace-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 15px; }
+.ce-home-workspace-tabs button { min-height: 48px; padding: 0 16px; border: 1px solid #dce6f3; border-radius: 11px; background: #f8faff; color: #425773; font-size: 13px; font-weight: 800; }
+.ce-home-workspace-tabs button.is-active { border-color: #b7d0f5; background: #eaf3ff; color: #0756c9; }
+.ce-home-workspace-panel>p { margin: 0 0 12px; color: #64748b; font-size: 13px; }
+.ce-home-workspace-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.ce-home-workspace-tool { min-width: 0; min-height: 66px; display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid #e3eaf4; border-radius: 12px; background: #fff; color: #20334f; }
+.ce-home-workspace-tool:hover { border-color: #bfd5f3; background: #f9fbff; }
+.ce-home-workspace-tool-icon { width: 38px; height: 38px; display: grid; place-items: center; flex: none; border-radius: 10px; background: #edf4ff; color: #0756c9; }
+.ce-home-workspace-tool>span:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ce-home-workspace-tool b { color: #243852; font-size: 13px; }
+.ce-home-workspace-tool small { overflow: hidden; color: #718096; font-size: 11px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.ce-home-workspace-tool>svg { flex: none; color: #6b84a5; }
+@media(max-width:640px) {
+  .ce-home-workspace { margin: 18px 0; padding: 16px; border-radius: 16px; }
+  .ce-home-workspace-tabs { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .ce-home-workspace-tabs button { width: 100%; text-align: left; padding-inline: 13px; }
+  .ce-home-workspace-tools { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .ce-home-workspace-tool { min-height: 64px; }
+}
