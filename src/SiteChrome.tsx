@@ -64,6 +64,7 @@ export function SiteHeader(){
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{const onGuestUpgrade=(event:Event)=>{const detail=(event as CustomEvent<{reason?:"daily-limit"|"batch-limit"}>).detail;setGuestUpgrade(detail?.reason==="batch-limit"?"batch-limit":"daily-limit");};window.addEventListener("cleanexif:guest-upgrade",onGuestUpgrade);return()=>window.removeEventListener("cleanexif:guest-upgrade",onGuestUpgrade);},[]);
+ useEffect(()=>{if(!guestUpgrade)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setGuestUpgrade(null);};document.addEventListener("keydown",onKeyDown);return()=>document.removeEventListener("keydown",onKeyDown);},[guestUpgrade]);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
  useEffect(()=>{
   if(!categoriesOpen)return;
