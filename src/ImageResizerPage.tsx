@@ -75,7 +75,7 @@ export default function ImageResizerPage() {
   }
 
   async function resizeImages() {
-    if (!email) { setNotice("Sign in to use Image Resizer."); return; }
+    
     if (loading) { setNotice("Checking your plan. Please wait."); return; }
     if (isLocked) { setNotice("Your daily image allowance is used. It resets in " + resetCountdown + "."); return; }
     const targetW = Math.floor(Number(width)), targetH = Math.floor(Number(height));
@@ -164,8 +164,8 @@ export default function ImageResizerPage() {
           <label className="ir-field">Output format<select value={format} onChange={event => setFormat(event.target.value as Format)} disabled={busy}><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label>
           <label className="ir-field">Quality <b>{quality}%</b><input type="range" min="40" max="100" value={quality} onChange={event => setQuality(Number(event.target.value))} disabled={busy || format === "image/png"}/><small>Quality applies to WebP and JPEG. PNG export is lossless.</small></label>
           <div className="ir-plan"><LockKeyhole size={16}/><span>Up to {maxFileMB} MB per image · {maxImages} images per batch · {limits.totalMB} MB total</span></div>
-          <button type="button" className="button button-primary ir-action" onClick={() => void resizeImages()} disabled={busy || loading || !email || !items.length}>{busy ? "Resizing…" : !email ? "Sign in to resize" : isLocked ? "Daily allowance used" : "Resize images"}</button>
-          {!email && <a className="ir-signin" href="/login">Sign in to use this tool <ArrowRight size={14}/></a>}
+          <button type="button" className="button button-primary ir-action" onClick={() => void resizeImages()} disabled={busy || loading || !items.length}>{busy ? "Resizing…" : isLocked ? "Daily allowance used" : "Resize images"}</button>
+          {!email && dailyUsage?.remaining === 0 && <a className="ir-signin" href="/plans">Guest limit reached · Create a free account <ArrowRight size={14}/></a>}
           {dailyUsage && <div className="ir-usage"><b>{dailyUsage.remaining} / {dailyUsage.limit} optimization credits left</b><small>Shared with Image Size Reducer</small></div>}
           {isLocked && <small className="ir-error">Allowance resets in {resetCountdown}.</small>}
           {notice && <p className="ir-notice" role="status">{notice}</p>}
