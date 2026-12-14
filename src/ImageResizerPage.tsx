@@ -38,7 +38,8 @@ export default function ImageResizerPage() {
   const totalBytes = items.reduce((sum, item) => sum + item.file.size, 0);
 
   const itemsRef = useRef<ResizeItem[]>([]);
-  itemsRef.current = items;\n  useEffect(() => () => itemsRef.current.forEach(item => { URL.revokeObjectURL(item.url); if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); }), []);
+  itemsRef.current = items;
+  useEffect(() => () => itemsRef.current.forEach(item => { URL.revokeObjectURL(item.url); if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); }), []);
 
   async function addFiles(list: FileList | File[]) {
     const incoming = Array.from(list).filter(file => file.type.startsWith("image/"));
