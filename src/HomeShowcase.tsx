@@ -130,7 +130,7 @@ function FeaturedTools(){
     <div className="container">
       <div className="ce-premium-section-heading">
         <span className="eyebrow">FEATURED WORKFLOWS</span>
-        <h2>Seven tools. Three clear workflows.</h2>
+        <h2>Eight core tools. Three clear workflows.</h2>
         <p>Eight core tools are grouped into three clear workflows.</p>
       </div>
       <div className="ce-featured-tools-list">
@@ -192,9 +192,26 @@ function HomeFaq(){
   </section>;
 }
 
+function MobileToolsGrid(){
+  const tools=[
+    {name:"Metadata Cleaner",desc:"Remove common photo metadata",href:"/metadata-cleaner",Icon:ShieldCheck},
+    {name:"Watermark Maker",desc:"Add repeating brand marks",href:"/watermark",Icon:WandSparkles},
+    {name:"GPS Location Remover",desc:"Remove readable location tags",href:"/gps-remover",Icon:MapPin},
+    {name:"Privacy Scanner",desc:"Review camera and date fields",href:"/privacy-scanner",Icon:ScanSearch},
+    {name:"EXIF Metadata Editor",desc:"Edit supported JPEG fields",href:"/metadata-editor",Icon:Fingerprint},
+    {name:"Image & Video Converter",desc:"Convert supported media formats",href:"/converter",Icon:Repeat2},
+    {name:"Image Size Reducer",desc:"Create smaller image copies",href:"/image-size-reducer",Icon:Minimize2},
+    {name:"Image Resizer",desc:"Set custom pixel dimensions",href:"/image-resizer",Icon:ImageIcon}
+  ];
+  return <section className="ce-mobile-tools-grid container" aria-label="Eight core tools">
+    {tools.map(tool=><a className="ce-mobile-tool-card" href={tool.href} key={tool.href}><span><tool.Icon size={17}/></span><b>{tool.name}</b><small>{tool.desc}</small></a>)}
+  </section>;
+}
+
 export default function HomeShowcase(){
   return <>
     <UnifiedWorkflowTabs/>
+    <MobileToolsGrid/>
     <ToolGuideBanner/>
     <FeaturedTools/>
     <HomepagePricing/>
