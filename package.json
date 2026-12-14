@@ -31,5 +31,8 @@
   },
   "overrides": {
     "rollup": "4.68.9"
+  },
+  "allowScripts": {
+    "esbuild": true
   }
 }
