@@ -97,8 +97,12 @@ begin
   if tg_op = 'DELETE' then row_id := old.id::text; action_name := 'delete';
   elsif tg_op = 'UPDATE' then row_id := new.id::text; action_name := 'update';
   else row_id := new.id::text; action_name := 'insert'; end if;
-  insert into public.cleanexif_admin_audit(action,entity_type,entity_id,details)
-  values(action_name,tg_table_name,row_id,jsonb_build_object('changed_at',now()));
+  -- SQL Editor and system operations have no authenticated actor.
+  -- Skip audit writes for those operations so legacy NOT NULL schemas cannot block plan bootstrap.
+  if auth.uid() is not null then
+    insert into public.cleanexif_admin_audit(actor,action,entity_type,entity_id,details)
+    values(auth.uid(),action_name,tg_table_name,row_id,jsonb_build_object('changed_at',now()));
+  end if;
   if tg_op = 'DELETE' then return old; else return new; end if;
 end $$;
 
