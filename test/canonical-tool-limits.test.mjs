@@ -46,7 +46,7 @@ test("watermark page has one daily allowance display and no duplicate reset line
   const banner = app.slice(app.indexOf('className="wm-plan-banner"'), app.indexOf('id="watermark-editor"'));
   assert.match(banner, /<b>\{limits\.name\} plan<\/b>/);
   assert.doesNotMatch(banner, /daily images left|Resets in|used today/);
-  assert.match(app, /className="wm-toolbar-quota"/);
+  assert.match(app, /className=\{"wm-toolbar-quota"/);
 });
 
 test("Supabase daily usage RPCs use canonical Free, Pro and Business limits with no legacy ten-image fallback", async () => {
