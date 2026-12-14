@@ -1031,7 +1031,7 @@ function App() {
   const legalPath = window.location.pathname.replace(/^\/|\/$/g, "");
   const isMetadataCleanerPage = legalPath === "metadata-cleaner";
   if (legalPath === "admin") return <Suspense fallback={<div className="container" role="status">Loading admin…</div>}><AdminPage /></Suspense>;
-  if (legalPath === "plans") return <Suspense fallback={<div className="container" role="status">Loading plans…</div>}><PlansPage /></Suspense>;
+  if (legalPath === "plans" || legalPath === "pricing") return <Suspense fallback={<div className="container" role="status">Loading pricing…</div>}><PlansPage /></Suspense>;
   if (legalPath === "payment") return <Suspense fallback={<div className="container" role="status">Loading payment page…</div>}><PaymentPage /></Suspense>;
   if (["account","login","signup"].includes(legalPath)) return <Suspense fallback={<div className="container" role="status">Loading account…</div>}><AccountPage initialMode={legalPath === "login" ? "signin" : legalPath === "signup" ? "signup" : undefined} /></Suspense>;
   if (legalPath === "demo") return <DemoPage />;
