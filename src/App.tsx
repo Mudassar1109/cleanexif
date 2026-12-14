@@ -1143,6 +1143,8 @@ function App() {
       if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
     });
     setItems([]); setActiveId(null); setNotice("");
+    if (inputRef.current) inputRef.current.value = "";
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   };
   const cleanOne = async (item: ImageRecord) => {
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
