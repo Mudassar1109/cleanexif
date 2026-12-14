@@ -8,6 +8,9 @@ export const cleanexifSupabase = url && key
   ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 
+export const DAILY_IMAGE_LIMITS = { guest: 5, free: 15, pro: 200, business: 500 } as const;
+export const DAILY_ALLOWANCE_SUMMARY = `Free ${DAILY_IMAGE_LIMITS.free} · Pro ${DAILY_IMAGE_LIMITS.pro} · Business ${DAILY_IMAGE_LIMITS.business} images per day`;
+
 export type PlanLimits = {
   code: string;
   name: string;
@@ -23,13 +26,13 @@ export type PlanLimits = {
 const FREE: PlanLimits = {
   code: "free", name: "Free", maxImages: 3, totalMB: 45,
   maxFileMB: 15, maxImageFileMB: 15, maxVideoFileMB: 15,
-  dailyImages: 15, expiresAt: null,
+  dailyImages: DAILY_IMAGE_LIMITS.free,
 };
 
 const GUEST: PlanLimits = {
   code: "guest", name: "Guest", maxImages: 3, totalMB: 45,
   maxFileMB: 15, maxImageFileMB: 15, maxVideoFileMB: 15,
-  dailyImages: 5, expiresAt: null,
+  dailyImages: DAILY_IMAGE_LIMITS.guest,
 };
 
 const GUEST_USAGE_KEY = "cleanexif_guest_daily_usage_v1";
@@ -57,9 +60,9 @@ function guestUsage(): DailyUsage {
     const nextMidnight = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }));
     nextMidnight.setHours(24, 0, 0, 0);
     const offset = new Date().getTime() - new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" })).getTime();
-    return { used, limit: 5, remaining: Math.max(0, 5 - used), resetsAt: new Date(nextMidnight.getTime() + offset).toISOString() };
+    return { used, limit: DAILY_IMAGE_LIMITS.guest, remaining: Math.max(0, DAILY_IMAGE_LIMITS.guest - used), resetsAt: new Date(nextMidnight.getTime() + offset).toISOString() };
   } catch {
-    return { used: volatileGuestUsed, limit: 5, remaining: Math.max(0, 5 - volatileGuestUsed), resetsAt: new Date(Date.now() + 86400000).toISOString() };
+    return { used: volatileGuestUsed, limit: DAILY_IMAGE_LIMITS.guest, remaining: Math.max(0, DAILY_IMAGE_LIMITS.guest - volatileGuestUsed), resetsAt: new Date(Date.now() + 86400000).toISOString() };
   }
 }
 function saveGuestUsage(used: number): DailyUsage {
@@ -69,9 +72,9 @@ function saveGuestUsage(used: number): DailyUsage {
 }
 
 const PLAN_LIMIT_DEFAULTS: Record<string, Omit<PlanLimits, "expiresAt" | "code" | "name" | "dailyImages"> & { dailyImages:number }> = {
-  free: { maxImages:3,totalMB:45,maxFileMB:15,maxImageFileMB:15,maxVideoFileMB:15,dailyImages:15 },
-  pro: { maxImages:100,totalMB:1000,maxFileMB:100,maxImageFileMB:100,maxVideoFileMB:100,dailyImages:200 },
-  business: { maxImages:500,totalMB:5000,maxFileMB:250,maxImageFileMB:250,maxVideoFileMB:250,dailyImages:500 },
+  free: { maxImages:3,totalMB:45,maxFileMB:15,maxImageFileMB:15,maxVideoFileMB:15,dailyImages:DAILY_IMAGE_LIMITS.free },
+  pro: { maxImages:100,totalMB:1000,maxFileMB:100,maxImageFileMB:100,maxVideoFileMB:100,dailyImages:DAILY_IMAGE_LIMITS.pro },
+  business: { maxImages:500,totalMB:5000,maxFileMB:250,maxImageFileMB:250,maxVideoFileMB:250,dailyImages:DAILY_IMAGE_LIMITS.business },
 };
 
 function mapAccessLimits(row:any):PlanLimits {
@@ -128,12 +131,14 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
           cleanexifSupabase.rpc("cleanexif_get_my_daily_usage", { p_tool: tool }),
         ]);
         const row = !access.error && Array.isArray(access.data) ? access.data[0] : null;
-        setLimits(row ? mapAccessLimits(row) : FREE);
+        const resolvedLimits = row ? mapAccessLimits(row) : FREE;
+        setLimits(resolvedLimits);
         if (!usage.error && Array.isArray(usage.data) && usage.data[0]) {
           const item = usage.data[0];
+          const used = Number(item.used_count) || 0;
           setDailyUsage({
-            used: Number(item.used_count), limit: Number(item.daily_limit),
-            remaining: Number(item.remaining), resetsAt: item.resets_at,
+            used, limit: resolvedLimits.dailyImages,
+            remaining: Math.max(0, resolvedLimits.dailyImages - used), resetsAt: item.resets_at,
           });
         } else setDailyUsage(null);
       } else {
@@ -199,11 +204,11 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (!trackUsage) throw new Error("Daily usage tracking is not enabled for this tool.");
     if (!email) {
       const current = guestUsage();
-      if (current.remaining <= 0) { requestGuestUpgrade("daily-limit"); throw new Error("Guest daily limit reached (5 images). Create a free account for 15 images per day."); }
+      if (current.remaining <= 0) { requestGuestUpgrade("daily-limit"); throw new Error("Guest daily limit reached (${DAILY_IMAGE_LIMITS.guest} images). Create a free account for ${DAILY_IMAGE_LIMITS.free} images per day."); }
       const nextUsage = saveGuestUsage(current.used + 1);
       setDailyUsage(nextUsage);
       if (nextUsage.remaining === 0) requestGuestUpgrade("daily-limit");
-      return { allowed: true, used_count: current.used + 1, daily_limit: 5, remaining: nextUsage.remaining, resets_at: current.resetsAt };
+      return { allowed: true, used_count: current.used + 1, daily_limit: DAILY_IMAGE_LIMITS.guest, remaining: nextUsage.remaining, resets_at: current.resetsAt };
     }
     if (!cleanexifSupabase) throw new Error("Daily usage service is unavailable. Please try again later.");
     if (isLocked) {
@@ -214,12 +219,13 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (error) throw new Error(error.message || "Could not verify your daily allowance. Please sign in and try again.");
     const row = Array.isArray(data) ? data[0] : null;
     if (!row) throw new Error("Daily allowance could not be verified. Please try again.");
+    const used = Number(row.used_count) || 0;
     setDailyUsage({
-      used: Number(row.used_count), limit: Number(row.daily_limit),
-      remaining: Number(row.remaining), resetsAt: row.resets_at,
+      used, limit: effectiveLimits.dailyImages,
+      remaining: Math.max(0, effectiveLimits.dailyImages - used), resetsAt: row.resets_at,
     });
     if (!row.allowed) throw new Error("Daily limit reached (" + row.daily_limit + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
-    return row;
+    return { ...row, daily_limit: effectiveLimits.dailyImages, remaining: Math.max(0, effectiveLimits.dailyImages - used) };
   };
 
   return {
