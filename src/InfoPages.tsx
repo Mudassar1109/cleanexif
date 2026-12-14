@@ -277,6 +277,7 @@ const toolSecurityNotes: Record<string,string> = {
   "/privacy-scanner": "The Scanner is read-only and reports only fields returned by its metadata parser. It does not modify the selected image. An empty report does not prove that every hidden or proprietary data structure is absent.",
   "/metadata-editor": "The Editor currently accepts JPEG / JPG files and writes only the supported fields shown in the tool. It can optionally remove GPS tags when saving. The original file remains unchanged; review the saved copy before sharing.",
   "/converter": "Image and video conversion runs in your browser. The video conversion engine is loaded on demand from jsDelivr; this downloads the conversion engine code, not your selected video. Output availability depends on enabled formats, browser and codec support.",
+  "/image-resizer": "Image resampling runs locally through the browser canvas and exports a separate resized copy; the selected original is not overwritten. Enlarging a low-resolution image cannot restore missing detail and may make the result look softer or less sharp.",
   "/image-size-reducer": "Image decoding and compression run locally in your browser and create a separate optimized copy. Very large images can use substantial device memory. A very small target may require lowering quality or dimensions and cannot be guaranteed for every image."
 };
 
@@ -300,7 +301,7 @@ function ToolsGuidePage() {
         return <article className="ce-tool-guide-detail" id={id} key={tool.href}>
           <header className="ce-tool-guide-detail-head">
             <span className="ce-tool-guide-detail-icon"><Icon size={23}/></span>
-            <div><small>TOOL {String(index+1).padStart(2,"0")} OF 07</small><h2>{tool.name}</h2><p>{tool.intro}</p></div>
+            <div><small>TOOL {String(index+1).padStart(2,"0")} OF {String(workingTools.length).padStart(2,"0")}</small><h2>{tool.name}</h2><p>{tool.intro}</p></div>
           </header>
           <div className="ce-tool-guide-detail-body">
             <section>
