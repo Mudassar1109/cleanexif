@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent 
 import JSZip from "jszip";
 import { ArrowRight, Download, Image as ImageIcon, LockKeyhole, Maximize2, ShieldCheck, UploadCloud, X } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
-import { usePlanAccess } from "./planAccess";
+import { checkGuestBatchLimit, usePlanAccess } from "./planAccess";
 import "./image-resizer.css";
 
 type ResizeItem = { id: string; file: File; url: string; width: number; height: number; output?: Blob; outputUrl?: string; outputName?: string; error?: string };
@@ -44,6 +44,7 @@ export default function ImageResizerPage() {
   async function addFiles(list: FileList | File[]) {
     const incoming = Array.from(list).filter(file => file.type.startsWith("image/"));
     if (!incoming.length) { setNotice("Choose supported image files to continue."); return; }
+    if (!checkGuestBatchLimit(email, incoming.length, items.length)) return;
     const next: ResizeItem[] = [];
     let bytes = totalBytes;
     for (const file of incoming) {
