@@ -200,7 +200,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (!trackUsage) throw new Error("Daily usage tracking is not enabled for this tool.");
     if (!email) {
       const current = guestUsage();
-      if (current.remaining <= 0) throw new Error("Guest daily limit reached (5 images). Create a free account for 15 images per day.");
+      if (current.remaining <= 0) { requestGuestUpgrade("daily-limit"); throw new Error("Guest daily limit reached (5 images). Create a free account for 15 images per day."); }
       const nextUsage = saveGuestUsage(current.used + 1);
       setDailyUsage(nextUsage);
       if (nextUsage.remaining === 0) requestGuestUpgrade("daily-limit");
