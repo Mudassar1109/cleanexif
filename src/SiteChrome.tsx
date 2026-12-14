@@ -157,7 +157,7 @@ export function SiteHeader(){
    <h2 id="ce-guest-upgrade-title">{guestUpgrade==="batch-limit"?"Guest batch limit reached":"Your 5 free images for today are used"}</h2>
    <p id="ce-guest-upgrade-description">{guestUpgrade==="batch-limit"?"Guest sessions can process up to 3 images in one batch. Create a free account for a higher daily allowance, or choose Pro for larger batches.":"You have reached the guest allowance of 5 successfully processed images today. Create a free account for 15 images per tool each day."}</p>
    <a className="ce-guest-upgrade-free" href="/signup?source=guest-limit"><b>Option A · Free Account</b><span>Sign up free to unlock 15 images/day</span><ArrowRight size={17}/></a>
-   <a className="ce-guest-upgrade-pro" href="/pricing"><b>Option B · Pro / One-Time Pass</b><span>Go Pro ($7/mo or $59/yr) for 200 images/day and 100-image ZIP batches. One-time passes are also available.</span><ArrowRight size={17}/></a>
+   <a className="ce-guest-upgrade-pro" href="/pricing"><b>Option B · Pro / One-Time Pass</b><span>Go Pro ($7/mo or $59/yr) for 200 images per tool each day and 100-image ZIP batches. One-time passes are also available.</span><ArrowRight size={17}/></a>
    <small>Original files stay on your device. Creating an account does not upload selected media.</small>
   </section>
  </div>}
