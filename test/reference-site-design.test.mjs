@@ -41,7 +41,7 @@ test("shared visual system includes reference navigation, compact tool cards, ac
 
 test("account daily usage includes the Image Size Reducer as a separate tool", async () => {
   const account = await read("../src/AccountPage.tsx");
-  assert.ok(account.includes('usePlanAccess("compressor")'));
+  assert.match(account, /usePlanAccess\("compressor",\s*\{\s*pollInterval:\s*false,\s*liveCountdown:\s*false\s*\}\)/);
   assert.ok(account.includes('label: "Image Size Reducer"'));
   assert.ok(account.includes("compressor.dailyUsage"));
 });
