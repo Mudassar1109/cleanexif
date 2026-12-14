@@ -26,13 +26,13 @@ export type PlanLimits = {
 const FREE: PlanLimits = {
   code: "free", name: "Free", maxImages: 3, totalMB: 45,
   maxFileMB: 15, maxImageFileMB: 15, maxVideoFileMB: 15,
-  dailyImages: DAILY_IMAGE_LIMITS.free,
+  dailyImages: DAILY_IMAGE_LIMITS.free, expiresAt: null,
 };
 
 const GUEST: PlanLimits = {
   code: "guest", name: "Guest", maxImages: 3, totalMB: 45,
   maxFileMB: 15, maxImageFileMB: 15, maxVideoFileMB: 15,
-  dailyImages: DAILY_IMAGE_LIMITS.guest,
+  dailyImages: DAILY_IMAGE_LIMITS.guest, expiresAt: null,
 };
 
 const GUEST_USAGE_KEY = "cleanexif_guest_daily_usage_v1";
@@ -204,7 +204,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (!trackUsage) throw new Error("Daily usage tracking is not enabled for this tool.");
     if (!email) {
       const current = guestUsage();
-      if (current.remaining <= 0) { requestGuestUpgrade("daily-limit"); throw new Error("Guest daily limit reached (${DAILY_IMAGE_LIMITS.guest} images). Create a free account for ${DAILY_IMAGE_LIMITS.free} images per day."); }
+      if (current.remaining <= 0) { requestGuestUpgrade("daily-limit"); throw new Error(`Guest daily limit reached (${DAILY_IMAGE_LIMITS.guest} images). Create a free account for ${DAILY_IMAGE_LIMITS.free} images per day.`); }
       const nextUsage = saveGuestUsage(current.used + 1);
       setDailyUsage(nextUsage);
       if (nextUsage.remaining === 0) requestGuestUpgrade("daily-limit");
@@ -224,7 +224,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
       used, limit: effectiveLimits.dailyImages,
       remaining: Math.max(0, effectiveLimits.dailyImages - used), resetsAt: row.resets_at,
     });
-    if (!row.allowed) throw new Error("Daily limit reached (" + row.daily_limit + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
+    if (!row.allowed) throw new Error("Daily limit reached (" + effectiveLimits.dailyImages + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
     return { ...row, daily_limit: effectiveLimits.dailyImages, remaining: Math.max(0, effectiveLimits.dailyImages - used) };
   };
 
