@@ -54,13 +54,17 @@ create index if not exists cleanexif_customer_access_plan_idx on public.cleanexi
 
 create table if not exists public.cleanexif_admin_audit (
   id bigint generated always as identity primary key,
-  actor uuid not null default auth.uid() references auth.users(id),
+  -- SQL Editor/system operations may have no authenticated user; admin actions retain auth.uid().
+  actor uuid default auth.uid() references auth.users(id),
   action text not null,
   entity_type text not null,
   entity_id text,
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+
+-- Also repair databases where an earlier version created actor as NOT NULL.
+alter table public.cleanexif_admin_audit alter column actor drop not null;
 
 alter table public.cleanexif_admin_users enable row level security;
 alter table public.cleanexif_plans enable row level security;
@@ -93,8 +97,12 @@ begin
   if tg_op = 'DELETE' then row_id := old.id::text; action_name := 'delete';
   elsif tg_op = 'UPDATE' then row_id := new.id::text; action_name := 'update';
   else row_id := new.id::text; action_name := 'insert'; end if;
-  insert into public.cleanexif_admin_audit(action,entity_type,entity_id,details)
-  values(action_name,tg_table_name,row_id,jsonb_build_object('changed_at',now()));
+  -- SQL Editor and system operations have no authenticated actor.
+  -- Skip audit writes for those operations so legacy NOT NULL schemas cannot block plan bootstrap.
+  if auth.uid() is not null then
+    insert into public.cleanexif_admin_audit(actor,action,entity_type,entity_id,details)
+    values(auth.uid(),action_name,tg_table_name,row_id,jsonb_build_object('changed_at',now()));
+  end if;
   if tg_op = 'DELETE' then return old; else return new; end if;
 end $$;
 

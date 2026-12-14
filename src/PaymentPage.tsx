@@ -7,10 +7,10 @@ import { formatPkr, loadUsdPkrRate, type UsdPkrRate } from "./currency";
 import "./payment.css";
 
 const WHATSAPP_URL = "https://wa.me/923197013743";
-type PaidPlan = { code: "pro" | "business"; name: string; price_monthly: number; sort_order: number };
+type PaidPlan = { code: "pro" | "business"; name: string; price_monthly: number; price_annual?: number | null; sort_order: number };
 const DEFAULT_PLANS: PaidPlan[] = [
-  { code: "pro", name: "Pro", price_monthly: 4.99, sort_order: 1 },
-  { code: "business", name: "Business", price_monthly: 12.99, sort_order: 2 },
+  { code: "pro", name: "Pro", price_monthly: 4.99, price_annual: 41.99, sort_order: 1 },
+  { code: "business", name: "Business", price_monthly: 12.99, price_annual: null, sort_order: 2 },
 ];
 type PaymentMethod = { id: string; name: string; recipient: string; qr?: string; accent: string; available: boolean; note?: string };
 const PAYMENT_METHODS: PaymentMethod[] = [
@@ -23,6 +23,7 @@ const PAYMENT_METHODS: PaymentMethod[] = [
 export default function PaymentPage() {
   const initialCode = new URLSearchParams(window.location.search).get("plan");
   const [selectedCode, setSelectedCode] = useState<"pro" | "business">(initialCode === "business" ? "business" : "pro");
+  const [billingCycle] = useState<"monthly" | "annual">(new URLSearchParams(window.location.search).get("cycle") === "annual" && initialCode !== "business" ? "annual" : "monthly");
   const [plans, setPlans] = useState<PaidPlan[]>(DEFAULT_PLANS);
   const [selectedMethodId, setSelectedMethodId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
@@ -31,7 +32,9 @@ export default function PaymentPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const selectedPlan = useMemo(() => plans.find((item) => item.code === selectedCode) ?? DEFAULT_PLANS.find((item) => item.code === selectedCode)!, [plans, selectedCode]);
   const selectedMethod = PAYMENT_METHODS.find((method) => method.id === selectedMethodId) ?? null;
-  const estimatedPkr = fxRate ? formatPkr(selectedPlan.price_monthly * fxRate.rate) : null;
+  const selectedPrice = billingCycle === "annual" ? Number(selectedPlan.price_annual ?? 41.99) : selectedPlan.price_monthly;
+  const selectedPeriod = billingCycle === "annual" ? "year" : "month";
+  const estimatedPkr = fxRate ? formatPkr(selectedPrice * fxRate.rate) : null;
 
   useEffect(() => {
     let active = true;
@@ -51,12 +54,12 @@ export default function PaymentPage() {
       setAuthLoading(false);
     });
     void cleanexifSupabase.from("cleanexif_plans")
-      .select("code,name,price_monthly,sort_order,active")
+      .select("code,name,price_monthly,price_annual,sort_order,active")
       .eq("active", true).in("code", ["pro", "business"]).order("sort_order")
       .then(({ data, error }) => {
         if (!active || error || !data?.length) return;
         const next = data.filter((row: any) => row.code === "pro" || row.code === "business")
-          .map((row: any) => ({ code: row.code as "pro" | "business", name: String(row.name), price_monthly: Number(row.price_monthly), sort_order: Number(row.sort_order ?? 0) }))
+          .map((row: any) => ({ code: row.code as "pro" | "business", name: String(row.name), price_monthly: row.code === "pro" ? 4.99 : 12.99, price_annual: row.code === "pro" ? 41.99 : null, sort_order: Number(row.sort_order ?? 0) }))
           .filter((row: PaidPlan) => Number.isFinite(row.price_monthly) && row.price_monthly >= 0);
         if (next.length) { setPlans(next); if (!next.some((item) => item.code === selectedCode)) setSelectedCode(next[0].code); }
       });
@@ -72,7 +75,7 @@ export default function PaymentPage() {
   }, []);
 
   function openAccount() {
-    const returnTo = "/payment?plan=" + encodeURIComponent(selectedCode);
+    const returnTo = "/payment?plan=" + encodeURIComponent(selectedCode) + "&cycle=" + billingCycle;
     window.location.assign("/account?returnTo=" + encodeURIComponent(returnTo));
   }
 
@@ -81,8 +84,8 @@ export default function PaymentPage() {
     if (!email || !emailVerified) { openAccount(); return; }
     const lines = [
       "Hi CleanExif Support, I have completed payment for my plan.",
-      "Selected plan: " + selectedPlan.name + " (monthly)",
-      "Plan price: $" + selectedPlan.price_monthly.toFixed(2) + " USD / month",
+      "Selected plan: " + selectedPlan.name + " (" + selectedPeriod + ")",
+      "Plan price: $" + selectedPrice.toFixed(2) + " USD / " + selectedPeriod,
       "Approximate PKR display: " + (estimatedPkr ? "PKR " + estimatedPkr : "Please confirm the current PKR amount"),
       "Payment method: " + selectedMethod.name,
       "Registered CleanExif email: " + email,
@@ -98,7 +101,8 @@ export default function PaymentPage() {
       <header className="payment-hero">
         <span className="eyebrow"><ShieldCheck size={14} /> SECURE MANUAL ACTIVATION</span>
         <h1>Complete your <span>CleanExif payment.</span></h1>
-        <p>Choose a plan, select your payment method and share the payment receipt with your registered CleanExif email.</p>
+        <p>Choose a plan and one of the currently available payment methods. Local bank transfers are verified manually; share the receipt with your registered CleanExif email to activate access.</p>
+        <p className="payment-manual-note">Local bank / wallet payments and WhatsApp-assisted activation are available on this step. International card checkout is not currently enabled.</p>
         <div className="payment-steps"><span><b>01</b> Select plan</span><span><b>02</b> Choose bank</span><span><b>03</b> Share proof</span></div>
       </header>
 
@@ -109,8 +113,8 @@ export default function PaymentPage() {
             const active = item.code === selectedCode;
             return <button key={item.code} type="button" className={"payment-plan-option" + (active ? " is-active" : "")} aria-pressed={active} onClick={() => { setSelectedCode(item.code); setSelectedMethodId(null); }}>
               <span className="payment-plan-option-top"><b>{item.name}</b>{active && <CheckCircle2 size={17} />}</span>
-              <strong>{"$" + item.price_monthly.toFixed(2)} <small>/ month</small></strong>
-              <span className="payment-plan-pkr">{fxRate ? "≈ PKR " + formatPkr(item.price_monthly * fxRate.rate) + " / month" : "PKR reference rate unavailable"}</span>
+              <strong>{"$" + (billingCycle === "annual" && item.code === "pro" ? Number(item.price_annual ?? 41.99) : item.price_monthly).toFixed(2)} <small>/ {billingCycle === "annual" && item.code === "pro" ? "year" : "month"}</small></strong>
+              <span className="payment-plan-pkr">{fxRate ? "≈ PKR " + formatPkr((billingCycle === "annual" && item.code === "pro" ? Number(item.price_annual ?? 41.99) : item.price_monthly) * fxRate.rate) + (billingCycle === "annual" && item.code === "pro" ? " / year" : " / month") : "PKR reference rate unavailable"}</span>
             </button>;
           })}
         </div>
@@ -144,7 +148,7 @@ export default function PaymentPage() {
           <p>After payment, share the transaction screenshot and the Gmail address registered with your CleanExif account on WhatsApp.</p>
         </div>
         <div className="payment-proof-details">
-          <div><span>Plan</span><strong>{selectedPlan.name} · {"$" + selectedPlan.price_monthly.toFixed(2)} / month</strong></div>
+          <div><span>Plan</span><strong>{selectedPlan.name} · {"$" + selectedPrice.toFixed(2)} / {selectedPeriod}</strong></div>
           <div><span>Registered Gmail</span><strong>{email ?? (authLoading ? "Checking account…" : "Sign in to add your account email")}</strong></div>
           <div><span>Payment method</span><strong>{selectedMethod?.available ? selectedMethod.name : "Select a bank above"}</strong></div>
         </div>

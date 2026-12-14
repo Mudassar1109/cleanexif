@@ -2,10 +2,11 @@ import { lazy, Suspense, useCallback, useMemo, useRef, useState, useEffect, type
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 const HomeShowcase = lazy(() => import("./HomeShowcase"));
 const ToolPageDetails = lazy(() => import("./ToolPageDetails"));
-import { usePlanAccess } from "./planAccess";
+import { checkGuestBatchLimit, usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
 const ConverterPage = lazy(() => import("./ConverterPage"));
 const ImageSizeReducerPage = lazy(() => import("./ImageSizeReducerPage"));
+const ImageResizerPage = lazy(() => import("./ImageResizerPage"));
 const InfoPages = lazy(() => import("./InfoPages"));
 
 // Keep account, plan and admin screens out of the initial homepage bundle.
@@ -15,7 +16,7 @@ const PaymentPage = lazy(() => import("./PaymentPage"));
 const AccountPage = lazy(() => import("./AccountPage"));
 import {
   AlertCircle, ArrowRight, Camera, CheckCircle2,
-  Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
+  Download, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
   Trash2, UploadCloud, X, Zap
 } from "lucide-react";
@@ -75,14 +76,16 @@ const getMetaCategories = (meta: Meta | null) => {
     { id: "camera", label: "Camera & device", rows: [] as { key: string; label: string; value: string }[] },
     { id: "datetime", label: "Date & time", rows: [] as { key: string; label: string; value: string }[] },
     { id: "capture", label: "Exposure & capture", rows: [] as { key: string; label: string; value: string }[] },
-    { id: "other", label: "Other metadata", rows: [] as { key: string; label: string; value: string }[] }
+    { id: "other", label: "Other metadata", rows: [] as { key: string; label: string; value: string }[] },
+    { id: "technical", label: "Technical file specs", rows: [] as { key: string; label: string; value: string }[] }
   ];
   if (!meta) return groups;
   const excluded = /^(?:Thumbnail|UserCommentEncoding|Binary|JFIFThumbnail|ImageData|StripOffsets|StripByteCounts)/i;
   for (const [key, value] of flattenMetadata(meta)) {
     if (excluded.test(key) || value === undefined || value === null || typeof value === "function") continue;
     const row = { key, label: labelMetadataKey(key), value: displayValue(value) };
-    const index = /^GPS|Latitude|Longitude|Altitude|Position/i.test(key) ? 0
+    const index = /^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i.test(key) ? 5
+      : /^GPS|Latitude|Longitude|Altitude|Position/i.test(key) ? 0
       : /Make|Model|Lens|Camera|BodySerial|SerialNumber|OwnerName|Software|HostComputer/i.test(key) ? 1
       : /Date|Time|OffsetTime|SubSec/i.test(key) ? 2
       : /ISO|Exposure|FNumber|Aperture|Shutter|Focal|Flash|Metering|WhiteBalance|Scene|Orientation|Resolution|ColorSpace/i.test(key) ? 3 : 4;
@@ -116,13 +119,17 @@ async function verifyMetadata(blob: Blob): Promise<{ metadata: Meta | null; erro
       "RedTRC", "GreenTRC", "BlueTRC", "ChromaticAdaptation", "Luminance"
     ]);
     const privacyFields = Object.fromEntries(
-      Object.entries(result as Record<string, unknown>).filter(([key]) => !nonPrivacyKeys.has(key))
+      Object.entries(result as Record<string, unknown>).filter(([key]) => !nonPrivacyKeys.has(key) && !/^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i.test(key))
     );
     return { metadata: Object.keys(privacyFields).length ? privacyFields as Meta : null, error: false };
   } catch { return { metadata: null, error: true }; }
 }
 
 async function cleanImage(file: File, onStage?: (stage: string) => void): Promise<Blob> {
+  if (file.type === "image/png") {
+    const existingMetadata = await verifyMetadata(file);
+    if (!existingMetadata.error && !existingMetadata.metadata) return file;
+  }
   onStage?.("Decoding image");
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
@@ -142,7 +149,7 @@ async function cleanImage(file: File, onStage?: (stage: string) => void): Promis
     context.drawImage(bitmap, 0, 0);
     onStage?.("Re-encoding image");
     const output = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), file.type, 0.94);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), file.type, file.type === "image/jpeg" ? 0.92 : undefined);
     });
     if (output.type !== file.type) throw new Error("This browser cannot export the original image format. Try a different browser.");
     return output;
@@ -740,6 +747,7 @@ function WatermarkPage() {
   const addFiles = async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length || addingFiles || busy) return;
+    if (!checkGuestBatchLimit(email, incoming.length, files.length)) return;
     setAddingFiles(true);
     const accepted = incoming.filter(file => ["image/jpeg","image/png","image/webp"].includes(file.type) && file.size <= limits.maxFileMB * 1024 * 1024);
     const records: WatermarkFile[] = [];
@@ -832,7 +840,7 @@ function WatermarkPage() {
     };
   }, [active?.id, active?.file, settings.text, settings.opacity, settings.size, settings.spacing, settings.rotation, settings.color]);
   const exportOne = async (item: WatermarkFile) => {
-    if (!email) { setNotice("Please sign in from Account before watermarking. Your selected images will remain in this tab."); return; }
+    
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     if (!settings.text.trim()) { setNotice("Enter watermark text first."); return; }
@@ -860,7 +868,7 @@ function WatermarkPage() {
   };
   const exportAll = async () => {
     if (!files.length || busy) return;
-    if (!email) { setNotice("Please sign in from Account before watermarking. Your selected images will remain in this tab."); return; }
+    
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     if (!settings.text.trim()) { setNotice("Enter watermark text first."); return; }
@@ -962,14 +970,14 @@ function WatermarkPage() {
           <FilePlus2 size={17}/> {addingFiles ? "Adding images…" : "Add images"}
         </button>
         <div className={"wm-toolbar-quota" + (isLocked ? " is-locked" : "")} role="status" aria-live="polite">
-          <b>{planLoading ? "Checking daily allowance…" : !email ? "Sign in required" : isLocked ? "Daily limit reached" : dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " daily images left" : "Daily allowance unavailable"}</b>
+          <b>{planLoading ? "Checking daily allowance…" : isLocked ? "Daily limit reached" : dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " daily images left" : "Daily allowance unavailable"}</b>
           <span>{dailyUsage ? "Resets in " + resetCountdown : "Separate daily credits for this tool"}</span>
         </div>
         <button className="button button-outline wm-toolbar-clear" onClick={clearAllFiles} disabled={!files.length || busy || addingFiles} aria-label="Remove all selected images" title="Remove all selected images">
           <Trash2 size={18}/>
         </button>
       </div>
-      <div className="wm-plan-banner"><div><b>{limits.name} plan · {dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " daily images left" : email ? "Checking daily allowance…" : "Sign in to use daily credits"}</b><span>{files.length}/{limits.maxImages} images selected for this batch · {limits.totalMB} MB batch · {limits.maxFileMB} MB per file{email?" · "+email:""}</span><small>{dailyUsage ? (isLocked ? "Daily limit reached · Unlocks in " + resetCountdown : dailyUsage.used + " used today · Resets in " + resetCountdown) : "Watermark Maker has its own separate daily allowance."}</small></div><a className="button button-secondary" href="/plans">{isLocked ? "Daily limit reached · Upgrade" : files.length>=limits.maxImages || files.reduce((sum,file)=>sum+file.file.size,0)>=limits.totalMB*1024*1024 ? "Batch size reached" : isPaid?"View plan details":"View upgrade plans"} <ArrowRight size={14}/></a></div>
+      <div className="wm-plan-banner"><div><b>{limits.name} plan · {dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " daily images left" : email ? "Checking daily allowance…" : "Guest allowance · no account needed"}</b><span>{files.length}/{limits.maxImages} images selected for this batch · {limits.totalMB} MB batch · {limits.maxFileMB} MB per file{email?" · "+email:""}</span><small>{dailyUsage ? (isLocked ? "Daily limit reached · Unlocks in " + resetCountdown : dailyUsage.used + " used today · Resets in " + resetCountdown) : "Watermark Maker has its own separate daily allowance."}</small></div><a className="button button-secondary" href="/plans">{isLocked ? "Daily limit reached · Upgrade" : files.length>=limits.maxImages || files.reduce((sum,file)=>sum+file.file.size,0)>=limits.totalMB*1024*1024 ? "Batch size reached" : isPaid?"View plan details":"View upgrade plans"} <ArrowRight size={14}/></a></div>
       <div id="watermark-editor" className={"wm-editor" + (dragging ? " wm-drag-active" : "")}
         onDragEnter={event => { event.preventDefault(); setDragging(true); }}
         onDragOver={event => { event.preventDefault(); setDragging(true); }}
@@ -1030,13 +1038,14 @@ function App() {
   const legalPath = window.location.pathname.replace(/^\/|\/$/g, "");
   const isMetadataCleanerPage = legalPath === "metadata-cleaner";
   if (legalPath === "admin") return <Suspense fallback={<div className="container" role="status">Loading admin…</div>}><AdminPage /></Suspense>;
-  if (legalPath === "plans") return <Suspense fallback={<div className="container" role="status">Loading plans…</div>}><PlansPage /></Suspense>;
+  if (legalPath === "plans" || legalPath === "pricing") return <Suspense fallback={<div className="container" role="status">Loading pricing…</div>}><PlansPage /></Suspense>;
   if (legalPath === "payment") return <Suspense fallback={<div className="container" role="status">Loading payment page…</div>}><PaymentPage /></Suspense>;
   if (["account","login","signup"].includes(legalPath)) return <Suspense fallback={<div className="container" role="status">Loading account…</div>}><AccountPage initialMode={legalPath === "login" ? "signin" : legalPath === "signup" ? "signup" : undefined} /></Suspense>;
   if (legalPath === "demo") return <DemoPage />;
   if (legalPath === "watermark") return <WatermarkPage />;
   if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "image-size-reducer") return <Suspense fallback={<div className="container" role="status">Loading Image Size Reducer…</div>}><ImageSizeReducerPage /></Suspense>;
+  if (legalPath === "image-resizer") return <Suspense fallback={<div className="container" role="status">Loading Image Resizer…</div>}><ImageResizerPage /></Suspense>;
   if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq" || legalPath === "tools-guide") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
@@ -1058,6 +1067,7 @@ function App() {
   const active = items.find(item => item.id === activeId) ?? items[0] ?? null;
   const metadataCategories = useMemo(() => getMetaCategories(active?.metadata ?? null), [active]);
   const metadataRows = useMemo(() => metadataCategories.flatMap(group => group.rows), [metadataCategories]);
+  const privacyMetadataRows = useMemo(() => metadataRows.filter(row => /gps|latitude|longitude|altitude|serial|owner|artist|author|creator|copyright|date|time|software|comment|description|usercomment|make|model|lens|camera|xmp|iptc/i.test(row.key) && !/^(ImageWidth|ImageHeight|ExifImageWidth|ExifImageHeight|PixelXDimension|PixelYDimension|BitsPerSample|BitDepth|ColorType|Compression|Filter|Interlace|Orientation|PhotometricInterpretation|SamplesPerPixel|PlanarConfiguration|ResolutionUnit|XResolution|YResolution)$/i.test(row.key)), [metadataRows]);
   useEffect(() => {
     if (!items.length) return;
     const frame = window.requestAnimationFrame(() => document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -1073,6 +1083,7 @@ function App() {
   const addFiles = useCallback(async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length) return;
+    if (!checkGuestBatchLimit(email, incoming.length, items.length)) return;
     setAddingFiles(true);
     setAddProgress({ done: 0, total: incoming.length });
     const valid: File[] = [];
@@ -1182,7 +1193,7 @@ function App() {
   };
   const cleanAll = async (targetItems: ImageRecord[] = items) => {
     if (!targetItems.length || busy) return;
-    if (!email) { setNotice("Please sign in from Account before cleaning images. Your selected images are still available in this tab."); return; }
+    
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     setBusy(true); setCleaningStage("Preparing batch"); setNotice("Cleaning images locally in your browser…");
     setBatchProgress({ done: 0, total: targetItems.length });
@@ -1269,22 +1280,17 @@ function App() {
                 <div className="upload-icon"><UploadCloud size={47} strokeWidth={1.7} /></div>
                 <h2>{dragging ? "Drop to add your images" : "Drop your images here"}</h2><p>{dragging ? "Release to add supported photos" : "or click to choose files"}</p>
                 <div className="upload-actions"><button className="button button-primary choose-button" onClick={() => inputRef.current?.click()}><FilePlus2 size={18} /> Choose images</button><a className="button button-demo" href="/demo"><Zap size={16} /> Try interactive demo</a></div>
-                {items.length > 0 && <div className="upload-selected-previews" aria-label="Selected image previews" style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center",width:"100%",marginTop:14}}>{items.map(item => <button type="button" key={item.id} className={active?.id === item.id ? "is-active" : ""} onClick={() => setActiveId(item.id)} title={item.file.name}><img src={item.preview} alt={item.file.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10,display:"block"}}/><span>{item.file.name}</span></button>)}</div>}
-                {addingFiles ? <div className="upload-progress" role="status" aria-live="polite"><span>Reading images… {addProgress.done} / {addProgress.total}</span><div><i style={{width: (addProgress.total ? addProgress.done / addProgress.total * 100 : 0) + "%"}}/></div></div> : <span className="format-note">JPG, JPEG, PNG or WebP · Up to {limits.maxFileMB} MB each · {Math.min(limits.maxImages, limits.dailyImages)} images / {limits.totalMB} MB per batch · {limits.name} plan</span>}
+                {items.length > 0 && <div className="upload-selected-previews" aria-label="Selected image previews" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8,width:"100%",marginTop:14}}>{items.map(item => <button type="button" key={item.id} className={active?.id === item.id ? "is-active" : ""} onClick={() => setActiveId(item.id)} title={item.file.name} style={{minWidth:0,maxWidth:"100%",overflow:"hidden"}}><img src={item.preview} alt={item.file.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10,display:"block",margin:"0 auto"}}/><span className="truncate max-w-full text-xs" style={{display:"block",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12}}>{item.file.name}</span></button>)}</div>}
+                {addingFiles ? <div className="upload-progress" role="status" aria-live="polite"><span>Reading images… {addProgress.done} / {addProgress.total}</span><div><i style={{width: (addProgress.total ? addProgress.done / addProgress.total * 100 : 0) + "%"}}/></div></div> : <span className="format-note">JPG, PNG, WebP · Max {limits.maxFileMB} MB · {dailyUsage ? dailyUsage.remaining+" credits left today" : "5 free guest credits left"}</span>}
                 <input ref={inputRef} type="file" multiple hidden disabled={busy || addingFiles} onChange={handleInput} />
               </div>
-              <div className="upload-card-bottom"><span><LockKeyhole size={14} /> Processed locally</span><span><CheckCircle2 size={14} /> Account required for daily credits</span></div>
-              <div className={"daily-quota-card" + (isLocked ? " is-locked" : "")}><div><b>{dailyUsage ? limits.name + " daily allowance" : "Daily image allowance"}</b><strong>{dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " images left" : email ? "Loading your allowance…" : "Sign in to view your allowance"}</strong></div><div className="daily-quota-track"><span style={{width:(dailyUsage ? Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100) : 0)+"%"}}/></div><small>{dailyUsage ? (isLocked ? "Limit reached · Unlocks in " + resetCountdown : dailyUsage.used + " used today · Resets in " + resetCountdown) : "Free 10 · Pro 50 · Business 200 images per day"}</small><a href="/plans">{isLocked ? "Upgrade your plan" : "View plans"}</a></div>
+              
+              <div className={"daily-quota-card" + (isLocked ? " is-locked" : "")}><div><b>{dailyUsage ? limits.name + " daily allowance" : "Daily image allowance"}</b><strong>{dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " images left" : email ? "Loading your allowance…" : "5 guest images per day"}</strong></div><div className="daily-quota-track"><span style={{width:(dailyUsage ? Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100) : 0)+"%"}}/></div><small>{dailyUsage ? (isLocked ? "Limit reached · Unlocks in " + resetCountdown : dailyUsage.used + " used today · Resets in " + resetCountdown) : "Guest 5/day · Free 15/tool/day · Pro 200/tool/day · Business 500/tool/day"}</small><a href="/plans">{isLocked ? "Upgrade your plan" : "View plans"}</a></div>
             </div>
-            <div className="floating-meta"><div className="floating-image"><ImageIcon size={30} /><span>Private image</span></div><div className="meta-chip"><MapPin size={16} /> GPS location</div><div className="meta-chip"><Camera size={16} /> Camera details</div><div className="meta-chip"><Fingerprint size={16} /> EXIF metadata</div><div className="floating-shield"><ShieldCheck size={24} /></div></div>
+            
           </div>
         </div>
-        <div className="container feature-strip">
-          <div className="feature-item"><span className="feature-icon"><Eye /></span><div><b>View metadata</b><small>See what information your photos contain.</small></div></div>
-          <div className="feature-item"><span className="feature-icon"><ImageIcon /></span><div><b>Remove EXIF</b><small>Strip supported hidden image metadata.</small></div></div>
-          <div className="feature-item"><span className="feature-icon"><Download /></span><div><b>Download clean</b><small>Save a fresh copy without embedded metadata.</small></div></div>
-          <div className="feature-item"><span className="feature-icon"><ShieldCheck /></span><div><b>Privacy first</b><small>Processing happens locally in your browser.</small></div></div>
-        </div>
+        <div className="container feature-strip" aria-label="CleanExif benefits"><span><ShieldCheck size={15}/> 100% browser-based</span><span><LockKeyhole size={15}/> Zero uploads</span><span><CheckCircle2 size={15}/> Original stays unchanged</span></div>
         
       </section>
 
@@ -1294,7 +1300,7 @@ function App() {
 
       {items.length > 0 && <section id="metadata-workspace" className="tool-workspace" aria-live="polite"><div className="container">
         <div className="workspace-heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
-          <div className="workspace-actions"><button className="button button-outline" onClick={() => inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={16} /> Add images</button>{failedItems.length > 0 && <button className="button button-outline" onClick={() => void cleanAll(failedItems)} disabled={!email || busy} title={!email ? "Sign in to use daily image credits" : undefined}><RefreshCw size={15} /> Retry failed ({failedItems.length})</button>}<button className="button button-primary" onClick={() => void cleanAll()} disabled={!email || busy || addingFiles || items.length === 0 || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}><Download size={16} /> {busy ? "Cleaning…" : !email ? "Sign in to clean images" : isLocked ? "Daily limit reached" : "Clean all & download ZIP"}</button><button className="icon-button" aria-label="Clear all images" onClick={clearAll} disabled={busy}><Trash2 size={17} /></button></div></div>
+          <div className="workspace-actions"><button className="button button-outline" onClick={() => inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={16} /> Add images</button>{failedItems.length > 0 && <button className="button button-outline" onClick={() => void cleanAll(failedItems)} disabled={ busy} ><RefreshCw size={15} /> Retry failed ({failedItems.length})</button>}<button className="button button-primary" onClick={() => void cleanAll()} disabled={ busy || addingFiles || items.length === 0 || isLocked} title={isLocked ? "Guest daily allowance reached" : undefined}><Download size={16} /> {busy ? "Cleaning…" : isLocked ? "Daily limit reached" : "Clean all & download ZIP"}</button><button className="icon-button" aria-label="Clear all images" onClick={clearAll} disabled={busy}><Trash2 size={17} /></button></div></div>
         {addingFiles && <div className="processing-panel batch-progress" role="status" aria-live="polite"><div className="processing-top"><UploadCloud size={15}/><b>Preparing selected images</b><span>{addProgress.done}/{addProgress.total}</span></div><div className="processing-track"><span style={{width:(addProgress.total ? addProgress.done/addProgress.total*100 : 0)+"%"}}/></div><p>Reading image dimensions and metadata locally in your browser.</p></div>}
         {busy && <div className="processing-panel batch-progress" role="status" aria-live="polite"><div className="processing-top"><RefreshCw className="spin" size={15} /><b>{cleaningStage || "Processing batch"}</b><span>Working</span></div><div className="processing-track"><span style={{ width: batchProgress.total ? ((batchProgress.done / batchProgress.total) * 100) + "%" : "0%" }} /></div><p>{batchProgress.done} of {batchProgress.total} images processed. Images are cleaned and verified locally; the ZIP archive downloads when ready.</p></div>}
         <div className="workspace-grid"><div className="image-list"><div className="panel-label">SELECTED IMAGES <span>{items.length}</span></div>
@@ -1322,11 +1328,11 @@ function App() {
             {metadataRows.length ? <div className="metadata-categories">{metadataCategories.map(group => <section className="metadata-category" key={group.id}><h4>{group.label}<span>{group.rows.length}</span></h4><div className="metadata-table">{group.rows.map(row => <div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></section>)}</div> : <div className="empty-metadata"><Fingerprint size={25} /><b>No readable EXIF fields found</b><span>No readable embedded EXIF, GPS, IPTC or XMP fields were found in this file. PNG images often contain only basic image properties; camera details appear only when the source file actually stores them.</span></div>}
             {active.cleanError && <p className="error-text">{active.cleanError}</p>}
             {active.status === "clean" ? <div className="clean-success"><CheckCircle2 size={17} /><span>{active.cleanCheckError ? "Copy ready · verification incomplete" : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Copy ready · review remaining fields" : "Clean copy verified by readable metadata check"}</span><button className="button button-primary" onClick={() => downloadItem(active)} disabled={!!active.downloaded}><Download size={15} /> {active.downloaded ? "Downloaded" : "Download"}</button></div> :
-              <button className="button button-primary clean-button" onClick={() => void cleanOne(active)} disabled={!email || active.status === "cleaning" || busy || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}>{active.status === "cleaning" ? <><RefreshCw className="spin" size={16} /> Processing image…</> : !email ? <><LockKeyhole size={17} /> Sign in to remove metadata</> : isLocked ? <><LockKeyhole size={17} /> Daily limit reached · {resetCountdown}</> : <><ShieldCheck size={17} /> Remove metadata</>}</button>}
-             {!email && active.status !== "clean" && <a className="clean-sign-in" href="/account">Sign in to use your daily image credits</a>}
+              <button className="button button-primary clean-button" onClick={() => void cleanOne(active)} disabled={ active.status === "cleaning" || busy || isLocked} title={isLocked ? "Guest daily allowance reached" : undefined}>{active.status === "cleaning" ? <><RefreshCw className="spin" size={16} /> Processing image…</> : isLocked ? <><LockKeyhole size={17} /> Daily limit reached · {resetCountdown}</> : <><ShieldCheck size={17} /> Remove metadata</>}</button>}
+             {dailyUsage?.remaining === 0 && !email && <a className="clean-sign-in" href="/plans">Guest limit reached · Create a free account</a>}
             {active.status === "cleaning" && <div className="processing-panel" role="status" aria-live="polite"><div className="processing-top"><RefreshCw className="spin" size={15} /><b>{cleaningStage || "Processing locally"}</b><span>In progress</span></div><div className="processing-track"><span /></div><p>Decoding pixels, creating a fresh image and checking its metadata — all in your browser.</p></div>}
-            {active.status === "clean" && <div className="comparison-panel"><div><span>Original privacy fields</span><b>{metadataRows.length}</b></div><div><span>Clean copy fields</span><b>{active.cleanCheckError ? "Not verified" : active.cleanCheck ? Object.keys(active.cleanCheck).length : 0}</b></div><div><span>File size</span><b>{formatBytes(active.file.size)} → {formatBytes(active.cleaned?.size ?? 0)}</b></div></div>}
-            {active.status === "clean" && <p className={"verification-note" + (active.cleanCheckError || (active.cleanCheck && Object.keys(active.cleanCheck).length) ? " verification-warning" : "")}><ShieldCheck size={14} /> {active.cleanCheckError ? "The clean copy is ready, but automatic metadata verification was unavailable. Check the downloaded file with another metadata reader before sharing sensitive images." : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Verification detected remaining readable fields: " + Object.keys(active.cleanCheck).slice(0, 6).join(", ") + ". Review the exported file before sharing." : "No readable metadata fields were detected in the exported copy. This check is not a forensic guarantee."}</p>}<p className="small-disclaimer">A fresh image copy is created. JPEG and WebP are re-encoded at high quality; a small quality or file-size difference may occur.</p>
+            {active.status === "clean" && <div className="comparison-panel"><div><span>Original privacy fields</span><b>{privacyMetadataRows.length}</b></div><div><span>Clean copy fields</span><b>{active.cleanCheckError ? "Not verified" : active.cleanCheck ? Object.keys(active.cleanCheck).length : 0}</b></div><div><span>File size</span><b>{formatBytes(active.file.size)} → {formatBytes(active.cleaned?.size ?? 0)}</b></div></div>}
+            {active.status === "clean" && <p className={"verification-note" + (active.cleanCheckError || (active.cleanCheck && Object.keys(active.cleanCheck).length) ? " verification-warning" : " verification-clean")}><ShieldCheck size={14} /> {active.cleanCheckError ? "The clean copy is ready, but automatic metadata verification was unavailable. Check the downloaded file with another metadata reader before sharing sensitive images." : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Verification detected remaining privacy-sensitive fields: " + Object.keys(active.cleanCheck).slice(0, 6).join(", ") + ". Review the exported file before sharing." : "0 Privacy Risks Found — no common sensitive metadata was detected in the clean copy. This parser-based check is not a forensic guarantee."}</p>}<p className="small-disclaimer">A fresh image copy is created. JPEG and WebP are re-encoded at high quality; a small quality or file-size difference may occur.</p>
           </div></div>}
         </div>
       </div></section>}

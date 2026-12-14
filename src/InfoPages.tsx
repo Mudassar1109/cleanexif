@@ -66,6 +66,15 @@ const workingTools = [
     steps: ["Choose Images or Video and select From / To formats", "Add a supported file and set quality where available", "Convert and download a separate output copy"],
   },
   {
+    name: "Image Resizer",
+    href: "/image-resizer",
+    formats: "Browser-readable image formats · WebP · JPEG · PNG",
+    icon: Minimize2,
+    intro: "Set custom pixel dimensions, preserve image proportions and export a resized copy in your browser.",
+    features: ["Enter width and height in pixels", "Keep aspect ratio to avoid stretching", "Resize batches and download results individually or as a ZIP"],
+    steps: ["Select one or more images", "Set output dimensions and format", "Preview and download resized copies"],
+  },
+  {
     name: "Image Size Reducer",
     href: "/image-size-reducer",
     formats: "JPG · PNG · WebP · AVIF · browser-supported images",
@@ -80,10 +89,10 @@ const FAQ_GROUPS = [
   {
     title: "Getting started",
     items: [
-      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer."],
-      ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
-      ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own separate daily counter."],
-      ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image compression count each successfully processed image. Failed operations do not consume a credit."],
+      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven core tools—Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer—plus a dedicated Image Resizer."],
+      ["Do I need an account?", "You can process up to 5 images per day as a guest without signing up. A free account raises the daily allowance to 15 images per tool. Guest usage is stored locally in your browser; clearing browser storage can reset that local counter."],
+      ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool category has its own daily counter. Image Resizer and Image Size Reducer share the Image Optimization allowance."],
+      ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image optimization count each successfully processed image. Image resizing and file-size reduction share the Image Optimization allowance. Failed operations do not consume a credit."],
       ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
       ["Where can I see my limits and usage?", "The relevant tool page shows its daily allowance, while your Account page displays the separate usage counters. The Plans page lists each plan's image, video and batch limits."]
     ]
@@ -92,7 +101,8 @@ const FAQ_GROUPS = [
     title: "Image Metadata Cleaner",
     items: [
       ["Which files can the Metadata Cleaner process?", "The cleaner accepts JPEG / JPG, PNG and WebP images. Other formats are not accepted by this tool."],
-      ["What does cleaning do?", "CleanExif creates a fresh image copy by decoding and re-encoding the supported image, then checks the exported copy for readable metadata. This is not a forensic guarantee that every possible hidden data structure has been removed."],
+      ["What does cleaning do?", "CleanExif decodes and freshly re-encodes supported images to strip standard EXIF, GPS, IPTC and XMP metadata, then checks the exported copy for readable fields. Rare proprietary vendor-specific binary chunks may not be exposed consistently by browser parsers, so this is not a forensic sanitization guarantee."],
+      ["Does a clean scan prove that every hidden field is gone?", "No parser can promise that every proprietary binary block in every image format has been identified. CleanExif freshly re-encodes supported images to strip standard EXIF, GPS, IPTC and XMP metadata, then checks for readable fields. Rare vendor-specific binary chunks may not be consistently exposed by browser parsers; independently inspect sensitive exports before sharing."],
       ["Can I clean multiple images together?", "Yes. Add multiple supported images within your plan's per-file, image-count and combined batch-size limits. The cleaned images are bundled into a ZIP download."]
     ]
   },
@@ -128,6 +138,14 @@ const FAQ_GROUPS = [
       ["Which EXIF fields can I edit?", "You can edit Description, Artist / Author, Copyright and Date & Time. The date must use YYYY:MM:DD HH:MM:SS format."],
       ["Can I remove GPS while editing?", "Yes. The editor includes an optional setting to remove GPS tags when saving the edited JPEG."],
       ["Will my original JPEG be changed?", "No. The editor creates a separate edited JPEG for download. Your original file is not overwritten."]
+    ]
+  },
+  {
+    title: "Image Resizer",
+    items: [
+      ["Can I set exact image dimensions?", "Yes. Enter a width and height in pixels. Keep aspect ratio enabled to fit the image proportionally within those dimensions without stretching."],
+      ["Which output formats are supported?", "Choose WebP, JPEG or PNG. JPEG uses a white background where the source image has transparency; PNG keeps transparency."],
+      ["Does Image Resizer use separate credits?", "Image Resizer and Image Size Reducer share the Image Optimization daily credit allowance. Each successfully exported image uses one optimization credit."]
     ]
   },
   {
@@ -181,7 +199,7 @@ function HowItWorksPage() {
     </section>
     <section className="info-section info-section-tinted">
       <div className="container">
-        <div className="info-section-heading"><span className="eyebrow">CHOOSE YOUR TOOL</span><h2>Seven tools, seven clear jobs</h2><p>Open the tool that matches what you want to do.</p></div>
+        <div className="info-section-heading"><span className="eyebrow">CHOOSE YOUR TOOL</span><h2>Eight tools, eight clear jobs</h2><p>Open the tool that matches what you want to do.</p></div>
         <div className="info-tool-grid">{workingTools.map(tool=>{const Icon=tool.icon;return <article className="info-tool-card" key={tool.name}>
           <div className="info-tool-card-top"><span><Icon size={19}/></span><small>{tool.formats}</small></div>
           <h3>{tool.name}</h3><p>{tool.intro}</p>
@@ -191,7 +209,7 @@ function HowItWorksPage() {
       </div>
     </section>
     <section className="info-section container">
-      <div className="info-callout"><div><span className="eyebrow">PLAN-AWARE USAGE</span><h2>Know your limits before processing</h2><p>Each working tool has its own daily credit balance. Supported file types, maximum file sizes and batch limits depend on the selected plan and are shown on the relevant tool page.</p></div><a className="button button-primary" href="/plans">Compare plans <ArrowRight size={16}/></a></div>
+      <div className="info-callout"><div><span className="eyebrow">PLAN-AWARE USAGE</span><h2>Know your limits before processing</h2><p>Each tool category has its own daily credit balance. Image Resizer and Image Size Reducer share the Image Optimization allowance. Supported file types, maximum file sizes and batch limits depend on the selected plan and are shown on the relevant tool page.</p></div><a className="button button-primary" href="/plans">Compare plans <ArrowRight size={16}/></a></div>
     </section>
   </PageShell>;
 }
@@ -231,7 +249,7 @@ function FaqPage() {
   })).filter(group=>group.items.length>0),[query]);
   const total=FAQ_GROUPS.reduce((sum,group)=>sum+group.items.length,0);
   return <PageShell>
-    <PageHero eyebrow="CLEANEXIF HELP CENTRE" title="Frequently asked questions" lead="Answers about all seven working tools, supported formats, daily credits, account limits and privacy."/>
+    <PageHero eyebrow="CLEANEXIF HELP CENTRE" title="Frequently asked questions" lead="Answers about all eight working tools, supported formats, daily credits, account limits and privacy."/>
     <section className="info-section container info-faq-section">
       <div className="info-faq-search"><Search size={18}/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search questions about tools, formats, credits or privacy" aria-label="Search FAQs"/>{search&&<button type="button" onClick={()=>setSearch("")}>Clear</button>}</div>
       <p className="info-faq-count">Showing {filtered.reduce((sum,group)=>sum+group.items.length,0)} of {total} questions</p>

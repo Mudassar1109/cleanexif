@@ -129,7 +129,8 @@ test("Image Size Reducer shows the signed-in user's live daily usage, remaining 
   assert.match(page, /role="progressbar"/);
   assert.match(page, /aria-valuenow=\{dailyUsage\.used\}/);
   assert.match(page, /Resets in \{resetCountdown\}/);
-  assert.match(page, /Sign in to view your daily credit usage/);
+  assert.match(page, /Guest allowance · no account needed/);
+  assert.match(page, /daily credits on the/);
   assert.match(page, /href="\/plans" className="size-reducer-usage-plans"/);
   assert.match(css, /\.size-reducer-usage-track > span/);
   assert.match(css, /transition: width \.35s ease/);

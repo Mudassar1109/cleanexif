@@ -7,7 +7,8 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 test("paid plan buttons open the dedicated payment checkout", async () => {
   const plans = await read("../src/PlansPage.tsx");
   assert.match(plans, /window\.location\.assign\("\/payment\?plan="/);
-  assert.match(plans, /Choose bank & pay/);
+  assert.match(plans, /Upgrade to Pro →/);
+  assert.match(plans, /Get Business →/);
   assert.doesNotMatch(plans, /Upgrade via WhatsApp/);
 });
 

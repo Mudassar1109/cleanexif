@@ -1,11 +1,44 @@
+import { useState } from "react";
 import HomepagePricing from "./HomepagePricing";
 import "./homepage-pricing.css";
 import {
   ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
-  Image as ImageIcon, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Video, Zap
+  Image as ImageIcon, LockKeyhole, MapPin, Minimize2, Repeat2,
+  ScanSearch, ShieldCheck, Video, WandSparkles, Zap
 } from "lucide-react";
 
+
+const workflowGroups = [
+  { id: "deep-clean", label: "Deep Clean", description: "Create a fresh image copy with common EXIF and GPS details removed.", tools: [
+    { name: "Metadata Cleaner", detail: "Remove common EXIF, IPTC and XMP fields", href: "/metadata-cleaner", Icon: ShieldCheck },
+    { name: "GPS Location Remover", detail: "Remove readable location tags", href: "/gps-remover", Icon: MapPin }
+  ]},
+  { id: "inspect-edit", label: "Inspect & Edit EXIF", description: "Understand what a photo contains and edit supported JPEG fields.", tools: [
+    { name: "Privacy Scanner", detail: "Inspect GPS, camera, date and author fields", href: "/privacy-scanner", Icon: ScanSearch },
+    { name: "EXIF Metadata Editor", detail: "Edit supported JPEG metadata tags", href: "/metadata-editor", Icon: Fingerprint }
+  ]},
+  { id: "optimize", label: "Compress, Convert & Watermark", description: "Prepare smaller, resized, converted and branded image copies.", tools: [
+    { name: "Image Size Reducer", detail: "Reduce file size to a KB or MB target", href: "/image-size-reducer", Icon: Minimize2 },
+    { name: "Image & Video Converter", detail: "Convert formats supported by your browser", href: "/converter", Icon: Repeat2 },
+    { name: "Watermark Maker", detail: "Add repeating text branding", href: "/watermark", Icon: WandSparkles },
+    { name: "Image Resizer", detail: "Set custom image dimensions", href: "/image-resizer", Icon: ImageIcon }
+  ]}
+];
+
+function UnifiedWorkflowTabs(){
+  const [activeId,setActiveId]=useState("deep-clean");
+  const active=workflowGroups.find(group=>group.id===activeId)??workflowGroups[0];
+  return <section className="ce-home-workspace container" aria-labelledby="ce-home-workspace-title">
+    <div className="ce-home-workspace-heading"><span className="eyebrow">ONE PRIVATE WORKSPACE</span><h2 id="ce-home-workspace-title">Choose what you need to do.</h2><p>Seven core tools are grouped into three clear workflows. Image Resizer is available as an additional optimization tool.</p></div>
+    <div className="ce-home-workspace-tabs" role="tablist" aria-label="Image workflow">
+      {workflowGroups.map(group=><button key={group.id} type="button" role="tab" aria-selected={activeId===group.id} aria-controls={"ce-workflow-panel-"+group.id} className={activeId===group.id?"is-active":""} onClick={()=>setActiveId(group.id)}>{group.label}</button>)}
+    </div>
+    <div className="ce-home-workspace-panel" id={"ce-workflow-panel-"+active.id} role="tabpanel">
+      <p>{active.description}</p>
+      <div className="ce-home-workspace-tools">{active.tools.map(tool=><a key={tool.href} href={tool.href} className="ce-home-workspace-tool"><span className="ce-home-workspace-tool-icon"><tool.Icon size={20}/></span><span><b>{tool.name}</b><small>{tool.detail}</small></span><ArrowRight size={17}/></a>)}</div>
+    </div>
+  </section>;
+}
 
 function ToolGuideBanner(){
   const icons=[Eye,ImageIcon,MapPin,ScanSearch,Fingerprint,Video,Minimize2];
@@ -97,8 +130,8 @@ function FeaturedTools(){
     <div className="container">
       <div className="ce-premium-section-heading">
         <span className="eyebrow">FEATURED WORKFLOWS</span>
-        <h2>Three tools for everyday image tasks.</h2>
-        <p>A closer look at the workflows CleanExif is built around.</p>
+        <h2>Seven tools. Three clear workflows.</h2>
+        <p>Explore the seven core tools grouped into three simple workflows, plus the dedicated Image Resizer page.</p>
       </div>
       <div className="ce-featured-tools-list">
         {featured.map(item=><article className={"ce-feature-row"+(item.reverse?" is-reversed":"")} key={item.id}>
@@ -125,11 +158,9 @@ function ReviewPreview(){
         <h2>Simple tools. Clear privacy controls.</h2>
         <p>CleanExif is being shaped around practical workflows, transparent limits and processing that stays in your browser.</p>
       </div>
-      <div className="ce-review-score-card">
-        <div className="ce-review-score">4.8<span>/5</span></div>
-        <div className="ce-review-stars" aria-label="Illustrative 4.8 out of 5 star rating">★★★★★</div>
-        <b>Review score display</b>
-        <small>Illustrative design preview only. Replace with verified customer feedback before presenting this as a live rating.</small>
+      <div className="ce-review-score-card ce-trust-proof-card">
+        <div className="ce-trust-proof-grid"><span><ShieldCheck size={19}/><b>100%</b><small>Client-side processing</small></span><span><LockKeyhole size={19}/><b>Zero</b><small>Media uploads to CleanExif</small></span><span><Zap size={19}/><b>Instant</b><small>Browser re-encoding</small></span></div>
+        <p>Selected media stays on your device during supported processing. Account and plan checks are handled separately.</p>
       </div>
     </div>
   </section>;
@@ -138,9 +169,9 @@ function ReviewPreview(){
 const faqs=[
   ["Are my images or videos uploaded to CleanExif?","No. Selected media is processed locally in your browser and is not uploaded to CleanExif application servers for processing. Account and plan checks are handled separately."],
   ["Which file formats are supported?","Support depends on the tool. Metadata Cleaner accepts JPEG, PNG and WebP; EXIF Editor supports JPEG only; converter outputs depend on the enabled format and your browser. See the full tool guide for details."],
-  ["Does a clean scan prove that every hidden field is gone?","No. CleanExif reports metadata fields readable by its parser. File formats and proprietary metadata vary, so a scan or clean-copy check is not a forensic guarantee."],
+  ["Does a clean scan prove that every hidden field is gone?","CleanExif creates a fresh browser-re-encoded copy designed to strip standard EXIF, GPS, IPTC and XMP metadata. Some formats can contain rare proprietary vendor-specific binary chunks that are not consistently exposed by browser parsers. For highly sensitive files, independently inspect the exported copy before sharing."],
   ["Will CleanExif change my original file?","No. The tools create a separate output copy for download. Your selected original file is not overwritten."],
-  ["Do I need an account to use the tools?","Sign-in is required for actions that use daily credits. Available credits, file sizes and batch limits depend on your plan and are shown on the tool and Plans pages."]
+  ["Do I need an account to use the tools?","You can start with a small guest allowance without creating an account. A free account provides a higher daily allowance and keeps your usage and plan details available across sessions."]
 ];
 
 function HomeFaq(){
@@ -164,6 +195,7 @@ function HomeFaq(){
 
 export default function HomeShowcase(){
   return <>
+    <UnifiedWorkflowTabs/>
     <ToolGuideBanner/>
     <FeaturedTools/>
     <HomepagePricing/>

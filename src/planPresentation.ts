@@ -2,6 +2,7 @@ export type PlanPresentationInput = {
   code: string;
   name: string;
   price_monthly: number;
+  price_annual?: number | null;
   daily_images_limit: number;
   watermark_images_per_batch: number;
   watermark_total_mb: number;
@@ -38,6 +39,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
   const code = String(plan.code || "").toLowerCase();
   const title = plan.name || (code ? code[0].toUpperCase() + code.slice(1) : "Plan");
   const dailyLimit = Number(plan.daily_images_limit ?? 0);
+  const dailyLimitLabel = String(dailyLimit);
   const videoLimitMB = Number(plan.max_video_file_mb ?? (code === "business" ? 1024 : code === "pro" ? 500 : 100));
   const imageLimit = sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb);
   const batchImages = Number(plan.watermark_images_per_batch ?? 0);
@@ -48,6 +50,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     code,
     title,
     price: "$" + priceValue.toFixed(2),
+    annualPrice: plan.price_annual == null ? null : "$" + Number(plan.price_annual).toFixed(2),
     pricePeriod: code === "free" ? " forever" : "/ month",
     dailyCredits: dailyLimit,
     imageLimit,
@@ -59,15 +62,15 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     cornerBadge: code === "free" ? "FREE FOREVER" : code === "pro" ? "BEST VALUE" : "VIP · HIGHER CAPACITY",
     featureHighlight:
       code === "free"
-        ? "Start free · No payment required"
+        ? "15 images/day per tool · 3-image batches · 15 MB files"
         : code === "pro"
-          ? "A balanced plan for regular creators"
-          : "Maximum daily credits and larger files",
+          ? "200 images/day per tool · 100-image batches · 100 MB files"
+          : "500 images/day per tool · 500-image batches · 250 MB files",
     bullets: [
-      `${dailyLimit} daily credits for each working tool`,
+      `${dailyLimitLabel} daily images for each working tool`,
       `Images up to ${imageLimit} per file`,
-      `Videos up to ${sizeLabel(videoLimitMB)} per file`,
-      `${batchImages} images per cleaner / watermark batch`,
+      `Full access to available CleanExif tools`,
+      `Up to ${batchImages} images per batch on supported batch tools`,
       `${batchTotal} combined batch size`,
       "Private processing in your browser",
     ],

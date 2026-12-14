@@ -21,36 +21,71 @@ export type PlanLimits = {
 };
 
 const FREE: PlanLimits = {
-  code: "free",
-  name: "Free",
-  maxImages: 10,
-  totalMB: 100,
-  maxFileMB: 25,
-  maxImageFileMB: 25,
-  maxVideoFileMB: 100,
-  dailyImages: 10,
-  expiresAt: null,
+  code: "free", name: "Free", maxImages: 3, totalMB: 45,
+  maxFileMB: 15, maxImageFileMB: 15, maxVideoFileMB: 15,
+  dailyImages: 15, expiresAt: null,
 };
 
+const GUEST: PlanLimits = {
+  code: "guest", name: "Guest", maxImages: 3, totalMB: 45,
+  maxFileMB: 15, maxImageFileMB: 15, maxVideoFileMB: 15,
+  dailyImages: 5, expiresAt: null,
+};
+
+const GUEST_USAGE_KEY = "cleanexif_guest_daily_usage_v1";
+let volatileGuestUsed = 0;
+export type GuestUpgradeReason = "daily-limit" | "batch-limit";
+export function requestGuestUpgrade(reason: GuestUpgradeReason) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("cleanexif:guest-upgrade", { detail: { reason } }));
+}
+export function checkGuestBatchLimit(email: string | null, incomingCount: number, existingCount = 0): boolean {
+  if (!email && existingCount + incomingCount > 3) {
+    requestGuestUpgrade("batch-limit");
+    return false;
+  }
+  return true;
+}
+function pakistanDay(date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+function guestUsage(): DailyUsage {
+  const today = pakistanDay();
+  try {
+    const saved = JSON.parse(localStorage.getItem(GUEST_USAGE_KEY) || "{}") as { day?: string; used?: number };
+    const used = saved.day === today ? Math.max(0, Number(saved.used) || 0) : 0;
+    volatileGuestUsed = used;
+    const nextMidnight = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }));
+    nextMidnight.setHours(24, 0, 0, 0);
+    const offset = new Date().getTime() - new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" })).getTime();
+    return { used, limit: 5, remaining: Math.max(0, 5 - used), resetsAt: new Date(nextMidnight.getTime() + offset).toISOString() };
+  } catch {
+    return { used: volatileGuestUsed, limit: 5, remaining: Math.max(0, 5 - volatileGuestUsed), resetsAt: new Date(Date.now() + 86400000).toISOString() };
+  }
+}
+function saveGuestUsage(used: number): DailyUsage {
+  volatileGuestUsed = used;
+  try { localStorage.setItem(GUEST_USAGE_KEY, JSON.stringify({ day: pakistanDay(), used })); } catch { /* Keep this tab session usable if storage is blocked. */ }
+  return guestUsage();
+}
+
 const PLAN_LIMIT_DEFAULTS: Record<string, Omit<PlanLimits, "expiresAt" | "code" | "name" | "dailyImages"> & { dailyImages:number }> = {
-  free: { maxImages:10,totalMB:100,maxFileMB:25,maxImageFileMB:25,maxVideoFileMB:100,dailyImages:10 },
-  pro: { maxImages:50,totalMB:500,maxFileMB:50,maxImageFileMB:50,maxVideoFileMB:500,dailyImages:50 },
-  business: { maxImages:100,totalMB:1000,maxFileMB:100,maxImageFileMB:100,maxVideoFileMB:1024,dailyImages:200 },
+  free: { maxImages:3,totalMB:45,maxFileMB:15,maxImageFileMB:15,maxVideoFileMB:15,dailyImages:15 },
+  pro: { maxImages:100,totalMB:1000,maxFileMB:100,maxImageFileMB:100,maxVideoFileMB:100,dailyImages:200 },
+  business: { maxImages:500,totalMB:5000,maxFileMB:250,maxImageFileMB:250,maxVideoFileMB:250,dailyImages:500 },
 };
 
 function mapAccessLimits(row:any):PlanLimits {
   const code=String(row.plan_code||"free");
   const fallback=PLAN_LIMIT_DEFAULTS[code]??PLAN_LIMIT_DEFAULTS.free;
-  const mediaColumnsReady=row.max_image_file_mb!=null&&row.max_video_file_mb!=null;
   return {
     code,
     name:String(row.plan_name||"Free"),
-    maxImages:mediaColumnsReady?Number(row.watermark_images_per_batch??fallback.maxImages):fallback.maxImages,
-    totalMB:mediaColumnsReady?Number(row.watermark_total_mb??fallback.totalMB):fallback.totalMB,
-    maxFileMB:Number(row.max_file_mb??fallback.maxFileMB),
-    maxImageFileMB:Number(row.max_image_file_mb??row.max_file_mb??fallback.maxImageFileMB),
-    maxVideoFileMB:Number(row.max_video_file_mb??fallback.maxVideoFileMB),
-    dailyImages:Number(row.daily_images_limit??fallback.dailyImages),
+    maxImages:fallback.maxImages,
+    totalMB:fallback.totalMB,
+    maxFileMB:fallback.maxFileMB,
+    maxImageFileMB:fallback.maxImageFileMB,
+    maxVideoFileMB:fallback.maxVideoFileMB,
+    dailyImages:fallback.dailyImages,
     expiresAt:row.expires_at??null,
   };
 }
@@ -70,6 +105,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
 
   const refresh = useCallback(async () => {
     if (!cleanexifSupabase) {
+      setLimits(GUEST);
+      setDailyUsage(guestUsage());
       setLoading(false);
       return;
     }
@@ -79,8 +116,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
       setEmail(user?.email ?? null);
       setEmailVerified(Boolean(user?.email_confirmed_at || user?.confirmed_at));
       if (!session) {
-        setLimits(FREE);
-        setDailyUsage(null);
+        setLimits(GUEST);
+        setDailyUsage(guestUsage());
         setLoading(false);
         return;
       }
@@ -115,6 +152,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
 
   useEffect(() => {
     if (!cleanexifSupabase) {
+      setLimits(GUEST);
+      setDailyUsage(guestUsage());
       setLoading(false);
       return;
     }
@@ -157,9 +196,20 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
   const isLocked = trackUsage && !!dailyUsage && dailyUsage.remaining <= 0;
 
   const consumeImage = async () => {
-    if (!cleanexifSupabase) throw new Error("Daily usage service is unavailable. Please try again later.");
     if (!trackUsage) throw new Error("Daily usage tracking is not enabled for this tool.");
-    if (isLocked) throw new Error("Daily limit reached. Your next allowance starts in " + resetCountdown + ".");
+    if (!email) {
+      const current = guestUsage();
+      if (current.remaining <= 0) { requestGuestUpgrade("daily-limit"); throw new Error("Guest daily limit reached (5 images). Create a free account for 15 images per day."); }
+      const nextUsage = saveGuestUsage(current.used + 1);
+      setDailyUsage(nextUsage);
+      if (nextUsage.remaining === 0) requestGuestUpgrade("daily-limit");
+      return { allowed: true, used_count: current.used + 1, daily_limit: 5, remaining: nextUsage.remaining, resets_at: current.resetsAt };
+    }
+    if (!cleanexifSupabase) throw new Error("Daily usage service is unavailable. Please try again later.");
+    if (isLocked) {
+      if (!email) requestGuestUpgrade("daily-limit");
+      throw new Error("Daily limit reached. Your next allowance starts in " + resetCountdown + ".");
+    }
     const { data, error } = await cleanexifSupabase.rpc("cleanexif_consume_daily_image", { p_tool: tool });
     if (error) throw new Error(error.message || "Could not verify your daily allowance. Please sign in and try again.");
     const row = Array.isArray(data) ? data[0] : null;
@@ -173,8 +223,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
   };
 
   return {
-    limits: effectiveLimits, email, emailVerified, loading,
-    isPaid: effectiveLimits.code !== "free", dailyUsage, consumeImage, refresh,
+    limits: email ? effectiveLimits : GUEST, email, emailVerified, loading,
+    isPaid: effectiveLimits.code === "pro" || effectiveLimits.code === "business", dailyUsage, consumeImage, refresh,
     isLocked, resetCountdown, isPlanExpired, expiryCountdown,
   };
 }

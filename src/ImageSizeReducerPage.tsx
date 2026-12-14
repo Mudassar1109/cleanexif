@@ -7,7 +7,7 @@ import {
 import JSZip from "jszip";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import ToolPageDetails from "./ToolPageDetails";
-import { usePlanAccess } from "./planAccess";
+import { checkGuestBatchLimit, usePlanAccess } from "./planAccess";
 import "./image-size-reducer.css";
 import "./mobile-first.css";
 
@@ -249,6 +249,7 @@ export default function ImageSizeReducerPage() {
   function addFiles(fileList: FileList | File[]) {
     const incoming = Array.from(fileList);
     if (!incoming.length) return;
+    if (!checkGuestBatchLimit(email, incoming.length, items.length)) return;
     const remainingSlots = Math.max(0, maxBatchImages - items.length);
     if (!remainingSlots) {
       showNotice("Your " + limits.name + " plan allows up to " + maxBatchImages + " images in one batch.", "error");
@@ -317,10 +318,7 @@ export default function ImageSizeReducerPage() {
   }
 
   async function reduceImages() {
-    if (!email) {
-      showNotice("Sign in to use your separate Image Size Reducer daily credits.", "error");
-      return;
-    }
+    
     if (planLoading) return;
     if (!pendingItems.length) {
       showNotice("Add at least one image that still needs compression.", "info");
@@ -443,7 +441,7 @@ export default function ImageSizeReducerPage() {
               <span>Resets in {resetCountdown}</span>
             </div>
           </> : <div className="size-reducer-usage-unavailable">
-            <b>{email ? "Daily usage is temporarily unavailable" : "Sign in to view your daily credit usage"}</b>
+            <b>{email ? "Daily usage is temporarily unavailable" : "Guest allowance · no account needed"}</b>
             <span>{email ? "Refresh the page to check your latest balance." : limits.dailyImages + " daily credits on the " + limits.name + " plan."}</span>
           </div>}
         </div>
@@ -536,10 +534,10 @@ export default function ImageSizeReducerPage() {
 
           <div className="size-reducer-plan-cap"><div><LockKeyhole size={16}/><b>Current plan · {limits.name}</b></div><strong>Up to {maxFileMB} MB <small>per image</small></strong><span>{maxBatchImages} images per batch</span></div>
 
-          <button type="button" className="button button-primary size-reducer-action" onClick={() => void reduceImages()} disabled={busy || planLoading || !items.length || !email || !pendingItems.length}>
-            <Minimize2 size={17}/>{busy ? "Compressing…" : !email ? "Sign in to reduce size" : isLocked && creditRequiredCount > 0 ? "Daily credits used" : "Reduce image size"}
+          <button type="button" className="button button-primary size-reducer-action" onClick={() => void reduceImages()} disabled={busy || planLoading || !items.length || !pendingItems.length}>
+            <Minimize2 size={17}/>{busy ? "Compressing…" : isLocked && creditRequiredCount > 0 ? "Daily credits used" : "Reduce image size"}
           </button>
-          {!email && <a className="size-reducer-signin" href="/login">Sign in to use this tool <ArrowRight size={14}/></a>}
+          {!email && dailyUsage?.remaining === 0 && <a className="size-reducer-signin" href="/plans">Guest limit reached · Create a free account <ArrowRight size={14}/></a>}
           {isLocked && creditRequiredCount > 0 && <small className="size-reducer-locked">Your credits reset in {resetCountdown}.</small>}
           {completedItems.length > 1 && <button type="button" className="button button-outline size-reducer-download-all" onClick={() => void downloadAll()}><Download size={16}/> Download all as ZIP</button>}
         </aside>
