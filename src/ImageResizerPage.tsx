@@ -21,7 +21,7 @@ function loadDimensions(file: File): Promise<{ url: string; width: number; heigh
 }
 
 export default function ImageResizerPage() {
-  const { limits, email, loading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("compressor");
+  const { limits, email, loading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("resizer");
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ResizeItem[]>([]);
   const [width, setWidth] = useState("1200");
