@@ -14,7 +14,6 @@ import "./reference-ui.css";
 import "./tool-pages-theme.css";
 import "./premium-home.css";
 
-const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode><App /></React.StrictMode>
