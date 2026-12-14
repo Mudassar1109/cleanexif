@@ -1,6 +1,7 @@
 -- CleanExif free guest and paid plan limits/pricing.
 -- Guest usage is device-local (localStorage); signed-in free usage remains server-authoritative.
 -- Existing daily usage rows are preserved.
+-- Keep database prices aligned with the canonical pricing shown in the application.
 
 alter table public.cleanexif_plans
   add column if not exists price_annual numeric(10,2)
@@ -46,12 +47,12 @@ set
   end,
   price_monthly = case code
     when 'free' then 0
-    when 'pro' then 7
-    when 'business' then 19
+    when 'pro' then 4.99
+    when 'business' then 12.99
     else price_monthly
   end,
   price_annual = case code
-    when 'pro' then 59
+    when 'pro' then 41.99
     else null
   end,
   description = case code
