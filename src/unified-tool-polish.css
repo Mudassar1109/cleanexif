@@ -274,7 +274,6 @@
  .ce-inspector-preview img { max-height:42vh; }
 }
 @media (max-width:640px) {
- .ce-morph-hero.is-workspace-active { display:none; }
  .ce-inspector-toolbar { align-items:flex-start; }
  .ce-workspace-actions { width:100%; }
  .ce-workspace-actions .button { flex:1 1 auto; }
