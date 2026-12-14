@@ -94,7 +94,7 @@ function mapAccessLimits(row:any):PlanLimits {
 }
 
 type DailyUsage = { used: number; limit: number; remaining: number; resetsAt: string };
-export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter" | "compressor";
+export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter" | "compressor" | "resizer";
 type PlanAccessOptions = { trackUsage?: boolean; pollInterval?: number | false; liveCountdown?: boolean };
 
 export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAccessOptions = {}) {
