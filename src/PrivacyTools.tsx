@@ -107,7 +107,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  const setMessage=(message:string,type:"info"|"success"|"error"="info")=>{setNotice(message);setNoticeType(type);};
  const inspect=async(next:File)=>{
   if(mode==="scanner"){
-   if(!email){setMessage("Please sign in from Account to scan images. Your selected image will remain in this tab.","error");return;}
+   
    if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
    if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   }
@@ -160,7 +160,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  };
  const removeMetadata=async()=>{
   if(!file)return;
-  if(!email){setMessage("Please sign in from Account before removing metadata. Your selected image will remain in this tab.","error");return;}
+  
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   setBusy(true);setMessage("Removing embedded image metadata and verifying the exported copy…");
@@ -192,7 +192,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  };
  const saveEdited=async()=>{
   if(!file)return;
-  if(!email){setMessage("Please sign in from Account before editing and exporting. Your selected image will remain in this tab.","error");return;}
+  
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   if(!validExifDate(dateTime)){setMessage("Date & time must use YYYY:MM:DD HH:MM:SS and be a valid date.", "error");return;}
@@ -249,7 +249,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
    </div>
    <section className="privacy-tool-card">
     <div className={"daily-quota-card"+(isLocked?" is-locked":"")} role="status" aria-live="polite">
-     <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Sign in to view your allowance":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
+     <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Guest allowance · no account needed":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
      <div className="daily-quota-track"><span style={{width:(dailyUsage?Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100):0)+"%"}}/></div>
      <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 10 · Pro 50 · Business 200 images per day"}</small>
      <a href="/plans">{isLocked?"Upgrade your plan":"View plans"}</a>
@@ -302,7 +302,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
         </div>
         <h2><MapPin size={19}/> Location metadata</h2>
         {gps.length?gps.map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b><em className="risk-high">Location</em></div>):<div className="privacy-tool-empty"><CheckCircle2 size={20}/><b>No readable GPS fields found</b><span>You can still re-encode the image to remove common embedded metadata.</span></div>}
-        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void removeMetadata()} disabled={busy||planLoading||isLocked}><ShieldCheck size={16}/> {busy?"Processing…":isLocked?"Daily limit reached":!email?"Sign in to export":"Remove GPS / metadata & export"}</button>
+        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void removeMetadata()} disabled={busy||planLoading||isLocked}><ShieldCheck size={16}/> {busy?"Processing…":isLocked?"Daily limit reached":"Export locally":"Remove GPS / metadata & export"}</button>
        </div>}
        {mode==="editor"&&<div className="privacy-tool-results">
         <h2><Fingerprint size={19}/> Editable JPEG fields</h2>
