@@ -797,7 +797,7 @@ strong, b,
 .ce-metadata-accordion[open] summary::after { content:"−"; }
 .ce-metadata-accordion .metadata-table { padding:0 16px 12px; }
 .ce-metadata-summary { border-radius:12px; padding:13px 15px; background:#f0f5fb; color:#213d62; }
-.ce-whatsapp-support { position:fixed; right:24px; bottom:24px; z-index:40; }
+.whatsapp-support-landmark { position:fixed; right:24px; bottom:24px; z-index:40; }
 .ce-whatsapp-float { right:0; bottom:0; }
 @media (max-width: 900px) {
  .ce-inspector-grid { grid-template-columns:1fr; }
@@ -811,7 +811,7 @@ strong, b,
  .ce-inspector-toolbar { align-items:flex-start; }
  .ce-workspace-actions { width:100%; }
  .ce-workspace-actions .button { flex:1 1 auto; }
- .ce-whatsapp-support { right:16px; bottom:calc(82px + env(safe-area-inset-bottom)); }
+ .whatsapp-support-landmark { right:16px; bottom:calc(82px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
  .ce-morph-hero,.ce-hero-copy,.ce-hero-visual,.ce-hero-features,.ce-morph-workspace { transition:none !important; animation:none !important; }
