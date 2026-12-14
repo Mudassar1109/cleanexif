@@ -143,6 +143,7 @@ export function SiteHeader(){
      <a className="ce-signup-link ce-header-cta" href={email?"/metadata-cleaner#tool":"/signup"}>Get Started <ArrowRight size={16}/></a>
     </div>
    </nav>
+   <button className="ce-mobile-toggle" type="button" aria-label={mobileOpen?"Close navigation":"Open navigation"} aria-expanded={mobileOpen} aria-controls="cleanexif-mobile-menu" onClick={()=>setMobileOpen(value=>!value)}><span>{mobileOpen?<X size={22}/>:<Menu size={22}/>}</span></button>
   </div>
  </header>
  <nav className="ce-bottom-nav" aria-label="Mobile navigation">
