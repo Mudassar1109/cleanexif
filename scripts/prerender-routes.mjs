@@ -387,6 +387,7 @@ function renderStaticHomeContent(siteUrl) {
     ["EXIF Metadata Editor", "/metadata-editor", "Edit supported JPEG metadata fields."],
     ["Image & Video Converter", "/converter", "Convert supported media formats locally."],
     ["Image Size Reducer", "/image-size-reducer", "Create smaller image copies."],
+    ["Image Resizer", "/image-resizer", "Set custom image dimensions."],
     ["Watermark Maker", "/watermark", "Add text branding to your photos."]
   ].map(([label, href, description]) =>
     '<a class="ce-fallback-tool-card" href="' + escapeHtml(href) + '"><span aria-hidden="true">↗</span><b>' + escapeHtml(label) + '</b><small>' + escapeHtml(description) + '</small></a>'
@@ -405,8 +406,8 @@ function renderStaticHomeContent(siteUrl) {
     '@media(max-width:700px){.ce-prerender-content{padding:16px}.ce-fallback-top{align-items:flex-start;flex-direction:column;margin-bottom:18px}.ce-fallback-nav{gap:12px}.ce-fallback-hero{padding:22px 18px;border-radius:18px}.ce-fallback-hero p{font-size:14px}.ce-fallback-upload{width:100%}.ce-fallback-tools{padding-top:24px}.ce-fallback-tool-grid{grid-template-columns:minmax(0,1fr);gap:12px}.ce-fallback-tool-card{min-height:78px;display:grid;grid-template-columns:22px minmax(0,1fr);align-content:center;align-items:center;column-gap:10px}.ce-fallback-tool-card>span{grid-row:span 2}.ce-fallback-tool-card small{grid-column:2}}' +
     '</style>' +
     '<header class="ce-fallback-top"><a class="ce-fallback-brand" href="/">CleanExif</a><nav class="ce-fallback-nav" aria-label="Main navigation"><a href="/tools-guide">All tools</a><a href="/plans">Pricing</a><a href="/faq">FAQ</a></nav></header>' +
-    '<section class="ce-fallback-hero"><span class="ce-fallback-kicker">PRIVATE IMAGE WORKSPACE</span><h1>Clean, inspect and optimize images in your browser.</h1><p>Remove common EXIF and GPS metadata, inspect photo details, convert formats, reduce image size and add watermarks. Supported media processing runs locally on your device.</p><a class="ce-fallback-upload" href="/metadata-cleaner#tool">Open the image workspace</a></section>' +
-    '<section class="ce-fallback-tools"><h2>Explore all seven tools</h2><div class="ce-fallback-tool-grid">' + links + '</div><p>Selected media is not uploaded to CleanExif application servers for processing. Account and plan checks are handled separately.</p></section>' +
+    '<section class="ce-fallback-hero"><span class="ce-fallback-kicker">PRIVATE IMAGE WORKSPACE</span><h1>Clean, inspect and optimize images in your browser.</h1><p>Remove common EXIF and GPS metadata, inspect photo details, convert formats, reduce image size and add watermarks. Supported media processing runs locally on your device.</p><a class="ce-fallback-upload" href="/metadata-cleaner#tool">Drop your images here · Choose images</a></section>' +
+    '<section class="ce-fallback-tools"><h2>Explore all eight tools</h2><div class="ce-fallback-tool-grid">' + links + '</div><p>Selected media is not uploaded to CleanExif application servers for processing. Account and plan checks are handled separately.</p></section>' +
     '<p style="max-width:1160px;margin:24px auto 0;font-size:12px;color:#718096">If the interactive workspace does not load, refresh the page or open one of the tools above.</p></main>';
 }
 function renderSitemap(siteUrl = SITE_URL) {

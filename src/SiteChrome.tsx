@@ -83,26 +83,23 @@ export function SiteHeader(){
   : href==="/"
     ? window.location.pathname==="/"
     : window.location.pathname===(href.split("#")[0]||"/");
- const bottomItem=(label:string,href:string,Icon:typeof Home)=>(
-  <a key={href} className={"ce-bottom-nav-item"+(isActive(href)?" is-active":"")} href={href} aria-label={label} aria-current={isActive(href)?"page":undefined}>
-   <span className="ce-bottom-nav-icon"><Icon size={22} strokeWidth={2}/></span>
-   <span className="ce-bottom-nav-label">{label}</span>
-  </a>
- );
  return <>
  <header className="site-header ce-site-header reference-header">
   <div className="container nav-inner ce-nav-inner">
+   <button className="ce-mobile-toggle" type="button" aria-label={mobileOpen?"Close navigation":"Open navigation"} aria-expanded={mobileOpen} aria-controls="cleanexif-mobile-menu" onClick={()=>setMobileOpen(value=>!value)}><span>{mobileOpen?<X size={22}/>:<Menu size={22}/>}</span></button>
    <BrandLockup />
+   <div className="ce-mobile-header-actions">
+    {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-mobile-login-pill" href="/login">Login <ArrowRight size={14}/></a>}
+   </div>
    <nav ref={navRef} id="cleanexif-mobile-menu" className={"ce-nav-links ce-desktop-nav"+(mobileOpen?" ce-nav-open":"")} aria-label="Main navigation" onClick={event=>{if((event.target as HTMLElement).closest("a"))setMobileOpen(false);}}>
     <a className={"ce-main-nav-link"+(isActive("/")?" is-active":"")} href="/">Home</a>
     <div
       className={"ce-categories-wrap"+(categoriesOpen?" is-open":"")}
       onMouseEnter={()=>setCategoriesOpen(true)}
-      onMouseLeave={()=>setCategoriesOpen(false)}
       onFocus={()=>setCategoriesOpen(true)}
       onBlur={(event)=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setCategoriesOpen(false);}}
     >
-     <button className="ce-categories-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-categories-menu" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(true)}>
+     <button className="ce-categories-trigger" type="button" aria-haspopup="true" aria-controls="cleanexif-categories-menu" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(value=>!value)}>
       <span>Categories</span><ChevronDown className="ce-categories-chevron" size={17}/>
      </button>
      {categoriesOpen&&<div className="ce-categories-menu" id="cleanexif-categories-menu" role="region" aria-label="CleanExif tool categories">
@@ -137,19 +134,24 @@ export function SiteHeader(){
        })}
      </div>}
     </div>
-    <a className={"ce-main-nav-link"+(isActive("/plans")?" is-active":"")} href="/pricing">Pricing</a>
+    <a className={"ce-main-nav-link"+(isActive("/pricing")?" is-active":"")} href="/pricing">Pricing</a>
     <a className={"ce-main-nav-link"+(isActive("/how-it-works")?" is-active":"")} href="/how-it-works">How It Works</a>
     <a className={"ce-main-nav-link"+(isActive("/blog")?" is-active":"")} href="/blog">Blog</a>
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
     <div className="ce-mobile-extra-links" aria-label="All CleanExif pages">
-     <a href="/pricing">Pricing</a><a href="/metadata-cleaner">Metadata Cleaner</a><a href="/watermark">Watermark Maker</a><a href="/gps-remover">GPS Remover</a><a href="/metadata-editor">EXIF Editor</a><a href="/privacy-scanner">Privacy Scanner</a><a href="/converter">Image Converter</a><a href="/image-size-reducer">Image Size Reducer</a><a href="/image-resizer">Image Resizer</a><a href="/faq">FAQ & Help</a>
+     <b className="ce-drawer-group-title">Privacy & Metadata</b>
+     <a href="/metadata-cleaner"><Eye size={17}/> Metadata Cleaner</a><a href="/gps-remover"><MapPin size={17}/> GPS Location Remover</a><a href="/privacy-scanner"><ScanSearch size={17}/> Privacy Scanner</a><a href="/metadata-editor"><Fingerprint size={17}/> EXIF Metadata Editor</a>
+     <b className="ce-drawer-group-title">Convert, Optimize & Edit</b>
+     <a href="/watermark"><WandSparkles size={17}/> Watermark Maker</a><a href="/converter"><Video size={17}/> Image & Video Converter</a><a href="/image-size-reducer"><Minimize2 size={17}/> Image Size Reducer</a><a href="/image-resizer"><ImageIcon size={17}/> Image Resizer</a>
+     <b className="ce-drawer-group-title">Main Pages</b>
+     <a href="/"><Home size={17}/> Home</a><a href="/pricing">Pricing</a><a href="/how-it-works">How It Works</a><a href="/blog">Blog</a><a href="/faq">FAQ</a><a href="/tools-guide">Tool Guides & Security</a><a href="/account?tab=help">Support & Help</a>
+     <div className="ce-drawer-bottom-cta">{email?<a href="/plans">Upgrade your plan <ArrowRight size={16}/></a>:<a href="/signup">Create a free account <ArrowRight size={16}/></a>}<a href="/account">Account <ArrowRight size={16}/></a></div>
     </div>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-login-link ce-header-login" href="/login">Login</a>}
-     <a className="ce-signup-link ce-header-cta" href={email?"/metadata-cleaner#tool":"/signup"}>Get Started <ArrowRight size={16}/></a>
+     {email ? <a className="ce-signup-link ce-header-cta" href="/plans">Upgrade <ArrowRight size={16}/></a> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
     </div>
    </nav>
-   <button className="ce-mobile-toggle" type="button" aria-label={mobileOpen?"Close navigation":"Open navigation"} aria-expanded={mobileOpen} aria-controls="cleanexif-mobile-menu" onClick={()=>setMobileOpen(value=>!value)}><span>{mobileOpen?<X size={22}/>:<Menu size={22}/>}</span></button>
   </div>
  </header>
  {guestUpgrade&&<div className="ce-guest-upgrade-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGuestUpgrade(null);}}>
@@ -164,18 +166,6 @@ export function SiteHeader(){
    <small>Original files stay on your device. Creating an account does not upload selected media.</small>
   </section>
  </div>}
- <nav className="ce-bottom-nav" aria-label="Mobile navigation">
-   {bottomItem("Home","/",Home)}
-   {bottomItem("Metadata","/metadata-cleaner",Eye)}
-   {bottomItem("Reducer","/image-size-reducer",Minimize2)}
-   {bottomItem("Converter","/converter",Repeat2)}
-   <div className={"ce-bottom-nav-item ce-bottom-nav-profile"+(isActive("/account")?" is-active":"")}>
-    <span className="ce-bottom-nav-icon ce-bottom-nav-account-icon">
-     <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email} mobileDock/></Suspense>
-    </span>
-    <span className="ce-bottom-nav-label">Profile</span>
-   </div>
- </nav>
  </>;
 }
 

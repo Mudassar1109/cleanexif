@@ -83,22 +83,24 @@ function mapAccessLimits(row:any):PlanLimits {
   return {
     code,
     name:String(row.plan_name||"Free"),
-    maxImages:fallback.maxImages,
-    totalMB:fallback.totalMB,
-    maxFileMB:fallback.maxFileMB,
-    maxImageFileMB:fallback.maxImageFileMB,
-    maxVideoFileMB:fallback.maxVideoFileMB,
-    dailyImages:fallback.dailyImages,
+    maxImages:Number(row.watermark_images_per_batch) > 0 ? Number(row.watermark_images_per_batch) : fallback.maxImages,
+    totalMB:Number(row.watermark_total_mb) > 0 ? Number(row.watermark_total_mb) : fallback.totalMB,
+    maxFileMB:Number(row.max_file_mb) > 0 ? Number(row.max_file_mb) : fallback.maxFileMB,
+    maxImageFileMB:Number(row.max_image_file_mb) > 0 ? Number(row.max_image_file_mb) : fallback.maxImageFileMB,
+    maxVideoFileMB:Number(row.max_video_file_mb) > 0 ? Number(row.max_video_file_mb) : fallback.maxVideoFileMB,
+    dailyImages:Number(row.daily_images_limit) > 0 ? Number(row.daily_images_limit) : fallback.dailyImages,
     expiresAt:row.expires_at??null,
   };
 }
 
 type DailyUsage = { used: number; limit: number; remaining: number; resetsAt: string };
-export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter" | "compressor";
-type PlanAccessOptions = { trackUsage?: boolean };
+export type CleanExifTool = "metadata" | "watermark" | "gps" | "scanner" | "editor" | "converter" | "compressor" | "resizer";
+type PlanAccessOptions = { trackUsage?: boolean; pollInterval?: number | false; liveCountdown?: boolean };
 
 export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAccessOptions = {}) {
   const trackUsage = options.trackUsage !== false;
+  const pollInterval = options.pollInterval === undefined ? (trackUsage ? 60000 : false) : options.pollInterval;
+  const liveCountdown = options.liveCountdown !== false && trackUsage;
   const [limits, setLimits] = useState<PlanLimits>(FREE);
   const [email, setEmail] = useState<string | null>(null);
   const [emailVerified, setEmailVerified] = useState(false);
@@ -137,8 +139,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
           const item = usage.data[0];
           const used = Number(item.used_count) || 0;
           setDailyUsage({
-            used, limit: resolvedLimits.dailyImages,
-            remaining: Math.max(0, resolvedLimits.dailyImages - used), resetsAt: item.resets_at,
+            used, limit: Number(item.daily_limit) > 0 ? Number(item.daily_limit) : resolvedLimits.dailyImages,
+            remaining: Number(item.remaining) >= 0 ? Number(item.remaining) : Math.max(0, resolvedLimits.dailyImages - used), resetsAt: item.resets_at,
           });
         } else setDailyUsage(null);
       } else {
@@ -175,8 +177,8 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     });
     const onFocus = () => void run();
     window.addEventListener("focus", onFocus);
-    const poll = trackUsage ? window.setInterval(() => void run(), 60000) : null;
-    const clock = trackUsage ? window.setInterval(() => setNow(Date.now()), 1000) : null;
+    const poll = pollInterval !== false ? window.setInterval(() => void run(), pollInterval) : null;
+    const clock = liveCountdown ? window.setInterval(() => setNow(Date.now()), 1000) : null;
     return () => {
       alive = false;
       subscription.unsubscribe();
@@ -184,7 +186,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
       if (poll !== null) window.clearInterval(poll);
       if (clock !== null) window.clearInterval(clock);
     };
-  }, [refresh, trackUsage]);
+  }, [refresh, trackUsage, pollInterval, liveCountdown]);
 
   const resetMs = dailyUsage ? Math.max(0, new Date(dailyUsage.resetsAt).getTime() - now) : 0;
   const resetCountdown = Math.floor(resetMs / 3600000) + "h " +
@@ -221,11 +223,11 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (!row) throw new Error("Daily allowance could not be verified. Please try again.");
     const used = Number(row.used_count) || 0;
     setDailyUsage({
-      used, limit: effectiveLimits.dailyImages,
-      remaining: Math.max(0, effectiveLimits.dailyImages - used), resetsAt: row.resets_at,
+      used, limit: Number(row.daily_limit) > 0 ? Number(row.daily_limit) : effectiveLimits.dailyImages,
+      remaining: Number(row.remaining) >= 0 ? Number(row.remaining) : Math.max(0, effectiveLimits.dailyImages - used), resetsAt: row.resets_at,
     });
     if (!row.allowed) throw new Error("Daily limit reached (" + effectiveLimits.dailyImages + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
-    return { ...row, daily_limit: effectiveLimits.dailyImages, remaining: Math.max(0, effectiveLimits.dailyImages - used) };
+    return { ...row, daily_limit: Number(row.daily_limit) > 0 ? Number(row.daily_limit) : effectiveLimits.dailyImages, remaining: Number(row.remaining) >= 0 ? Number(row.remaining) : Math.max(0, effectiveLimits.dailyImages - used) };
   };
 
   return {

@@ -1,9 +1,10 @@
 import { ArrowRight } from "lucide-react";
+import { DAILY_IMAGE_LIMITS } from "./planAccess";
 
 const PLAN_CARDS = [
-  { name: "Free", subtitle: "Get started", tone: "free" },
-  { name: "Pro", subtitle: "More features", tone: "pro" },
-  { name: "Business", subtitle: "Higher daily quotas", tone: "business" },
+  { name: "Free", subtitle: `${DAILY_IMAGE_LIMITS.free} images per tool / day`, tone: "free" },
+  { name: "Pro", subtitle: `${DAILY_IMAGE_LIMITS.pro} images per tool / day`, tone: "pro" },
+  { name: "Business", subtitle: `${DAILY_IMAGE_LIMITS.business} images per tool / day`, tone: "business" },
 ] as const;
 
 export default function HomepagePricing() {
@@ -22,9 +23,6 @@ export default function HomepagePricing() {
         <a className="ce-home-pricing-cta" href="/plans">
           Explore All Plans <ArrowRight size={17} aria-hidden="true" />
         </a>
-        <p className="ce-home-pricing-note">
-          View plan pricing, features and limits on the plans page.
-        </p>
       </div>
     </section>
   );

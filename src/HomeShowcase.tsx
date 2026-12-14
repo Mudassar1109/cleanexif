@@ -29,7 +29,7 @@ function UnifiedWorkflowTabs(){
   const [activeId,setActiveId]=useState("deep-clean");
   const active=workflowGroups.find(group=>group.id===activeId)??workflowGroups[0];
   return <section className="ce-home-workspace container" aria-labelledby="ce-home-workspace-title">
-    <div className="ce-home-workspace-heading"><span className="eyebrow">ONE PRIVATE WORKSPACE</span><h2 id="ce-home-workspace-title">Choose what you need to do.</h2><p>Seven core tools are grouped into three clear workflows. Image Resizer is available as an additional optimization tool.</p></div>
+    <div className="ce-home-workspace-heading"><span className="eyebrow">ONE PRIVATE WORKSPACE</span><h2 id="ce-home-workspace-title">Choose what you need to do.</h2><p>Eight core tools are grouped into three clear workflows.</p></div>
     <div className="ce-home-workspace-tabs" role="tablist" aria-label="Image workflow">
       {workflowGroups.map(group=><button key={group.id} type="button" role="tab" aria-selected={activeId===group.id} aria-controls={"ce-workflow-panel-"+group.id} className={activeId===group.id?"is-active":""} onClick={()=>setActiveId(group.id)}>{group.label}</button>)}
     </div>
@@ -130,8 +130,8 @@ function FeaturedTools(){
     <div className="container">
       <div className="ce-premium-section-heading">
         <span className="eyebrow">FEATURED WORKFLOWS</span>
-        <h2>Seven tools. Three clear workflows.</h2>
-        <p>Explore the seven core tools grouped into three simple workflows, plus the dedicated Image Resizer page.</p>
+        <h2>Eight core tools. Three clear workflows.</h2>
+        <p>Eight core tools are grouped into three clear workflows.</p>
       </div>
       <div className="ce-featured-tools-list">
         {featured.map(item=><article className={"ce-feature-row"+(item.reverse?" is-reversed":"")} key={item.id}>
@@ -160,7 +160,6 @@ function ReviewPreview(){
       </div>
       <div className="ce-review-score-card ce-trust-proof-card">
         <div className="ce-trust-proof-grid"><span><ShieldCheck size={19}/><b>100%</b><small>Client-side processing</small></span><span><LockKeyhole size={19}/><b>Zero</b><small>Media uploads to CleanExif</small></span><span><Zap size={19}/><b>Instant</b><small>Browser re-encoding</small></span></div>
-        <p>Selected media stays on your device during supported processing. Account and plan checks are handled separately.</p>
       </div>
     </div>
   </section>;
@@ -193,9 +192,26 @@ function HomeFaq(){
   </section>;
 }
 
+function MobileToolsGrid(){
+  const tools=[
+    {name:"Metadata Cleaner",desc:"Remove common photo metadata",href:"/metadata-cleaner",Icon:ShieldCheck},
+    {name:"Watermark Maker",desc:"Add repeating brand marks",href:"/watermark",Icon:WandSparkles},
+    {name:"GPS Location Remover",desc:"Remove readable location tags",href:"/gps-remover",Icon:MapPin},
+    {name:"Privacy Scanner",desc:"Review camera and date fields",href:"/privacy-scanner",Icon:ScanSearch},
+    {name:"EXIF Metadata Editor",desc:"Edit supported JPEG fields",href:"/metadata-editor",Icon:Fingerprint},
+    {name:"Image & Video Converter",desc:"Convert supported media formats",href:"/converter",Icon:Repeat2},
+    {name:"Image Size Reducer",desc:"Create smaller image copies",href:"/image-size-reducer",Icon:Minimize2},
+    {name:"Image Resizer",desc:"Set custom pixel dimensions",href:"/image-resizer",Icon:ImageIcon}
+  ];
+  return <section className="ce-mobile-tools-grid container" aria-label="Eight core tools">
+    {tools.map(tool=><a className="ce-mobile-tool-card" href={tool.href} key={tool.href}><span><tool.Icon size={17}/></span><b>{tool.name}</b><small>{tool.desc}</small></a>)}
+  </section>;
+}
+
 export default function HomeShowcase(){
   return <>
     <UnifiedWorkflowTabs/>
+    <MobileToolsGrid/>
     <ToolGuideBanner/>
     <FeaturedTools/>
     <HomepagePricing/>

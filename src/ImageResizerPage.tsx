@@ -21,7 +21,7 @@ function loadDimensions(file: File): Promise<{ url: string; width: number; heigh
 }
 
 export default function ImageResizerPage() {
-  const { limits, email, loading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("compressor");
+  const { limits, email, loading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("resizer");
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ResizeItem[]>([]);
   const [width, setWidth] = useState("1200");
@@ -167,7 +167,7 @@ export default function ImageResizerPage() {
           <div className="ir-plan"><LockKeyhole size={16}/><span>Up to {maxFileMB} MB per image · {maxImages} images per batch · {limits.totalMB} MB total</span></div>
           <button type="button" className="button button-primary ir-action" onClick={() => void resizeImages()} disabled={busy || loading || !items.length}>{busy ? "Resizing…" : isLocked ? "Daily allowance used" : "Resize images"}</button>
           {!email && dailyUsage?.remaining === 0 && <a className="ir-signin" href="/plans">Guest limit reached · Create a free account <ArrowRight size={14}/></a>}
-          {dailyUsage && <div className="ir-usage"><b>{dailyUsage.remaining} / {dailyUsage.limit} optimization credits left</b><small>Shared with Image Size Reducer</small></div>}
+          {dailyUsage && <div className="ir-usage"><b>{dailyUsage.remaining} / {dailyUsage.limit} optimization credits left</b><small>Independent daily credits for Image Resizer</small></div>}
           {isLocked && <small className="ir-error">Allowance resets in {resetCountdown}.</small>}
           {notice && <p className="ir-notice" role="status">{notice}</p>}
           {completed.length > 0 && <button type="button" className="button button-outline ir-action" onClick={() => void downloadZip()}><Download size={16}/> Download resized batch</button>}

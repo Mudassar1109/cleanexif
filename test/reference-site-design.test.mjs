@@ -13,7 +13,8 @@ test("desktop header uses hover categories and keeps all seven original tool rou
   for (const path of toolPaths) assert.ok(chrome.includes('href: "' + path + '"'));
   for (const label of ["Home", "Categories", "Pricing", "How It Works", "Blog", "FAQ", "Login", "Get Started"]) assert.ok(chrome.includes(label));
   assert.ok(chrome.includes('onMouseEnter={()=>setCategoriesOpen(true)}'));
-  assert.ok(chrome.includes('onMouseLeave={()=>setCategoriesOpen(false)}'));
+  assert.ok(chrome.includes('onClick={()=>setCategoriesOpen(value=>!value)}'));
+  assert.doesNotMatch(chrome, /onMouseLeave=\{\(\)=>setCategoriesOpen\(false\)\}/);
   assert.ok(chrome.includes('aria-label="CleanExif tool categories"'));
   assert.ok(chrome.includes('href="/tools-guide"'));
   assert.doesNotMatch(chrome, /More Tools|Browse all seven tools|ce-more-apps/);
@@ -41,7 +42,7 @@ test("shared visual system includes reference navigation, compact tool cards, ac
 
 test("account daily usage includes the Image Size Reducer as a separate tool", async () => {
   const account = await read("../src/AccountPage.tsx");
-  assert.ok(account.includes('usePlanAccess("compressor")'));
+  assert.match(account, /usePlanAccess\("compressor",\s*\{\s*pollInterval:\s*false,\s*liveCountdown:\s*false\s*\}\)/);
   assert.ok(account.includes('label: "Image Size Reducer"'));
   assert.ok(account.includes("compressor.dailyUsage"));
 });
@@ -74,23 +75,18 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
 });
 
 
-test("mobile bottom navigation replaces the slide-out menu with five CleanExif shortcuts", async () => {
+test("mobile header uses a top drawer and does not render a fixed bottom tab bar", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
-  const css = await read("../src/reference-ui.css");
-  for (const path of ['href="/"', 'href="/metadata-cleaner"', 'href="/image-size-reducer"', 'href="/converter"']) assert.ok(chrome.includes(path));
-  for (const label of ["Home", "Metadata", "Reducer", "Converter"]) assert.ok(chrome.includes('"' + label + '"' ));
-  assert.ok(chrome.includes('ce-bottom-nav-label">Profile</span>'));
-  assert.ok(chrome.includes('className="ce-bottom-nav"'));
-  assert.ok(chrome.includes('aria-label="Mobile navigation"'));
-  assert.ok(chrome.indexOf('<nav className="ce-bottom-nav"') > chrome.indexOf("</header>"));
-  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
-  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
-  assert.doesNotMatch(chrome, /ce-mobile-launcher|ce-mobile-rail|ce-nav-backdrop/);
-  assert.ok(css.includes(".ce-bottom-nav {"));
-  assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))"));
-  assert.ok(css.includes("position:fixed !important"));
-  assert.ok(css.includes("padding-bottom:calc(86px + env(safe-area-inset-bottom))"));
-  assert.ok(css.includes(".ce-bottom-nav-item.is-active .ce-bottom-nav-icon"));
+  const css = await read("../src/mobile-first.css");
+  assert.ok(chrome.includes('className="ce-mobile-toggle"'));
+  assert.ok(chrome.includes('className="ce-mobile-header-actions"'));
+  assert.ok(chrome.includes('className="ce-mobile-extra-links"'));
+  assert.ok(chrome.includes('className="ce-drawer-bottom-cta"'));
+  for (const path of ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/image-resizer"]) assert.ok(chrome.includes('href="' + path + '"'));
+  assert.doesNotMatch(chrome, /className="ce-bottom-nav"/);
+  assert.ok(css.includes(".ce-bottom-nav{display:none!important}"));
+  assert.ok(css.includes(".ce-mobile-header-actions{display:flex"));
+  assert.ok(css.includes("grid-template-columns:repeat(2,minmax(0,1fr))"));
 });
 
 
@@ -110,17 +106,12 @@ test("mobile hamburger drawer exposes pricing and all tool routes while desktop 
   assert.ok(css.includes(".ce-site-header .ce-nav-links.ce-desktop-nav.ce-nav-open"));
 });
 
-test("mobile bottom-nav profile popover is portaled above the bottom bar", async () => {
-  const menu = await read("../src/AccountMenu.tsx");
+test("mobile account avatar is visible in the top header", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
-  const css = await read("../src/account.css");
-  for (const label of ["Profile", "Subscription", "Settings", "Sign out"]) assert.ok(menu.includes("> " + label + "</a>") || menu.includes("> " + label + "</button>") || menu.includes(" " + label + "</a>") || menu.includes(" " + label + "</button>"));
-  assert.ok(menu.includes("createPortal(popover, document.body)"));
-  assert.ok(menu.includes('!target.closest(".account-popover")'));
-  assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));
-  assert.ok(menu.includes("account-popover-mobile-dock"));
-  assert.ok(css.includes(".account-popover-mobile-dock {"));
-  assert.ok(css.includes("bottom: calc(88px + env(safe-area-inset-bottom)) !important"));
-  assert.ok(css.includes("right: 12px !important"));
-  assert.ok(css.includes("max-height: calc(100dvh - 92px)"));
+  const css = await read("../src/mobile-first.css");
+  const menu = await read("../src/AccountMenu.tsx");
+  assert.ok(chrome.includes('<AccountMenu email={email}/>'));
+  assert.ok(chrome.includes('className="ce-mobile-header-actions"'));
+  assert.ok(css.includes(".ce-mobile-header-actions .account-avatar-trigger"));
+  assert.ok(menu.includes("account-avatar-trigger"));
 });

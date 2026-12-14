@@ -74,13 +74,14 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const [notice, setNotice] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
   const [openHelp, setOpenHelp] = useState<number | null>(0);
-  const metadata = usePlanAccess("metadata");
-  const watermark = usePlanAccess("watermark");
-  const gps = usePlanAccess("gps");
-  const scanner = usePlanAccess("scanner");
-  const editor = usePlanAccess("editor");
-  const converter = usePlanAccess("converter");
-  const compressor = usePlanAccess("compressor");
+  const metadata = usePlanAccess("metadata", { pollInterval: false, liveCountdown: false });
+  const watermark = usePlanAccess("watermark", { pollInterval: false, liveCountdown: false });
+  const gps = usePlanAccess("gps", { pollInterval: false, liveCountdown: false });
+  const scanner = usePlanAccess("scanner", { pollInterval: false, liveCountdown: false });
+  const editor = usePlanAccess("editor", { pollInterval: false, liveCountdown: false });
+  const converter = usePlanAccess("converter", { pollInterval: false, liveCountdown: false });
+  const compressor = usePlanAccess("compressor", { pollInterval: false, liveCountdown: false });
+  const resizer = usePlanAccess("resizer", { pollInterval: false, liveCountdown: false });
 
   useEffect(() => {
     if (!cleanexifSupabase) { setAuthLoading(false); return; }
@@ -216,7 +217,8 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     { label: "Image Privacy Scanner", value: scanner.dailyUsage, loading: scanner.loading, email: scanner.email, icon: <ScanSearch size={18}/> },
     { label: "EXIF Metadata Editor", value: editor.dailyUsage, loading: editor.loading, email: editor.email, icon: <Fingerprint size={18}/> },
     { label: "Image & Video Converter", value: converter.dailyUsage, loading: converter.loading, email: converter.email, icon: <Video size={18}/> },
-    { label: "Image Size Reducer", value: compressor.dailyUsage, loading: compressor.loading, email: compressor.email, icon: <Minimize2 size={18}/> }
+    { label: "Image Size Reducer", value: compressor.dailyUsage, loading: compressor.loading, email: compressor.email, icon: <Minimize2 size={18}/> },
+    { label: "Image Resizer", value: resizer.dailyUsage, loading: resizer.loading, email: resizer.email, icon: <Minimize2 size={18}/> }
   ];
   const menuItems: { id: View; label: string; icon: JSX.Element }[] = [
     { id: "profile", label: "Profile", icon: <UserRound size={19}/> },
