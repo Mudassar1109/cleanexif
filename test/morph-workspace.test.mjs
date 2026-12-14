@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("metadata cleaner morphs from the landing hero into the active inspector", async () => {
   const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
-  const css = await readFile(new URL("../src/index.css", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/unified-tool-polish.css", import.meta.url), "utf8");
   assert.match(app, /ce-morph-hero.*items\.length > 0/);
   assert.match(app, /Add more images/);
   assert.match(app, /Clear all/);
