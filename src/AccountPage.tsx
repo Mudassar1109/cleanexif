@@ -38,8 +38,31 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode ?? "signup");
   const [view, setView] = useState<View>(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return tab === "subscription" || tab === "settings" ? tab : "profile";
+    return tab === "help" || tab === "subscription" || tab === "settings" || tab === "profile" ? tab : "profile";
   });
+
+  useEffect(() => {
+    const syncViewFromUrl = () => {
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab === "help" || tab === "subscription" || tab === "settings" || tab === "profile") {
+        setView(tab);
+      } else {
+        setView("profile");
+      }
+    };
+    window.addEventListener("popstate", syncViewFromUrl);
+    syncViewFromUrl();
+    return () => window.removeEventListener("popstate", syncViewFromUrl);
+  }, []);
+
+  const navigateToView = (nextView: View) => {
+    setView(nextView);
+    setMobileNav(false);
+    const url = new URL(window.location.href);
+    if (nextView === "profile") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", nextView);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -205,8 +228,8 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     <main className="account-dashboard">
       <aside className={"account-sidebar"+(mobileNav?" mobile-open":"")}>
         <div className="account-sidebar-user">{avatar?<img src={avatar} alt="Profile"/>:<span className="account-avatar-fallback">{initialsText}</span>}<div><b>{displayName||"CleanExif member"}</b><small>{userEmail}</small></div><button className="account-sidebar-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={17}/></button></div>
-        <nav>{menuItems.map(item=><button key={item.id} className={view===item.id?"active":""} onClick={()=>{setView(item.id);setMobileNav(false);window.history.replaceState({}, "", "/account"+(item.id==="profile"?"":"?tab="+item.id));}}>{item.icon}{item.label}</button>)}</nav>
-        <div className="account-sidebar-bottom"><button className={view==="help"?"active":""} onClick={()=>{setView("help");setMobileNav(false);window.history.replaceState({}, "", "/account?tab=help");}}><HelpCircle size={18}/> Help center</button><button onClick={()=>void signOut()}><LogOut size={18}/> Sign out</button></div>
+        <nav>{menuItems.map(item=><button key={item.id} className={view===item.id?"active":""} onClick={()=>navigateToView(item.id)}>{item.icon}{item.label}</button>)}</nav>
+        <div className="account-sidebar-bottom"><button className={view==="help"?"active":""} onClick={()=>navigateToView("help")}><HelpCircle size={18}/> Help center</button><button onClick={()=>void signOut()}><LogOut size={18}/> Sign out</button></div>
       </aside>
       <section className="account-content">
         <button className="account-mobile-menu" onClick={()=>setMobileNav(true)}><Menu size={18}/> Account menu</button>
