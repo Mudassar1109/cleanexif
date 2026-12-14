@@ -1304,7 +1304,13 @@ function App() {
           </button>)}
         </div>
         {active && <div className="inspector-panel ce-inspector-panel"><div className="ce-inspector-sticky"><div className="inspector-preview ce-inspector-preview"><img src={active.status === "clean" && active.cleanedUrl ? active.cleanedUrl : active.preview} alt={active.status === "clean" ? "Cleaned preview of " + active.file.name : active.file.name} /><div className="preview-caption"><b>{active.status === "clean" ? "Cleaned preview" : active.file.name}</b><span>{active.width} × {active.height} · {(active.cleaned?.type || active.file.type).split("/")[1]?.toUpperCase()} · {formatBytes(active.cleaned?.size ?? active.file.size)}</span></div></div>
-          <div className="metadata-panel ce-metadata-scroll">
+          <div className="metadata-panel ce-metadata-scroll">{(() => {
+              const riskGroups = metadataCategories.filter(group => ["gps", "camera", "datetime"].includes(group.id));
+              const riskCount = riskGroups.reduce((sum, group) => sum + group.rows.length, 0);
+              return <section className={"ce-privacy-alert" + (riskCount ? " has-risk" : " is-clean")} aria-live="polite">
+                {riskCount ? <><div className="ce-alert-heading"><AlertCircle size={19}/><div><b>High-risk privacy details detected</b><span>{riskCount} potentially identifying field{riskCount === 1 ? "" : "s"} found in this image</span></div></div><div className="ce-alert-tags">{riskGroups.map(group => <span key={group.id}>{group.label} · {group.rows.length}</span>)}</div></> : <div className="ce-alert-heading"><ShieldCheck size={19}/><div><b>No high-risk privacy alerts detected</b><span>No readable GPS, camera/device or capture timestamp fields were found.</span></div></div>}
+              </section>;
+            })()}
             <section className="metadata-category file-properties-category" open>
               <h4>File &amp; image properties <span>7</span></h4>
               <div className="metadata-table">
