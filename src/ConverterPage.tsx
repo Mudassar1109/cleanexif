@@ -943,10 +943,7 @@ export default function ConverterPage() {
       setMessage("Your file is already " + selectedFrom.label + ". Choose a different output format; same-format conversion is not needed.", "info");
       return;
     }
-    if (!email) {
-      setMessage("Please sign in from Account before converting. Your selected file remains in this browser tab.", "error");
-      return;
-    }
+    
     if (planLoading) {
       setMessage("Checking your daily conversion allowance. Please try again in a moment.", "info");
       return;
@@ -1272,7 +1269,7 @@ export default function ConverterPage() {
                 {busy ? <><LoaderCircle className="converter-spin" size={17}/> Converting…</> : sameFormatSelected ? <><CircleAlert size={17}/> Choose a different output</> : <><ArrowRight size={17}/> Convert {selectedFrom.label} to {selectedTo.label}</>}
               </button>
               {output && <button type="button" className="button button-outline converter-download-button" onClick={downloadOutput}><Download size={17}/> Download {selectedTo.label}</button>}
-              {!email ? <a href="/account">Sign in to use daily conversions</a> : planLoading ? <small>Checking your allowance…</small> : !dailyUsage ? <small>Daily allowance unavailable · Conversion is disabled</small> : isLocked ? <a href="/plans">Daily limit reached · View plans</a> : <small>{dailyUsage.remaining + " conversions available today"}</small>}
+              {!email ? <small>Guest allowance · no account needed</small> : planLoading ? <small>Checking your allowance…</small> : !dailyUsage ? <small>Daily allowance unavailable · Conversion is disabled</small> : isLocked ? <a href="/plans">Daily limit reached · View plans</a> : <small>{dailyUsage.remaining + " conversions available today"}</small>}
             </div>
           </div>
 
