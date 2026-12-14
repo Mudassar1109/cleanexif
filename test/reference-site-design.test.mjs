@@ -99,16 +99,15 @@ test("mobile bottom navigation replaces the slide-out menu with five CleanExif s
 
 
 
-test("mobile slide-out drawer and hamburger are removed while desktop navigation remains", async () => {
+test("mobile hamburger drawer exposes pricing and all tool routes while desktop navigation remains", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
-  const css = await read("../src/reference-ui.css");
-  assert.doesNotMatch(chrome, /ce-mobile-launcher|ce-mobile-rail|ce-nav-backdrop/);
+  const css = await read("../src/index.css");
   assert.ok(chrome.includes('aria-label="Main navigation"'));
-  assert.ok(chrome.includes('aria-label="Mobile navigation"'));
-  for (const link of ['href="/how-it-works">How It Works</a>', 'href="/plans">Pricing</a>', 'href="/blog">Blog</a>', 'href="/faq">FAQ</a>']) assert.ok(chrome.includes(link));
-  assert.ok(css.includes(".reference-header .ce-nav-links,"));
-  assert.ok(css.includes("display:none !important"));
-  assert.ok(css.includes("@media (min-width:851px)"));
+  assert.ok(chrome.includes('className="ce-mobile-toggle"'));
+  assert.ok(chrome.includes('className="ce-mobile-extra-links"'));
+  for (const path of ["/pricing", "/metadata-cleaner", "/watermark", "/gps-remover", "/metadata-editor", "/privacy-scanner", "/converter", "/image-size-reducer", "/image-resizer", "/faq"]) assert.ok(chrome.includes('href="' + path + '"'));
+  assert.ok(css.includes(".ce-site-header .ce-mobile-toggle { display:grid !important;"));
+  assert.ok(css.includes(".ce-site-header .ce-nav-links.ce-desktop-nav.ce-nav-open"));
 });
 
 test("mobile bottom-nav profile popover is portaled above the bottom bar", async () => {
