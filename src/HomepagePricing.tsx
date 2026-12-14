@@ -23,9 +23,6 @@ export default function HomepagePricing() {
         <a className="ce-home-pricing-cta" href="/plans">
           Explore All Plans <ArrowRight size={17} aria-hidden="true" />
         </a>
-        <p className="ce-home-pricing-note">
-          View plan pricing, features and limits on the plans page.
-        </p>
       </div>
     </section>
   );
