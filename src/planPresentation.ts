@@ -113,4 +113,9 @@ export const WORKING_TOOLS = [
     description: "Compress image batches to preset, custom KB / MB or percentage targets, with automatic dimension reduction only when needed to reach the target.",
     formats: "JPG · PNG · WebP · AVIF · Browser-supported images",
   },
+  {
+    name: "Image Resizer",
+    description: "Set exact pixel dimensions, preserve aspect ratio and export a separate WebP, JPEG or PNG copy.",
+    formats: "Browser-readable images · WebP · JPEG · PNG",
+  },
 ] as const;

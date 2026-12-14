@@ -89,10 +89,10 @@ const FAQ_GROUPS = [
   {
     title: "Getting started",
     items: [
-      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven core tools—Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer—plus a dedicated Image Resizer."],
+      ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with eight core tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter, Image Size Reducer and Image Resizer."],
       ["Do I need an account?", "You can process up to 5 images per day as a guest without signing up. A free account raises the daily allowance to 15 images per tool. Guest usage is stored locally in your browser; clearing browser storage can reset that local counter."],
-      ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool category has its own daily counter. Image Resizer and Image Size Reducer share the Image Optimization allowance."],
-      ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image optimization count each successfully processed image. Image resizing and file-size reduction share the Image Optimization allowance. Failed operations do not consume a credit."],
+      ["Are the tools free?", "A Free plan is available with a daily allowance. Pro and Business increase the available daily credits and file or batch limits. Each tool has its own daily counter, including separate allowances for Image Resizer and Image Size Reducer."],
+      ["How are daily credits used?", "One successful file action uses one credit from that tool's own allowance. Batch cleaning, watermarking and image optimization count each successfully processed image. Image resizing and file-size reduction each use their own tool-specific allowance. Failed operations do not consume a credit."],
       ["When do daily credits reset?", "Daily allowances reset at midnight Pakistan time. Unused daily credits do not roll over to the next day."],
       ["Where can I see my limits and usage?", "The relevant tool page shows its daily allowance, while your Account page displays the separate usage counters. The Plans page lists each plan's image, video and batch limits."]
     ]
@@ -145,7 +145,7 @@ const FAQ_GROUPS = [
     items: [
       ["Can I set exact image dimensions?", "Yes. Enter a width and height in pixels. Keep aspect ratio enabled to fit the image proportionally within those dimensions without stretching."],
       ["Which output formats are supported?", "Choose WebP, JPEG or PNG. JPEG uses a white background where the source image has transparency; PNG keeps transparency."],
-      ["Does Image Resizer use separate credits?", "Image Resizer and Image Size Reducer share the Image Optimization daily credit allowance. Each successfully exported image uses one optimization credit."]
+      ["Does Image Resizer use separate credits?", "Image Resizer and Image Size Reducer use separate daily credit allowances. Each successfully exported image uses one optimization credit."]
     ]
   },
   {
@@ -209,7 +209,7 @@ function HowItWorksPage() {
       </div>
     </section>
     <section className="info-section container">
-      <div className="info-callout"><div><span className="eyebrow">PLAN-AWARE USAGE</span><h2>Know your limits before processing</h2><p>Each tool category has its own daily credit balance. Image Resizer and Image Size Reducer share the Image Optimization allowance. Supported file types, maximum file sizes and batch limits depend on the selected plan and are shown on the relevant tool page.</p></div><a className="button button-primary" href="/plans">Compare plans <ArrowRight size={16}/></a></div>
+      <div className="info-callout"><div><span className="eyebrow">PLAN-AWARE USAGE</span><h2>Know your limits before processing</h2><p>Each tool category has its own daily credit balance. Image Resizer has its own independent daily credit allowance, separate from Image Size Reducer. Supported file types, maximum file sizes and batch limits depend on the selected plan and are shown on the relevant tool page.</p></div><a className="button button-primary" href="/plans">Compare plans <ArrowRight size={16}/></a></div>
     </section>
   </PageShell>;
 }
@@ -344,11 +344,11 @@ export default function InfoPages({type}:{type:InfoPageType}) {
   useEffect(()=>{
     const title=type==="how-it-works"?"How CleanExif Works":type==="privacy"?"Your Privacy at CleanExif":type==="tools-guide"?"CleanExif Tool Guides & Security":"CleanExif FAQ";
     const description=type==="how-it-works"
-      ?"Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result."
+      ?"Learn how to use CleanExif's eight image and video tools, from selecting media to downloading your result."
       :type==="privacy"
         ?"Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources."
         :type==="tools-guide"
-          ?"Explore all seven CleanExif tools, their supported formats, step-by-step usage, browser processing and security limitations."
+          ?"Explore all eight CleanExif tools, their supported formats, step-by-step usage, browser processing and security limitations."
           :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, Image Size Reducer, credits and privacy.";
     document.title=title+" | CleanExif";
     let meta=document.head.querySelector('meta[name="description"]') as HTMLMetaElement|null;

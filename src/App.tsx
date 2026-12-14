@@ -202,7 +202,7 @@ function LegalPage({ type }: { type: string }) {
       "For manually managed paid-plan activations, an administrator may record an optional WhatsApp number and private administrative notes such as activation or payment context. These details are used to administer customer access and support; they are separate from your selected image and video files.",
       "CleanExif offers a free tier and optional paid plans, including Pro and Business. Plan access, prices, limits, activation status and any expiry date are shown on the Plans page or confirmed during the manual support/WhatsApp activation process. Account and subscription records may be retained for service administration, security, support and applicable legal or business obligations.",
       "The website is hosted by Vercel and uses Supabase for authentication and account records. It also requests the Inter typeface from Google Fonts and may load the video conversion WebAssembly engine from jsDelivr. These providers may receive standard connection and request information under their own privacy policies. Your selected media file is not sent to Google Fonts or jsDelivr for processing.",
-      "CleanExif may display advertising provided by Google AdSense. Google and its advertising partners may use cookies or similar technologies to deliver, measure and personalize ads, subject to the user's region, consent choices and available Google controls. Routine hosting and network logs may also contain information such as IP address, request time and browser details. Browser authentication sessions are persisted in browser storage so you can remain signed in and may be refreshed automatically; signing out or clearing the relevant browser storage ends the locally stored session.",
+      "CleanExif may display advertising provided by Google AdSense. Google and its advertising partners may use cookies or similar technologies to deliver, measure and personalize ads, subject to the user's region and consent choices. You can review or change ad personalization through Google Ads Settings at https://adssettings.google.com/. Routine hosting and network logs may also contain information such as IP address, request time and browser details. Browser authentication sessions are persisted in browser storage so you can remain signed in and may be refreshed automatically; signing out or clearing the relevant browser storage ends the locally stored session.",
       "Selected files and generated copies are temporary browser data. Closing or refreshing the tab may clear access to them. For account, subscription or personal-data questions, use the CleanExif support channel linked from the website. CleanExif does not currently provide an automated self-service account deletion control.",
       "Metadata formats and browser implementations vary. Users should independently inspect exported files before sharing sensitive images; CleanExif is not a forensic sanitization guarantee."
     ],
@@ -211,7 +211,7 @@ function LegalPage({ type }: { type: string }) {
       "Paid-plan requests are handled through the manual support/WhatsApp activation process. The applicable plan, activation status, start date and expiry date are confirmed during activation. Paid access is subject to the plan limits and expiry recorded for the customer account; an expired plan falls back to the free allowance.",
       "You are responsible for ensuring that you have the rights and permissions required to inspect, edit, convert or watermark each media file you select. Keep original files and review every exported result before relying on it.",
       "The privacy tools re-encode supported image formats, while the converter processes supported image and video formats locally. Video conversion may load a WebAssembly engine from jsDelivr. These workflows are not a forensic sanitization guarantee and may not remove or preserve every proprietary or non-standard data structure.",
-      "CleanExif is provided as-is and without warranties to the extent permitted by applicable law. Features, plan availability and limits may change. You are responsible for deciding whether an output is suitable for your intended purpose."
+      "CleanExif is provided as-is and without warranties to the extent permitted by applicable law. Features, plan availability and limits may change. You are responsible for deciding whether an output is suitable for your intended purpose. For account, billing or service questions, contact support@cleanexif.online."
     ],
     disclaimer: [
       "CleanExif is a general-purpose media utility. It is designed to help people inspect readable image metadata and create new copies of supported media in a browser. It does not provide legal, cybersecurity, incident-response or forensic advice, and using the service does not establish that a file is safe to publish.",
@@ -231,8 +231,25 @@ function LegalPage({ type }: { type: string }) {
   return <div className="legal-page"><SiteHeader />
     <main className="container legal-content"><span className="eyebrow"><ShieldCheck size={15} /> CLEANEXIF POLICIES</span><h1>{title}</h1>
       <p className="legal-date">Last updated: November 30, 2026</p>
-      <h2>{type === "disclaimer" ? "Important limitations and user responsibility" : "Policy details"}</h2>
-      {(content[type] ?? []).map((p, i) => <p key={i}>{p}</p>)}
+      {(content[type] ?? []).map((p, i) => {
+        const sectionHeadings: Record<string, string[]> = {
+          "privacy-policy": ["Media Processing & Privacy", "Accounts, Plans & Usage Data", "Hosting, Advertising & Third Parties", "Retention & Important Limitations"],
+          terms: ["Plans, Credits & Activation", "User Responsibilities", "Processing & Service Limitations", "Support & Contact"],
+          disclaimer: ["Service Scope", "Metadata and Processing Limitations", "Verification & User Responsibility"],
+          "cookie-policy": ["Cookies & Advertising", "Authentication & Browser Storage", "Third-Party Resources", "Managing Your Preferences"]
+        };
+        const headings = sectionHeadings[type] ?? ["Policy details"];
+        const boundaries: Record<string, number[]> = {
+          "privacy-policy": [0,1,4,6],
+          terms: [0,2,3,4],
+          disclaimer: [0,1,4],
+          "cookie-policy": [0,1,3,4]
+        };
+        const startAt = boundaries[type] ?? [0];
+        const sectionIndex = [...startAt].reverse().findIndex(start => i >= start);
+        const headingIndex = sectionIndex < 0 ? 0 : startAt.length - 1 - sectionIndex;
+        return <>{startAt.includes(i) && <h2>{headings[headingIndex]}</h2>}<p key={i}>{p}</p></>;
+      })}
     </main><Footer /></div>;
 }
 function Footer() { return <SiteFooter />; }
@@ -1046,7 +1063,8 @@ function App() {
   if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "image-size-reducer") return <Suspense fallback={<div className="container" role="status">Loading Image Size Reducer…</div>}><ImageSizeReducerPage /></Suspense>;
   if (legalPath === "image-resizer") return <Suspense fallback={<div className="container" role="status">Loading Image Resizer…</div>}><ImageResizerPage /></Suspense>;
-  if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq" || legalPath === "tools-guide") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
+  if (legalPath === "privacy") return <Suspense fallback={null}><InfoPages type="privacy" /></Suspense>;
+  if (legalPath === "how-it-works" || legalPath === "faq" || legalPath === "tools-guide") return <Suspense fallback={null}><InfoPages type={legalPath} /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
   if (legalPath === "metadata-editor") return <Suspense fallback={<div className="container" role="status">Loading EXIF editor…</div>}><PrivacyTools mode="editor" /></Suspense>;
@@ -1281,7 +1299,7 @@ function App() {
                 <h2>{dragging ? "Drop to add your images" : "Drop your images here"}</h2><p>{dragging ? "Release to add supported photos" : "or click to choose files"}</p>
                 <div className="upload-actions"><button className="button button-primary choose-button" onClick={() => inputRef.current?.click()}><FilePlus2 size={18} /> Choose images</button><a className="button button-demo" href="/demo"><Zap size={16} /> Try interactive demo</a></div>
                 {items.length > 0 && <div className="upload-selected-previews" aria-label="Selected image previews" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8,width:"100%",marginTop:14}}>{items.map(item => <button type="button" key={item.id} className={active?.id === item.id ? "is-active" : ""} onClick={() => setActiveId(item.id)} title={item.file.name} style={{minWidth:0,maxWidth:"100%",overflow:"hidden"}}><img src={item.preview} alt={item.file.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10,display:"block",margin:"0 auto"}}/><span className="truncate max-w-full text-xs" style={{display:"block",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12}}>{item.file.name}</span></button>)}</div>}
-                {addingFiles ? <div className="upload-progress" role="status" aria-live="polite"><span>Reading images… {addProgress.done} / {addProgress.total}</span><div><i style={{width: (addProgress.total ? addProgress.done / addProgress.total * 100 : 0) + "%"}}/></div></div> : <span className="format-note">JPG, PNG, WebP · Max {limits.maxFileMB} MB · {dailyUsage ? dailyUsage.remaining+" credits left today" : "5 free guest credits left"}</span>}
+                {addingFiles ? <div className="upload-progress" role="status" aria-live="polite"><span>Reading images… {addProgress.done} / {addProgress.total}</span><div><i style={{width: (addProgress.total ? addProgress.done / addProgress.total * 100 : 0) + "%"}}/></div></div> : <span className="format-note">JPG, PNG, WebP · Max {limits.maxFileMB} MB · Local browser processing</span>}
                 <input ref={inputRef} type="file" multiple hidden disabled={busy || addingFiles} onChange={handleInput} />
               </div>
               
