@@ -231,8 +231,25 @@ function LegalPage({ type }: { type: string }) {
   return <div className="legal-page"><SiteHeader />
     <main className="container legal-content"><span className="eyebrow"><ShieldCheck size={15} /> CLEANEXIF POLICIES</span><h1>{title}</h1>
       <p className="legal-date">Last updated: November 30, 2026</p>
-      <h2>{type === "disclaimer" ? "Important limitations and user responsibility" : "Policy details"}</h2>
-      {(content[type] ?? []).map((p, i) => <p key={i}>{p}</p>)}
+      {(content[type] ?? []).map((p, i) => {
+        const sectionHeadings: Record<string, string[]> = {
+          "privacy-policy": ["Media Processing & Privacy", "Accounts, Plans & Usage Data", "Hosting, Advertising & Third Parties", "Retention & Important Limitations"],
+          terms: ["Plans, Credits & Activation", "User Responsibilities", "Processing & Service Limitations", "Support & Contact"],
+          disclaimer: ["Service Scope", "Metadata and Processing Limitations", "Verification & User Responsibility"],
+          "cookie-policy": ["Cookies & Advertising", "Authentication & Browser Storage", "Third-Party Resources", "Managing Your Preferences"]
+        };
+        const headings = sectionHeadings[type] ?? ["Policy details"];
+        const boundaries: Record<string, number[]> = {
+          "privacy-policy": [0,1,4,6],
+          terms: [0,2,3,4],
+          disclaimer: [0,1,4],
+          "cookie-policy": [0,1,3,4]
+        };
+        const startAt = boundaries[type] ?? [0];
+        const sectionIndex = [...startAt].reverse().findIndex(start => i >= start);
+        const headingIndex = sectionIndex < 0 ? 0 : startAt.length - 1 - sectionIndex;
+        return <>{startAt.includes(i) && <h2>{headings[headingIndex]}</h2>}<p key={i}>{p}</p></>;
+      })}
     </main><Footer /></div>;
 }
 function Footer() { return <SiteFooter />; }
