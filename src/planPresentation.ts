@@ -62,10 +62,10 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     cornerBadge: code === "free" ? "FREE FOREVER" : code === "pro" ? "BEST VALUE" : "VIP · HIGHER CAPACITY",
     featureHighlight:
       code === "free"
-        ? "Start free · No payment required"
+        ? "15 images/day per tool · 3-image batches · 15 MB files"
         : code === "pro"
-          ? "200 images/day per tool · 100-image batches"
-          : "500 images/day per tool · 500-image batches",
+          ? "200 images/day per tool · 100-image batches · 100 MB files"
+          : "500 images/day per tool · 500-image batches · 250 MB files",
     bullets: [
       `${dailyLimitLabel} daily images for each working tool`,
       `Images up to ${imageLimit} per file`,
