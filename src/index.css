@@ -869,3 +869,8 @@ strong, b,
 @media (prefers-reduced-motion:reduce) {
  .ce-morph-hero,.ce-morph-workspace,.ce-hero-copy,.ce-hero-visual,.ce-hero-features { transition:none !important; animation:none !important; }
 }
+
+
+/* Keep the hero privacy chips anchored to the upload card, not floating off-canvas. */
+.ce-floating-meta { position:relative; inset:auto; right:auto; bottom:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; width:100%; max-width:100%; margin:14px auto 0; transform:none; }
+.ce-floating-meta .floating-shield { flex:0 0 auto; }
