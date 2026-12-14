@@ -302,7 +302,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
         </div>
         <h2><MapPin size={19}/> Location metadata</h2>
         {gps.length?gps.map(([key,value])=><div className="privacy-tool-row" key={key}><span>{key}</span><b>{valueText(value)}</b><em className="risk-high">Location</em></div>):<div className="privacy-tool-empty"><CheckCircle2 size={20}/><b>No readable GPS fields found</b><span>You can still re-encode the image to remove common embedded metadata.</span></div>}
-        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void removeMetadata()} disabled={busy||planLoading||isLocked}><ShieldCheck size={16}/> {busy?"Processing…":isLocked?"Daily limit reached":"Export locally":"Remove GPS / metadata & export"}</button>
+        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void removeMetadata()} disabled={busy||planLoading||isLocked}><ShieldCheck size={16}/> {busy?"Processing…":isLocked?"Daily limit reached":"Remove GPS / metadata & export"}</button>
        </div>}
        {mode==="editor"&&<div className="privacy-tool-results">
         <h2><Fingerprint size={19}/> Editable JPEG fields</h2>
@@ -314,7 +314,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
          <label>Date & time (YYYY:MM:DD HH:MM:SS)<input value={dateTime} onChange={e=>setDateTime(e.target.value)} maxLength={19} placeholder="2026:11:28 10:30:00" disabled={busy}/></label>
         </div>
         <label className="privacy-tool-check"><input type="checkbox" checked={removeGps} onChange={e=>setRemoveGps(e.target.checked)} disabled={busy}/> Remove GPS tags when saving</label>
-        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void saveEdited()} disabled={busy||planLoading||isLocked}><CheckCircle2 size={16}/> {busy?"Saving…":isLocked?"Daily limit reached":!email?"Sign in to export":"Save edited JPEG & export"}</button>
+        <button type="button" className="button button-primary privacy-tool-action" onClick={()=>void saveEdited()} disabled={busy||planLoading||isLocked}><CheckCircle2 size={16}/> {busy?"Saving…":isLocked?"Daily limit reached":"Save edited JPEG & export"}</button>
        </div>}
       </div>
     </div>}
