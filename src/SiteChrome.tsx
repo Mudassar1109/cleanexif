@@ -60,8 +60,10 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 export function SiteHeader(){
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [mobileOpen,setMobileOpen]=useState(false);
+ const [guestUpgrade,setGuestUpgrade]=useState<"daily-limit"|"batch-limit"|null>(null);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
+ useEffect(()=>{const onGuestUpgrade=(event:Event)=>{const detail=(event as CustomEvent<{reason?:"daily-limit"|"batch-limit"}>).detail;setGuestUpgrade(detail?.reason==="batch-limit"?"batch-limit":"daily-limit");};window.addEventListener("cleanexif:guest-upgrade",onGuestUpgrade);return()=>window.removeEventListener("cleanexif:guest-upgrade",onGuestUpgrade);},[]);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
  useEffect(()=>{
   if(!categoriesOpen)return;
@@ -146,6 +148,18 @@ export function SiteHeader(){
    <button className="ce-mobile-toggle" type="button" aria-label={mobileOpen?"Close navigation":"Open navigation"} aria-expanded={mobileOpen} aria-controls="cleanexif-mobile-menu" onClick={()=>setMobileOpen(value=>!value)}><span>{mobileOpen?<X size={22}/>:<Menu size={22}/>}</span></button>
   </div>
  </header>
+ {guestUpgrade&&<div className="ce-guest-upgrade-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGuestUpgrade(null);}}>
+  <section className="ce-guest-upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="ce-guest-upgrade-title" aria-describedby="ce-guest-upgrade-description">
+   <button className="ce-guest-upgrade-close" type="button" aria-label="Close upgrade dialog" onClick={()=>setGuestUpgrade(null)}><X size={20}/></button>
+   <span className="ce-guest-upgrade-icon"><ShieldCheck size={25}/></span>
+   <span className="eyebrow">KEEP YOUR WORKFLOW GOING</span>
+   <h2 id="ce-guest-upgrade-title">{guestUpgrade==="batch-limit"?"Guest batch limit reached":"Your 5 free images for today are used"}</h2>
+   <p id="ce-guest-upgrade-description">{guestUpgrade==="batch-limit"?"Guest sessions can process up to 3 images in one batch. Create a free account for a higher daily allowance, or choose Pro for larger batches.":"You have reached the guest allowance of 5 successfully processed images today. Create a free account for 15 images per tool each day."}</p>
+   <a className="ce-guest-upgrade-free" href="/signup?source=guest-limit"><b>Option A · Free Account</b><span>Sign up free to unlock 15 images/day</span><ArrowRight size={17}/></a>
+   <a className="ce-guest-upgrade-pro" href="/pricing"><b>Option B · Pro / One-Time Pass</b><span>Go Pro ($7/mo or $59/yr) for 200 images/day and 100-image ZIP batches. One-time passes are also available.</span><ArrowRight size={17}/></a>
+   <small>Original files stay on your device. Creating an account does not upload selected media.</small>
+  </section>
+ </div>}
  <nav className="ce-bottom-nav" aria-label="Mobile navigation">
    {bottomItem("Home","/",Home)}
    {bottomItem("Metadata","/metadata-cleaner",Eye)}
