@@ -23,7 +23,7 @@ test("custom KB / MB target is available alongside presets and percentage reduct
 
 test("per-image file limits use the shared plan limits configured for the whole website", async () => {
   const page = await read("../src/ImageSizeReducerPage.tsx");
-  assert.match(page, /limits\.maxImageFileMB \|\| limits\.maxFileMB \|\| 25/);
+  assert.match(page, /const maxFileMB = limits\.maxImageFileMB \|\| limits\.maxFileMB/);
   assert.doesNotMatch(page, /PLAN_FILE_LIMIT_MB/);
   assert.match(page, /file\.size > maxFileMB \* 1024 \* 1024/);
   assert.match(page, /up to \{maxFileMB\} MB each/);

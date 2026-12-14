@@ -7,7 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import piexif from "piexifjs";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import ToolPageDetails from "./ToolPageDetails";
-import { usePlanAccess } from "./planAccess";
+import { DAILY_ALLOWANCE_SUMMARY, usePlanAccess } from "./planAccess";
 
 type ToolMode = "gps" | "scanner" | "editor";
 type Meta = Record<string, unknown>;
@@ -258,7 +258,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     <div className={"daily-quota-card"+(isLocked?" is-locked":"")} role="status" aria-live="polite">
      <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Guest allowance · no account needed":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
      <div className="daily-quota-track"><span style={{width:(dailyUsage?Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100):0)+"%"}}/></div>
-     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 10 · Pro 50 · Business 200 images per day"}</small>
+     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):DAILY_ALLOWANCE_SUMMARY}</small>
      <a href="/plans">{isLocked?"Upgrade your plan":"View plans"}</a>
     </div>
     <label className={"privacy-tool-upload"+(dragging?" is-dragging":"")+(busy?" is-disabled":"")} htmlFor="privacy-tool-file-input"
