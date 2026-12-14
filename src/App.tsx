@@ -16,7 +16,7 @@ const PaymentPage = lazy(() => import("./PaymentPage"));
 const AccountPage = lazy(() => import("./AccountPage"));
 import {
   AlertCircle, ArrowRight, Camera, CheckCircle2,
-  Download, Eye, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
+  Download, FilePlus2, Fingerprint, Image as ImageIcon, ScanSearch,
   LockKeyhole, MapPin, Monitor, RefreshCw, ShieldCheck,
   Trash2, UploadCloud, X, Zap
 } from "lucide-react";
