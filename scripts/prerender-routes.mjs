@@ -484,7 +484,7 @@ function assertAssetsPreserved(before, after, routePath) {
     if (expected[kind].length !== actual[kind].length) throw new Error("Prerendering changed " + kind + " count for /" + routePath + ".");
     const attr = kind === "stylesheets" ? "href" : "src";
     for (const tag of expected[kind]) {
-      const match = tag.match(new RegExp(attr + "=[\\"']([^\\"']+)[\\"']", "i"));
+      const match = tag.match(new RegExp(attr + '="([^"]+)"', "i"));
       const url = match?.[1];
       if (url && !actual[kind].some(candidate => candidate.includes(url))) throw new Error("Prerendering removed Vite asset " + url + " from /" + routePath + ".");
     }
