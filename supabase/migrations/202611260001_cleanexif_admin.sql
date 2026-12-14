@@ -63,6 +63,9 @@ create table if not exists public.cleanexif_admin_audit (
   created_at timestamptz not null default now()
 );
 
+-- Also repair databases where an earlier version created actor as NOT NULL.
+alter table public.cleanexif_admin_audit alter column actor drop not null;
+
 alter table public.cleanexif_admin_users enable row level security;
 alter table public.cleanexif_plans enable row level security;
 alter table public.cleanexif_customer_access enable row level security;
