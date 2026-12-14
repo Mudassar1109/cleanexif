@@ -97,8 +97,8 @@ function FeaturedTools(){
     <div className="container">
       <div className="ce-premium-section-heading">
         <span className="eyebrow">FEATURED WORKFLOWS</span>
-        <h2>Three tools for everyday image tasks.</h2>
-        <p>A closer look at the workflows CleanExif is built around.</p>
+        <h2>Seven tools. Three clear workflows.</h2>
+        <p>Explore seven focused tools grouped into three simple workflows—without losing access to their individual guides.</p>
       </div>
       <div className="ce-featured-tools-list">
         {featured.map(item=><article className={"ce-feature-row"+(item.reverse?" is-reversed":"")} key={item.id}>
@@ -125,11 +125,9 @@ function ReviewPreview(){
         <h2>Simple tools. Clear privacy controls.</h2>
         <p>CleanExif is being shaped around practical workflows, transparent limits and processing that stays in your browser.</p>
       </div>
-      <div className="ce-review-score-card">
-        <div className="ce-review-score">4.8<span>/5</span></div>
-        <div className="ce-review-stars" aria-label="Illustrative 4.8 out of 5 star rating">★★★★★</div>
-        <b>Review score display</b>
-        <small>Illustrative design preview only. Replace with verified customer feedback before presenting this as a live rating.</small>
+      <div className="ce-review-score-card ce-trust-proof-card">
+        <div className="ce-trust-proof-grid"><span><ShieldCheck size={19}/><b>100%</b><small>Client-side processing</small></span><span><LockKeyhole size={19}/><b>Zero</b><small>Media uploads to CleanExif</small></span><span><Zap size={19}/><b>Instant</b><small>Browser re-encoding</small></span></div>
+        <p>Selected media stays on your device during supported processing. Account and plan checks are handled separately.</p>
       </div>
     </div>
   </section>;
@@ -138,9 +136,9 @@ function ReviewPreview(){
 const faqs=[
   ["Are my images or videos uploaded to CleanExif?","No. Selected media is processed locally in your browser and is not uploaded to CleanExif application servers for processing. Account and plan checks are handled separately."],
   ["Which file formats are supported?","Support depends on the tool. Metadata Cleaner accepts JPEG, PNG and WebP; EXIF Editor supports JPEG only; converter outputs depend on the enabled format and your browser. See the full tool guide for details."],
-  ["Does a clean scan prove that every hidden field is gone?","No. CleanExif reports metadata fields readable by its parser. File formats and proprietary metadata vary, so a scan or clean-copy check is not a forensic guarantee."],
+  ["Does a clean scan prove that every hidden field is gone?","CleanExif creates a fresh browser-re-encoded copy designed to strip standard EXIF, GPS, IPTC and XMP metadata. Some formats can contain rare proprietary vendor-specific binary chunks that are not consistently exposed by browser parsers. For highly sensitive files, independently inspect the exported copy before sharing."],
   ["Will CleanExif change my original file?","No. The tools create a separate output copy for download. Your selected original file is not overwritten."],
-  ["Do I need an account to use the tools?","Sign-in is required for actions that use daily credits. Available credits, file sizes and batch limits depend on your plan and are shown on the tool and Plans pages."]
+  ["Do I need an account to use the tools?","You can start with a small guest allowance without creating an account. A free account provides a higher daily allowance and keeps your usage and plan details available across sessions."]
 ];
 
 function HomeFaq(){
