@@ -555,11 +555,6 @@ export default function ImageSizeReducerPage() {
           : <div className="size-reducer-comparison-empty"><ImageIcon size={23}/><span>Your before-and-after previews will appear here after compression.</span></div>}
       </section>
 
-      <section className="container size-reducer-how">
-        <div><span className="eyebrow">SIMPLE BY DESIGN</span><h2>How it works</h2><p>Make a smaller copy in three simple steps.</p></div>
-        <ol><li><span>1</span><div><b>Upload images</b><small>Add one image or a batch within your plan limit.</small></div></li><li><span>2</span><div><b>Choose target size</b><small>Pick a preset, enter a custom KB / MB target or reduce by percentage.</small></div></li><li><span>3</span><div><b>Download smaller copies</b><small>Compare the result, download one file or export the batch as a ZIP.</small></div></li></ol>
-      </section>
-
       <section className="container size-reducer-privacy"><ShieldCheck size={20}/><p><b>Private by design.</b> Image decoding, resizing and compression run locally in your browser. Files are not uploaded to CleanExif. Large images can require substantial device memory; very high-resolution images may exceed your browser's available memory or the 80-megapixel processing limit.</p></section>
       <section className="container size-reducer-more-tools"><h2>More CleanExif tools</h2><div><a href="/converter"><FileImage size={16}/> Image &amp; Video Converter</a><a href="/watermark"><ImageIcon size={16}/> Watermark Maker</a><a href="/gps-remover"><ShieldCheck size={16}/> GPS Location Remover</a></div></section>
       <section className="container section-pad"><ToolPageDetails tool="reducer" /></section>
