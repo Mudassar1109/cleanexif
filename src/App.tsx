@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useMemo, useRef, useState, useEffect, type
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 const HomeShowcase = lazy(() => import("./HomeShowcase"));
 const ToolPageDetails = lazy(() => import("./ToolPageDetails"));
-import { usePlanAccess } from "./planAccess";
+import { checkGuestBatchLimit, usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
 const ConverterPage = lazy(() => import("./ConverterPage"));
 const ImageSizeReducerPage = lazy(() => import("./ImageSizeReducerPage"));
@@ -741,6 +741,7 @@ function WatermarkPage() {
   const addFiles = async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length || addingFiles || busy) return;
+    if (!checkGuestBatchLimit(email, incoming.length, files.length)) return;
     setAddingFiles(true);
     const accepted = incoming.filter(file => ["image/jpeg","image/png","image/webp"].includes(file.type) && file.size <= limits.maxFileMB * 1024 * 1024);
     const records: WatermarkFile[] = [];
@@ -1075,6 +1076,7 @@ function App() {
   const addFiles = useCallback(async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length) return;
+    if (!checkGuestBatchLimit(email, incoming.length, items.length)) return;
     setAddingFiles(true);
     setAddProgress({ done: 0, total: incoming.length });
     const valid: File[] = [];
