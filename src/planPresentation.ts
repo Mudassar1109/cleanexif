@@ -64,8 +64,8 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
       code === "free"
         ? "Start free · No payment required"
         : code === "pro"
-          ? "Unlimited daily processing · 100-image batches"
-          : "Unlimited daily processing · 500-image batches",
+          ? "200 images/day · 100-image batches"
+          : "500 images/day · 500-image batches",
     bullets: [
       `${dailyLimitLabel} daily images for each working tool`,
       `Images up to ${imageLimit} per file`,
