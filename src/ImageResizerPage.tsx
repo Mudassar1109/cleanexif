@@ -33,8 +33,8 @@ export default function ImageResizerPage() {
   const [notice, setNotice] = useState("");
   const [dragging, setDragging] = useState(false);
   const completed = useMemo(() => items.filter(item => item.output), [items]);
-  const maxImages = Math.max(1, limits.maxImages || 10);
-  const maxFileMB = Math.max(1, limits.maxImageFileMB || limits.maxFileMB || 25);
+  const maxImages = limits.maxImages;
+  const maxFileMB = limits.maxImageFileMB || limits.maxFileMB;
   const totalBytes = items.reduce((sum, item) => sum + item.file.size, 0);
 
   const itemsRef = useRef<ResizeItem[]>([]);
