@@ -9,8 +9,8 @@ import "./payment.css";
 const WHATSAPP_URL = "https://wa.me/923197013743";
 type PaidPlan = { code: "pro" | "business"; name: string; price_monthly: number; price_annual?: number | null; sort_order: number };
 const DEFAULT_PLANS: PaidPlan[] = [
-  { code: "pro", name: "Pro", price_monthly: 7, price_annual: 59, sort_order: 1 },
-  { code: "business", name: "Business", price_monthly: 19, price_annual: null, sort_order: 2 },
+  { code: "pro", name: "Pro", price_monthly: 4.99, price_annual: 41.99, sort_order: 1 },
+  { code: "business", name: "Business", price_monthly: 12.99, price_annual: null, sort_order: 2 },
 ];
 type PaymentMethod = { id: string; name: string; recipient: string; qr?: string; accent: string; available: boolean; note?: string };
 const PAYMENT_METHODS: PaymentMethod[] = [
@@ -32,7 +32,7 @@ export default function PaymentPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const selectedPlan = useMemo(() => plans.find((item) => item.code === selectedCode) ?? DEFAULT_PLANS.find((item) => item.code === selectedCode)!, [plans, selectedCode]);
   const selectedMethod = PAYMENT_METHODS.find((method) => method.id === selectedMethodId) ?? null;
-  const selectedPrice = billingCycle === "annual" ? Number(selectedPlan.price_annual ?? 59) : selectedPlan.price_monthly;
+  const selectedPrice = billingCycle === "annual" ? Number(selectedPlan.price_annual ?? 41.99) : selectedPlan.price_monthly;
   const selectedPeriod = billingCycle === "annual" ? "year" : "month";
   const estimatedPkr = fxRate ? formatPkr(selectedPrice * fxRate.rate) : null;
 
@@ -59,7 +59,7 @@ export default function PaymentPage() {
       .then(({ data, error }) => {
         if (!active || error || !data?.length) return;
         const next = data.filter((row: any) => row.code === "pro" || row.code === "business")
-          .map((row: any) => ({ code: row.code as "pro" | "business", name: String(row.name), price_monthly: Number(row.price_monthly), price_annual: row.price_annual == null ? null : Number(row.price_annual), sort_order: Number(row.sort_order ?? 0) }))
+          .map((row: any) => ({ code: row.code as "pro" | "business", name: String(row.name), price_monthly: row.code === "pro" ? 4.99 : 12.99, price_annual: row.code === "pro" ? 41.99 : null, sort_order: Number(row.sort_order ?? 0) }))
           .filter((row: PaidPlan) => Number.isFinite(row.price_monthly) && row.price_monthly >= 0);
         if (next.length) { setPlans(next); if (!next.some((item) => item.code === selectedCode)) setSelectedCode(next[0].code); }
       });
@@ -101,7 +101,8 @@ export default function PaymentPage() {
       <header className="payment-hero">
         <span className="eyebrow"><ShieldCheck size={14} /> SECURE MANUAL ACTIVATION</span>
         <h1>Complete your <span>CleanExif payment.</span></h1>
-        <p>Choose a plan, select your payment method and share the payment receipt with your registered CleanExif email.</p>
+        <p>Choose a plan and one of the currently available payment methods. Local bank transfers are verified manually; share the receipt with your registered CleanExif email to activate access.</p>
+        <p className="payment-manual-note">Local bank / wallet payments and WhatsApp-assisted activation are available on this step. International card checkout is not currently enabled.</p>
         <div className="payment-steps"><span><b>01</b> Select plan</span><span><b>02</b> Choose bank</span><span><b>03</b> Share proof</span></div>
       </header>
 
