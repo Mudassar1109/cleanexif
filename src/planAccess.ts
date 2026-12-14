@@ -81,12 +81,12 @@ function mapAccessLimits(row:any):PlanLimits {
   return {
     code,
     name:String(row.plan_name||"Free"),
-    maxImages:mediaColumnsReady?Number(row.watermark_images_per_batch??fallback.maxImages):fallback.maxImages,
-    totalMB:mediaColumnsReady?Number(row.watermark_total_mb??fallback.totalMB):fallback.totalMB,
-    maxFileMB:Number(row.max_file_mb??fallback.maxFileMB),
-    maxImageFileMB:Number(row.max_image_file_mb??row.max_file_mb??fallback.maxImageFileMB),
-    maxVideoFileMB:Number(row.max_video_file_mb??fallback.maxVideoFileMB),
-    dailyImages:Number(row.daily_images_limit??fallback.dailyImages),
+    maxImages:fallback.maxImages,
+    totalMB:fallback.totalMB,
+    maxFileMB:fallback.maxFileMB,
+    maxImageFileMB:fallback.maxImageFileMB,
+    maxVideoFileMB:fallback.maxVideoFileMB,
+    dailyImages:fallback.dailyImages,
     expiresAt:row.expires_at??null,
   };
 }
