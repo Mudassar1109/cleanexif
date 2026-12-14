@@ -6,6 +6,7 @@ import { usePlanAccess } from "./planAccess";
 const PrivacyTools = lazy(() => import("./PrivacyTools"));
 const ConverterPage = lazy(() => import("./ConverterPage"));
 const ImageSizeReducerPage = lazy(() => import("./ImageSizeReducerPage"));
+const ImageResizerPage = lazy(() => import("./ImageResizerPage"));
 const InfoPages = lazy(() => import("./InfoPages"));
 
 // Keep account, plan and admin screens out of the initial homepage bundle.
@@ -1037,6 +1038,7 @@ function App() {
   if (legalPath === "watermark") return <WatermarkPage />;
   if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "image-size-reducer") return <Suspense fallback={<div className="container" role="status">Loading Image Size Reducer…</div>}><ImageSizeReducerPage /></Suspense>;
+  if (legalPath === "image-resizer") return <Suspense fallback={<div className="container" role="status">Loading Image Resizer…</div>}><ImageResizerPage /></Suspense>;
   if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq" || legalPath === "tools-guide") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
