@@ -1328,15 +1328,15 @@ function App() {
             </section>
             <div className="panel-label ce-metadata-summary">{active.status === "clean" ? "ORIGINAL EMBEDDED METADATA (BEFORE CLEANING)" : "EMBEDDED METADATA FOUND"} <span>{metadataRows.length} fields</span></div>
             {metadataRows.length ? (() => {
-              const iptcRows = metadataRows.filter(([key]) => /^IPTC[._]/i.test(key));
-              const xmpRows = metadataRows.filter(([key]) => /^XMP[._]/i.test(key));
-              const exifRows = metadataRows.filter(([key]) => !/^(IPTC|XMP)[._]/i.test(key));
+              const iptcRows = metadataRows.filter(row => /^IPTC[._]/i.test(row.key));
+              const xmpRows = metadataRows.filter(row => /^XMP[._]/i.test(row.key));
+              const exifRows = metadataRows.filter(row => !/^(IPTC|XMP)[._]/i.test(row.key));
               const sections = [
                 { id: "exif", label: "EXIF metadata", rows: exifRows },
                 { id: "iptc", label: "IPTC metadata", rows: iptcRows },
                 { id: "xmp", label: "XMP metadata", rows: xmpRows }
               ].filter(section => section.rows.length);
-              return <div className="metadata-categories">{sections.map(section => <details className="metadata-category ce-metadata-accordion" key={section.id} open={section.id === "exif"}><summary>{section.label}<span>{section.rows.length}</span></summary><div className="metadata-table">{section.rows.map(([key, value]) => <div className="metadata-row" key={key}><span>{labelMetadataKey(key)}</span><b>{displayValue(value)}</b></div>)}</div></details>)}</div>;
+              return <div className="metadata-categories">{sections.map(section => <details className="metadata-category ce-metadata-accordion" key={section.id} open={section.id === "exif"}><summary>{section.label}<span>{section.rows.length}</span></summary><div className="metadata-table">{section.rows.map(row => <div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></details>)}</div>;
             })() : <div className="empty-metadata"><Fingerprint size={25} /><b>No readable EXIF fields found</b><span>No readable embedded EXIF, GPS, IPTC or XMP fields were found in this file. PNG images often contain only basic image properties; camera details appear only when the source file actually stores them.</span></div>}
             {active.cleanError && <p className="error-text">{active.cleanError}</p>}
             {active.status === "clean" && <div className="clean-success"><CheckCircle2 size={17} /><span>{active.cleanCheckError ? "Copy ready · verification incomplete" : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Copy ready · review remaining fields" : "Clean copy verified by readable metadata check"}</span></div>}
