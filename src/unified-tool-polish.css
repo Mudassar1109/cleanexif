@@ -1,0 +1,222 @@
+/* Unified tool-workspace polish: shared visual language across every CleanExif tool. */
+:root {
+  --ce-tool-ink: #14233d;
+  --ce-tool-muted: #66758b;
+  --ce-tool-line: #dce7f1;
+  --ce-tool-surface: #ffffff;
+  --ce-tool-soft: #f3f8fc;
+  --ce-tool-blue: #168bd2;
+  --ce-tool-radius: 18px;
+  --ce-tool-shadow: 0 12px 34px rgba(28, 66, 105, .07);
+}
+
+/* Consistent page rhythm and readable content widths. */
+.tool-workspace,
+.privacy-tools-main,
+.converter-page > .container,
+.size-reducer-page > .container {
+  color: var(--ce-tool-ink);
+}
+.privacy-tools-main,
+.converter-page > .container,
+.size-reducer-page > .container {
+  max-width: 1180px;
+}
+.privacy-tools-hero,
+.converter-hero,
+.size-reducer-hero {
+  margin-bottom: 24px;
+}
+.privacy-tools-hero h1,
+.converter-intro h1,
+.size-reducer-heading h1,
+.workspace-heading h1 {
+  color: var(--ce-tool-ink);
+  letter-spacing: -.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.privacy-tools-hero p,
+.converter-intro p,
+.size-reducer-heading p,
+.privacy-tool-start-copy p {
+  color: var(--ce-tool-muted);
+  line-height: 1.7;
+  max-width: 70ch;
+}
+
+/* Shared card treatment across upload, settings, results and inspector panels. */
+:where(
+  .privacy-tool-card,
+  .privacy-tool-start-card,
+  .privacy-tool-preview-card,
+  .privacy-tool-work-panel,
+  .converter-format-area,
+  .converter-file-summary,
+  .converter-output-preview,
+  .converter-controls,
+  .size-reducer-usage-card,
+  .size-reducer-main-column,
+  .size-reducer-settings,
+  .size-reducer-comparison-card,
+  .image-list,
+  .inspector-panel,
+  .upload-card,
+  .wm-preview-panel,
+  .wm-file-list
+) {
+  background: var(--ce-tool-surface);
+  border: 1px solid var(--ce-tool-line);
+  border-radius: var(--ce-tool-radius);
+  box-shadow: var(--ce-tool-shadow);
+}
+:where(
+  .privacy-tool-card,
+  .privacy-tool-start-card,
+  .privacy-tool-preview-card,
+  .privacy-tool-work-panel,
+  .converter-format-area,
+  .converter-output-preview,
+  .converter-controls,
+  .size-reducer-usage-card,
+  .size-reducer-main-column,
+  .size-reducer-settings,
+  .image-list,
+  .inspector-panel,
+  .upload-card,
+  .wm-preview-panel
+) {
+  min-width: 0;
+}
+
+/* Upload zones should read as the primary action, not as an incidental box. */
+:where(.upload-card, .privacy-tool-start-card, .converter-format-area, .size-reducer-main-column) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:where(.upload-card, .privacy-tool-start-card):focus-within,
+:where(.upload-card, .privacy-tool-start-card).is-dragging {
+  border-color: #73bce9;
+  box-shadow: 0 0 0 4px rgba(22, 139, 210, .09), var(--ce-tool-shadow);
+}
+:where(.upload-card, .privacy-tool-start-card) :where(button, .button) {
+  min-height: 42px;
+}
+
+/* Controls: consistent sizing, focus visibility and readable labels. */
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell) {
+  --ce-control-radius: 11px;
+}
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell)
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border: 1px solid #d7e2ed;
+  border-radius: var(--ce-control-radius);
+  min-height: 42px;
+  color: var(--ce-tool-ink);
+  background: #fff;
+}
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell)
+:where(input, select, textarea):focus-visible,
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell)
+:where(button, a, [role="button"]):focus-visible {
+  outline: 3px solid rgba(22, 139, 210, .22);
+  outline-offset: 2px;
+}
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace)
+:where(label, .panel-label, .size-reducer-card-heading, .converter-format-label) {
+  color: #34465f;
+  font-weight: 650;
+}
+
+/* Data tables and result rows: prevent cramped labels and improve scanning. */
+:where(.metadata-table, .privacy-tool-results, .privacy-tool-all-meta, .size-reducer-comparison-details) {
+  min-width: 0;
+}
+:where(.metadata-row, .privacy-tool-row, .size-reducer-file-row) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.metadata-row {
+  border-bottom-color: #edf2f7;
+}
+:where(.metadata-info-note, .privacy-tool-disclaimer, .privacy-tool-editor-note, .converter-format-note, .size-reducer-help) {
+  color: var(--ce-tool-muted);
+  line-height: 1.6;
+}
+
+/* Quota and plan panels remain legible without overpowering the actual tool. */
+:where(.daily-quota-track, .converter-allowance-track, .size-reducer-usage-track) {
+  overflow: hidden;
+  border-radius: 999px;
+}
+:where(.daily-quota-track, .converter-allowance-track, .size-reducer-usage-track) > * {
+  border-radius: inherit;
+}
+:where(.converter-allowance-foot, .size-reducer-usage-footer, .size-reducer-usage-plans) {
+  color: var(--ce-tool-muted);
+  line-height: 1.5;
+}
+
+/* Primary actions share a reliable minimum target size. */
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell)
+.button {
+  min-height: 40px;
+  border-radius: 11px;
+  font-weight: 650;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell)
+.button:active {
+  transform: translateY(1px);
+}
+:where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell)
+.button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+/* Tablet and mobile: one-column workflows, no squeezed inspector panels. */
+@media (max-width: 900px) {
+  :where(.workspace-grid, .privacy-tool-workflow, .privacy-tool-results, .converter-format-row, .size-reducer-workspace, .size-reducer-comparison-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  :where(.inspector-panel, .image-list, .privacy-tool-preview-card, .privacy-tool-work-panel, .converter-format-area, .size-reducer-main-column, .size-reducer-settings) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 640px) {
+  :where(.privacy-tools-main, .converter-page > .container, .size-reducer-page > .container, .tool-workspace) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  :where(.privacy-tools-hero, .converter-intro, .size-reducer-heading, .workspace-heading) {
+    text-align: left;
+  }
+  :where(.privacy-tools-hero h1, .converter-intro h1, .size-reducer-heading h1, .workspace-heading h1) {
+    font-size: clamp(1.7rem, 8vw, 2.35rem);
+  }
+  :where(.privacy-tool-bottom-actions, .converter-action-area, .workspace-actions, .size-reducer-bottom-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  :where(.privacy-tool-bottom-actions, .converter-action-area, .workspace-actions, .size-reducer-bottom-actions) > * {
+    flex: 1 1 100%;
+  }
+  :where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell) .button {
+    min-height: 44px;
+  }
+  :where(.metadata-row, .privacy-tool-row) {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell) *,
+  :where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell) *::before,
+  :where(.privacy-tools-page, .converter-page, .size-reducer-page, .tool-workspace, .app-shell) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
