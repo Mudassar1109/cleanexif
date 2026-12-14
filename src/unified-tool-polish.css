@@ -282,3 +282,5 @@
 @media (prefers-reduced-motion:reduce) {
  .ce-morph-hero,.ce-morph-workspace,.ce-hero-copy,.ce-hero-visual,.ce-hero-features { transition:none !important; animation:none !important; }
 }
+
+.ce-floating-meta .floating-shield { position:relative; inset:auto; width:36px; height:36px; border-width:3px; }
