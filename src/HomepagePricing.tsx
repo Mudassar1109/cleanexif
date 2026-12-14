@@ -1,9 +1,10 @@
 import { ArrowRight } from "lucide-react";
+import { DAILY_IMAGE_LIMITS } from "./planAccess";
 
 const PLAN_CARDS = [
-  { name: "Free", subtitle: "Get started", tone: "free" },
-  { name: "Pro", subtitle: "More features", tone: "pro" },
-  { name: "Business", subtitle: "Higher daily quotas", tone: "business" },
+  { name: "Free", subtitle: `${DAILY_IMAGE_LIMITS.free} images per tool / day`, tone: "free" },
+  { name: "Pro", subtitle: `${DAILY_IMAGE_LIMITS.pro} images per tool / day`, tone: "pro" },
+  { name: "Business", subtitle: `${DAILY_IMAGE_LIMITS.business} images per tool / day`, tone: "business" },
 ] as const;
 
 export default function HomepagePricing() {
