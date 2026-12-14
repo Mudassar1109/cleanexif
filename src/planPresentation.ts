@@ -2,6 +2,7 @@ export type PlanPresentationInput = {
   code: string;
   name: string;
   price_monthly: number;
+  price_annual?: number | null;
   daily_images_limit: number;
   watermark_images_per_batch: number;
   watermark_total_mb: number;
@@ -38,6 +39,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
   const code = String(plan.code || "").toLowerCase();
   const title = plan.name || (code ? code[0].toUpperCase() + code.slice(1) : "Plan");
   const dailyLimit = Number(plan.daily_images_limit ?? 0);
+  const dailyLimitLabel = dailyLimit >= 1000000 ? "Unlimited" : String(dailyLimit);
   const videoLimitMB = Number(plan.max_video_file_mb ?? (code === "business" ? 1024 : code === "pro" ? 500 : 100));
   const imageLimit = sizeLabel(plan.max_image_file_mb ?? plan.max_file_mb);
   const batchImages = Number(plan.watermark_images_per_batch ?? 0);
@@ -48,6 +50,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
     code,
     title,
     price: "$" + priceValue.toFixed(2),
+    annualPrice: plan.price_annual == null ? null : "$" + Number(plan.price_annual).toFixed(2),
     pricePeriod: code === "free" ? " forever" : "/ month",
     dailyCredits: dailyLimit,
     imageLimit,
@@ -61,10 +64,10 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
       code === "free"
         ? "Start free · No payment required"
         : code === "pro"
-          ? "A balanced plan for regular creators"
-          : "Maximum daily credits and larger files",
+          ? "Unlimited daily processing · 100-image batches"
+          : "Unlimited daily processing · 500-image batches",
     bullets: [
-      `${dailyLimit} daily credits for each working tool`,
+      `${dailyLimitLabel} daily images for each working tool`,
       `Images up to ${imageLimit} per file`,
       `Videos up to ${sizeLabel(videoLimitMB)} per file`,
       `${batchImages} images per cleaner / watermark batch`,
