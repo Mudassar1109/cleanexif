@@ -7,15 +7,15 @@ import "./plans.css";
 import "./mobile-first.css";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 
-type PricingPlan={id?:string;code:string;name:string;description:string|null;price_monthly:number;watermark_images_per_batch:number;watermark_total_mb:number;max_file_mb:number;max_image_file_mb:number;max_video_file_mb:number;daily_images_limit:number;active:boolean;sort_order:number};
+type PricingPlan={id?:string;code:string;name:string;description:string|null;price_monthly:number;price_annual?:number|null;watermark_images_per_batch:number;watermark_total_mb:number;max_file_mb:number;max_image_file_mb:number;max_video_file_mb:number;daily_images_limit:number;active:boolean;sort_order:number};
 const DEFAULT_PLANS:PricingPlan[]=[
- {code:"free",name:"Free",description:"For personal image privacy, essential cleanup and everyday media conversions.",price_monthly:0,watermark_images_per_batch:10,watermark_total_mb:100,max_file_mb:25,max_image_file_mb:25,max_video_file_mb:100,daily_images_limit:10,active:true,sort_order:0},
- {code:"pro",name:"Pro",description:"For creators who need more daily credits and larger media files.",price_monthly:4.99,watermark_images_per_batch:50,watermark_total_mb:500,max_file_mb:50,max_image_file_mb:50,max_video_file_mb:500,daily_images_limit:50,active:true,sort_order:1},
- {code:"business",name:"Business",description:"For professional workflows with the highest available limits.",price_monthly:12.99,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:1024,daily_images_limit:200,active:true,sort_order:2}
+ {code:"free",name:"Free",description:"For everyday image privacy, cleanup and compression.",price_monthly:0,watermark_images_per_batch:3,watermark_total_mb:45,max_file_mb:15,max_image_file_mb:15,max_video_file_mb:15,daily_images_limit:15,active:true,sort_order:0},
+ {code:"pro",name:"Pro",description:"For creators who need high-volume processing and larger image batches.",price_monthly:7,price_annual:59,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:100,daily_images_limit:2147483647,active:true,sort_order:1},
+ {code:"business",name:"Business",description:"For teams and high-volume image workflows.",price_monthly:19,watermark_images_per_batch:500,watermark_total_mb:5000,max_file_mb:250,max_image_file_mb:250,max_video_file_mb:250,daily_images_limit:2147483647,active:true,sort_order:2}
 ];
 
 export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
- const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [fxRate,setFxRate]=useState<UsdPkrRate|null>(null);const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
+ const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [billingCycle,setBillingCycle]=useState<"monthly"|"annual">("monthly");const [fxRate,setFxRate]=useState<UsdPkrRate|null>(null);const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
  const [mode,setMode]=useState<"signin"|"signup">("signup"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  useEffect(()=>{let active=true;void loadUsdPkrRate().then(rate=>{if(active)setFxRate(rate);});return()=>{active=false;};},[]);
  const requestedUpgrade=new URLSearchParams(window.location.search).get("upgrade");
@@ -97,15 +97,17 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
  {!accountOnly&&requestedUpgradeNotice}
  {!accountOnly&&error&&<p className="plans-error" role="alert">{error}</p>}
  {!accountOnly&&notice&&<p className="plans-notice" role="status">{notice}</p>}
- <section className="plans-grid">{displayPlans.map(plan=>{
+ <div className="plans-billing-toggle" role="group" aria-label="Pro billing period"><button type="button" className={billingCycle==="monthly"?"is-active":""} onClick={()=>setBillingCycle("monthly")}>Monthly</button><button type="button" className={billingCycle==="annual"?"is-active":""} onClick={()=>setBillingCycle("annual")}>Annual · Pro saves 30%</button></div><section className="plans-grid">{displayPlans.map(plan=>{
   const presentation=getPlanPresentation(plan);
   const {code,title,bullets}=presentation;
   const isIncluded=Boolean(email&&!isPlanExpired&&currentPlanOrder!==undefined&&Number(plan.sort_order)<=Number(currentPlanOrder));
+  const shownPrice=code==="free"?0:code==="pro"&&billingCycle==="annual"?Number(plan.price_annual??59):Number(plan.price_monthly);
+  const shownPeriod=code==="free"?" forever":code==="pro"&&billingCycle==="annual"?"/ year":"/ month";
   return <article className={"pricing-card "+(code==="pro"?"pricing-featured":"")} key={plan.id||plan.code}>
    {presentation.popularBadge&&<span className="pricing-tag">{presentation.popularBadge}</span>}
    <div className="pricing-topline"><span className="pricing-name">{title}</span>{presentation.cornerBadge&&<span className="pricing-current">{presentation.cornerBadge}</span>}</div>
       <div className="pricing-price-row">
-       <div className="pricing-price-current"><h2>{presentation.price}</h2><small>{presentation.pricePeriod}</small><span className="pricing-pkr-equivalent">{fxRate? "≈ PKR "+formatPkr(Number(plan.price_monthly)*fxRate.rate)+" / month":"PKR conversion loading…"}</span></div>
+       <div className="pricing-price-current"><h2>{"$"+shownPrice.toFixed(2)}</h2><small>{shownPeriod}</small>{code==="pro"&&billingCycle==="annual"&&<span className="pricing-market-discount">Save 30% vs monthly billing</span>}<span className="pricing-pkr-equivalent">{fxRate? "≈ PKR "+formatPkr(shownPrice*fxRate.rate)+(shownPeriod==="/ year"?" / year":shownPeriod==="/ month"?" / month":""):"PKR conversion loading…"}</span></div>
        {presentation.marketBenchmark&&<div className="pricing-market-inline">
         <span className="pricing-market-discount">{presentation.marketBenchmark.label}</span>
         <span className="pricing-market-was"><s>{presentation.marketBenchmark.formattedPrice}</s><small>vs {presentation.marketBenchmark.name}</small></span>
@@ -117,7 +119,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
    {loading?<button className="button button-secondary" type="button" disabled>Checking current plan…</button>
     :isIncluded?<button className="button button-secondary" type="button" disabled aria-current={code===limits.code?"true":undefined}><LockKeyhole size={16}/>{code===limits.code?"Current plan":"Included in "+limits.name}</button>
     :code==="free"?<a className="button button-secondary" href="/watermark">Continue free</a>
-    :<button className="button button-primary" type="button" onClick={()=>window.location.assign("/payment?plan="+encodeURIComponent(code))} disabled={busy}>
+    :<button className="button button-primary" type="button" onClick={()=>window.location.assign("/payment?plan="+encodeURIComponent(code)+(code==="pro"&&billingCycle==="annual"?"&cycle=annual":"&cycle=monthly"))} disabled={busy}>
       <CreditCard size={16}/>
       {"Choose bank & pay"}
     </button>}
