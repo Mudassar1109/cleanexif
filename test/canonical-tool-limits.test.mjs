@@ -57,3 +57,24 @@ test("Supabase daily usage RPCs use canonical Free, Pro and Business limits with
   assert.match(migration, /coalesce\(v_limit,15\)/);
   assert.doesNotMatch(migration, /coalesce\(v_limit,10\)/);
 });
+
+
+test("Image Resizer has an independent daily credit key and account counter", async () => {
+  const access = await read("../src/planAccess.ts");
+  const resizer = await read("../src/ImageResizerPage.tsx");
+  const account = await read("../src/AccountPage.tsx");
+  const migration = await read("../supabase/migrations/202612140003_independent_image_resizer_credits.sql");
+  assert.match(access, /"compressor" \| "resizer"/);
+  assert.match(resizer, /usePlanAccess\("resizer"\)/);
+  assert.match(account, /label: "Image Resizer", value: resizer\.dailyUsage/);
+  assert.match(migration, /'compressor','resizer'/);
+  assert.match(migration, /'resizer'/);
+});
+
+test("signed-in usage and entitlement limits prefer backend-returned values", async () => {
+  const access = await read("../src/planAccess.ts");
+  assert.match(access, /limit: Number\(item\.daily_limit\) > 0 \? Number\(item\.daily_limit\)/);
+  assert.match(access, /limit: Number\(row\.daily_limit\) > 0 \? Number\(row\.daily_limit\)/);
+  assert.match(access, /maxImages:Number\(row\.watermark_images_per_batch\)/);
+  assert.match(access, /dailyImages:Number\(row\.daily_images_limit\)/);
+});
