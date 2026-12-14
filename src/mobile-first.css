@@ -747,3 +747,51 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   .floating-meta { display: none !important; }
   .tool-workspace, .section-pad { padding-inline: 0; }
 }
+
+/* Pricing controls and one-time access callout. */
+.plans-billing-toggle {
+  display: flex;
+  width: fit-content;
+  gap: 5px;
+  margin: 0 auto 20px;
+  padding: 5px;
+  border: 1px solid #dce6f3;
+  border-radius: 13px;
+  background: #f1f5fb;
+}
+.plans-billing-toggle button {
+  min-height: 44px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #53657e;
+  font-size: 13px;
+  font-weight: 750;
+}
+.plans-billing-toggle button.is-active { background: #fff; color: #0756c9; box-shadow: 0 2px 8px #19385b12; }
+.plans-pass-card {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(300px,.9fr);
+  align-items: center;
+  gap: 24px;
+  margin: 28px 0;
+  padding: 24px;
+  border: 1px solid #dfe8f4;
+  border-radius: 18px;
+  background: #f7faff;
+}
+.plans-pass-card h2 { margin: 8px 0; color: #142944; font-size: 23px; }
+.plans-pass-card p { max-width: 580px; color: #68768c; font-size: 13px; line-height: 1.6; }
+.plans-pass-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.plans-pass-options article { display: flex; flex-direction: column; gap: 6px; padding: 17px; border: 1px solid #dce6f3; border-radius: 13px; background: #fff; }
+.plans-pass-options article>b { color: #0756c9; font-size: 27px; }
+.plans-pass-options article>strong { color: #1d2f4b; font-size: 14px; }
+.plans-pass-options article>small { color: #718096; font-size: 11px; }
+.plans-pass-options article>a { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; margin-top: 5px; border-radius: 9px; background: #edf4ff; color: #0756c9; font-size: 12px; font-weight: 800; }
+@media(max-width:760px) {
+  .plans-billing-toggle { width: 100%; }
+  .plans-billing-toggle button { flex: 1; padding-inline: 8px; }
+  .plans-pass-card { grid-template-columns: minmax(0,1fr); padding: 17px; }
+  .plans-pass-options { grid-template-columns: minmax(0,1fr); }
+}
