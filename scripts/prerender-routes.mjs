@@ -122,6 +122,13 @@ const routeFaqs = {
     ["Why is a format unavailable?", "Some formats are listed for reference but cannot currently be decoded or exported by the available browser engine. The selector disables unavailable options, and AVIF or WebM support can depend on the browser."],
     ["Are my files uploaded during conversion?", "No. Conversion runs on your device in the browser. Large video files may need several times their source size in temporary memory."]
   ],
+  "image-resizer": [
+    ["Can I resize an image to a custom width and height?", "Yes. Enter the output width and height in pixels. Keep aspect ratio enabled to fit the image inside those dimensions without stretching."],
+    ["Which image formats can I export?", "Choose WebP, JPEG or PNG. The output is a new image copy; your original file is not overwritten."],
+    ["Can I resize multiple images at once?", "Yes. Add a batch within the image count, per-file size and total batch limits shown for your current plan."],
+    ["Are my images uploaded to CleanExif?", "No. Image decoding, resizing and export run locally in your browser. Selected image files are not uploaded to CleanExif application servers for processing."],
+    ["Does resizing preserve the original aspect ratio?", "When Keep aspect ratio is enabled, the image is scaled proportionally to fit within the selected width and height. Disable it only if you intentionally want to stretch the image."]
+  ],
   "image-size-reducer": [
     ["Can I compress an image to 100 KB?", "You can set 100 KB as a target. The browser will try to reach the requested size, but some images cannot meet every target without noticeable quality loss or smaller dimensions."],
     ["Which output formats are available?", "Choose WebP, JPEG or PNG. AVIF appears only when the current browser confirms that it can encode AVIF."],
@@ -196,6 +203,16 @@ const staticToolContent = {
       ["Local processing and device requirements", "Image conversion runs in your browser; video conversion uses a browser-based engine that may be loaded from a third-party content delivery network. Files are not uploaded to CleanExif application servers, but large videos can require several times their source size in temporary memory and may take longer on phones or lower-powered devices."]
     ],
     links: [["Image Size Reducer", "/image-size-reducer"], ["Metadata Cleaner", "/metadata-cleaner"], ["All tool guides", "/tools-guide"]]
+  },
+  "image-resizer": {
+    intro: "Resize image dimensions online by entering a custom width and height in pixels. Keep the original proportions, choose WebP, JPEG or PNG output, and download a separate resized copy. Image processing runs locally in your browser.",
+    sections: [
+      ["Set custom pixel dimensions", "Enter the output width and height in pixels. Keep aspect ratio enabled to scale the image proportionally so it fits inside the selected dimensions without stretching. The tool validates output dimensions and limits large canvas exports."],
+      ["Choose an image output format", "Export a resized copy as WebP, JPEG or PNG. JPEG does not support transparency, so transparent areas are placed on a white background. Quality settings apply to WebP and JPEG; PNG export is lossless."],
+      ["Resize a batch of images", "Select multiple images and process them using the same target dimensions and output format. Your plan controls the maximum images per batch, per-image size and total batch size. Download results individually or together as a ZIP."],
+      ["Browser processing and privacy", "Image decoding, resizing and export run locally in your browser. Selected media is not uploaded to CleanExif application servers for processing. Very large images may require substantial memory; the current canvas limit is 80 megapixels per output."]
+    ],
+    links: [["Image Size Reducer", "/image-size-reducer"], ["Image & Video Converter", "/converter"], ["Metadata Cleaner", "/metadata-cleaner"]]
   },
   "image-size-reducer": {
     intro: "Create smaller image copies for website uploads, online forms and documents. Set a preset or custom KB/MB target, choose a percentage reduction, select an output format and compare the result before downloading.",
