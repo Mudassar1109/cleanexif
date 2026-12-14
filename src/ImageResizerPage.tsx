@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import JSZip from "jszip";
-import { ArrowRight, Download, Image as ImageIcon, LockKeyhole, Maximize2, ShieldCheck, Trash2, UploadCloud, X } from "lucide-react";
+import { ArrowRight, Download, Image as ImageIcon, LockKeyhole, Maximize2, ShieldCheck, UploadCloud, X } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { usePlanAccess } from "./planAccess";
 import "./image-resizer.css";
