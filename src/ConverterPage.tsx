@@ -953,7 +953,7 @@ export default function ConverterPage() {
       return;
     }
     if (!dailyUsage) {
-      setMessage("Daily conversion allowance is unavailable. Refresh the page and try again.", "error");
+      setMessage("The converter credit service is not ready yet. The CleanExif admin must apply the converter daily-credit SQL migration first. If the migration is already applied, refresh the page and try again.", "error");
       return;
     }
     if (file.size > fileLimitBytes) {
@@ -962,10 +962,6 @@ export default function ConverterPage() {
     }
     if (isLocked) {
       setMessage("Daily conversion limit reached. Your allowance resets in " + resetCountdown + ".", "error");
-      return;
-    }
-    if (!dailyUsage) {
-      setMessage("The converter credit service is not ready yet. The CleanExif admin must apply the converter daily-credit SQL migration first.", "error");
       return;
     }
     if (file.size > fileLimitBytes) {
