@@ -1231,15 +1231,15 @@ function App() {
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     setBusy(true); setCleaningStage("Preparing batch"); setNotice("Cleaning images locally in your browser…");
     setBatchProgress({ done: 0, total: targetItems.length });
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    const { default: JSZip } = await import("jszip");
-    const zip = new JSZip();
-    const usedZipNames = new Set<string>();
     let success = 0;
     let failed = 0;
     let quotaReached = false;
     let processed = 0;
     try {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      const { default: JSZip } = await import("jszip");
+      const zip = new JSZip();
+      const usedZipNames = new Set<string>();
       for (const item of targetItems) {
         try {
           setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "cleaning" } : entry));
