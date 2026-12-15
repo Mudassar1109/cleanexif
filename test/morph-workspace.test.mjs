@@ -11,9 +11,16 @@ test("metadata cleaner morphs from the landing hero into the active inspector", 
   assert.match(app, /High-risk privacy details detected/);
   assert.match(app, /EXIF metadata/);
   assert.match(app, /IPTC metadata/);
+  assert.match(app, /IPTC_METADATA_KEYS/);
+  assert.match(app, /isIptcMetadataKey\(row\.key\)/);
+  assert.match(app, /heroRef\.current\.inert = hasSelection/);
+  assert.match(app, /aria-hidden=\{items\.length > 0\}/);
+  assert.match(app, /workspaceHeadingRef\.current\?\.focus/);
   assert.match(app, /XMP metadata/);
   assert.match(css, /grid-template-columns:minmax\(0,2fr\) minmax\(0,3fr\)/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /\.whatsapp-support-landmark \.whatsapp-float \{ position:static/);
+  assert.match(css, /bottom:calc\(82px \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test("clearing selected images restores the landing page at the top of the viewport", async () => {
