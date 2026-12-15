@@ -62,3 +62,12 @@ test("new admin plans default to the current Free daily-credit allowance", () =>
   assert.match(admin, /daily_images_limit:"15",active:true,sort_order:String\(plans\.length\)/);
   assert.match(admin, /async function signOut\(\)[\s\S]*?catch\(error\)[\s\S]*?finally\{setSaving\(false\);\}/);
 });
+
+
+test("admin batch-limit labels cover every batch-processing tool", () => {
+  const admin = read("../src/AdminPage.tsx");
+  const helper = read("../src/planPresentation.ts");
+  assert.match(admin, /Images per batch \(Cleaner, Watermark & Size Reducer\)/);
+  assert.match(admin, /Metadata Cleaner, Watermark Maker and Image Size Reducer batches/);
+  assert.match(helper, /images per batch across Metadata Cleaner, Watermark Maker and Image Size Reducer/);
+});
