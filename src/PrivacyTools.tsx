@@ -134,6 +134,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   }finally{setBusy(false);}
  };
  const pick=async(next:File)=>{
+  if(planLoading){setMessage("Checking your account plan. Please try again in a moment.");return;}
   setMessage("");
   setMeta(null);setOutput(null);setShowAllMetadata(false);
   const mime=mimeFor(next);
