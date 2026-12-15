@@ -262,7 +262,11 @@ export default function ImageSizeReducerPage() {
     let selectedBytes = items.reduce((total, item) => total + item.file.size, 0);
     const totalBatchBytes = Math.max(1, Number(limits.totalMB || 100)) * 1024 * 1024;
     incoming.forEach(file => {
-      if (additions.length >= remainingSlots) return;
+      if (additions.length >= remainingSlots) {
+        const message = "Only " + remainingSlots + " more image" + (remainingSlots === 1 ? "" : "s") + " can be added to this batch.";
+        if (!rejected.includes(message)) rejected.push(message);
+        return;
+      }
       if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|avif|bmp|gif|tiff?|heic|heif|svg)$/i.test(file.name)) {
         rejected.push(file.name + " is not a recognised image file.");
         return;
