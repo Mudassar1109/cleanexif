@@ -869,6 +869,7 @@ function WatermarkPage() {
   const exportOne = async (item: WatermarkFile) => {
     if (!email) { setNotice("Please sign in from Account before watermarking. Your selected images will remain in this tab."); return; }
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (!dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
     if (item.file.size > limits.maxFileMB * 1024 * 1024) { setNotice("This image exceeds your current " + limits.name + " per-file limit."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     if (!settings.text.trim()) { setNotice("Enter watermark text first."); return; }
@@ -898,6 +899,7 @@ function WatermarkPage() {
     if (!files.length || busy) return;
     if (!email) { setNotice("Please sign in from Account before watermarking. Your selected images will remain in this tab."); return; }
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (!dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
     if (files.length > limits.maxImages) { setNotice("This batch exceeds your current " + limits.name + " image-count limit."); return; }
     if (files.some(item => item.file.size > limits.maxFileMB * 1024 * 1024)) { setNotice("One or more images exceed your current " + limits.name + " per-file limit."); return; }
     if (files.reduce((total, item) => total + item.file.size, 0) > limits.totalMB * 1024 * 1024) { setNotice("This batch exceeds your current " + limits.name + " combined batch-size limit."); return; }
@@ -1245,6 +1247,7 @@ function App() {
     if (!targetItems.length || busy) return;
     if (!email) { setNotice("Please sign in from Account before cleaning images. Your selected images are still available in this tab."); return; }
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (targetItems.some(item => !item.cleaned) && !dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
     const maxImageBytes = (limits.maxImageFileMB || limits.maxFileMB) * 1024 * 1024;
     if (targetItems.length > limits.maxImages) { setNotice("This batch exceeds your current " + limits.name + " image-count limit."); return; }
     if (targetItems.some(item => item.file.size > maxImageBytes)) { setNotice("One or more images exceed your current " + limits.name + " per-file limit."); return; }
