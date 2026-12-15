@@ -99,6 +99,11 @@ const isIptcMetadataKey = (key: string) => {
   if (/[.:]/.test(key)) return false;
   return IPTC_METADATA_KEYS.has(key.toLowerCase());
 };
+// Exifr preserves XMP namespace objects when parsing the full metadata tree.
+// Their flattened keys (for example GPano.CroppedAreaImageWidth or crs:RawFileName)
+// are XMP fields even when they do not begin with the literal "XMP." prefix.
+const isXmpMetadataKey = (key: string) =>
+  /^(?:XMP[._:]|(?:GPano|crs|photoshop|dc|xmp|exif|tiff|aux|Iptc4xmpCore|Iptc4xmpExt|MicrosoftPhoto|MP|xmpNote|xmpMM|stEvt|stRef|stMfs|stDim|stFnt|stVer|stJob|stMgr|stSnd)[.:_])/i.test(key);
 const getMetaCategories = (meta: Meta | null) => {
   const groups = [
     { id: "gps", label: "GPS & location", rows: [] as { key: string; label: string; value: string }[] },
@@ -1396,8 +1401,8 @@ function App() {
             <div className="panel-label ce-metadata-summary">{active.status === "clean" ? "ORIGINAL EMBEDDED METADATA (BEFORE CLEANING)" : "EMBEDDED METADATA FOUND"} <span>{metadataRows.length} fields</span></div>
             {metadataRows.length ? (() => {
               const iptcRows = metadataRows.filter(row => isIptcMetadataKey(row.key));
-              const xmpRows = metadataRows.filter(row => /^XMP[._]/i.test(row.key));
-              const exifRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && !/^(IPTC|XMP)[._]/i.test(row.key));
+              const xmpRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && isXmpMetadataKey(row.key));
+              const exifRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && !isXmpMetadataKey(row.key));
               const sections = [
                 { id: "exif", label: "EXIF metadata", rows: exifRows },
                 { id: "iptc", label: "IPTC metadata", rows: iptcRows },
