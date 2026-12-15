@@ -19,6 +19,8 @@ test("metadata cleaner morphs from the landing hero into the active inspector", 
   assert.match(app, /heroRef\.current\.inert = hasSelection/);
   assert.match(app, /aria-hidden=\{items\.length > 0\}/);
   assert.match(app, /workspaceHeadingRef\.current\?\.focus/);
+  assert.match(app, /heroHeadingRef\.current\?\.focus/);
+  assert.match(app, /previousHasSelectionRef\.current = false/);
   assert.match(app, /XMP metadata/);
   assert.match(css, /grid-template-columns:minmax\(0,2fr\) minmax\(0,3fr\)/);
   assert.match(css, /prefers-reduced-motion/);
