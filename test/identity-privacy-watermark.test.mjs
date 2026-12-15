@@ -71,3 +71,13 @@ test("prerendered legal metadata matches the current policy pages", () => {
   assert.match(prerender, /Cookie Policy \\| CleanExif/);
   assert.match(prerender, /optional paid plans/i);
 });
+
+
+test("metadata cleaner and watermark accept valid image extensions when browser MIME is blank", () => {
+  assert.match(app, /const imageMimeForFile = \(file: File\)/);
+  assert.match(app, /extension === "jpg" \|\| extension === "jpeg"/);
+  assert.match(app, /ACCEPTED\.includes\(imageMimeForFile\(file\)\)/);
+  assert.match(app, /canvas\.toBlob\([\s\S]*?mime, 0\.94\)/);
+  assert.match(app, /const mime = imageMimeForFile\(item\.file\)/);
+  assert.doesNotMatch(app, /canvas\.toBlob\([\s\S]*?item\.file\.type/);
+});
