@@ -12,6 +12,9 @@ test("metadata cleaner morphs from the landing hero into the active inspector", 
   assert.match(app, /EXIF metadata/);
   assert.match(app, /IPTC metadata/);
   assert.match(app, /IPTC_METADATA_KEYS/);
+  assert.match(app, /"credit", "datecreated"/);
+  assert.match(app, /"timecreated"/);
+  assert.match(app, /Iptc4xmpCore/);
   assert.match(app, /isIptcMetadataKey\(row\.key\)/);
   assert.match(app, /heroRef\.current\.inert = hasSelection/);
   assert.match(app, /aria-hidden=\{items\.length > 0\}/);
