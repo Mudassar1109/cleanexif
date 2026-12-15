@@ -80,3 +80,17 @@ test("account actions recover from network errors and clear the busy state", asy
   assert.match(account, /Could not request a password reset/);
   assert.match(account, /finally \{ setBusy\(false\); \}/);
 });
+
+
+test("processing actions re-check account, file and batch limits at execution time", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const converter = await readFile(new URL("../src/ConverterPage.tsx", import.meta.url), "utf8");
+  const reducer = await readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.match(app, /const cleanOne = async[\s\S]*?if \(!email\)/);
+  assert.match(app, /targetItems\.reduce\(\(total, item\) => total \+ item\.file\.size, 0\) > limits\.totalMB/);
+  assert.match(app, /files\.reduce\(\(total, item\) => total \+ item\.file\.size, 0\) > limits\.totalMB/);
+  assert.match(privacy, /if\(file\.size>maxFileBytes\)/);
+  assert.match(converter, /if \(file\.size > fileLimitBytes\)/);
+  assert.match(reducer, /items\.some\(item => item\.file\.size > maxImageBytes\)/);
+});
