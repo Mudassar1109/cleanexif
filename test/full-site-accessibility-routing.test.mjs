@@ -94,3 +94,12 @@ test("processing actions re-check account, file and batch limits at execution ti
   assert.match(converter, /if \(file\.size > fileLimitBytes\)/);
   assert.match(reducer, /items\.some\(item => item\.file\.size > maxImageBytes\)/);
 });
+
+
+test("metadata credit updates are pushed to the header without refetching after every batch image", async () => {
+  const access = await readFile(new URL("../src/planAccess.ts", import.meta.url), "utf8");
+  const chrome = await readFile(new URL("../src/SiteChrome.tsx", import.meta.url), "utf8");
+  assert.match(access, /detail: \{ tool, usage: nextUsage \}/);
+  assert.match(chrome, /setHeaderDailyUsage\(detail\.usage\)/);
+  assert.doesNotMatch(chrome, /void refresh\(\)/);
+});
