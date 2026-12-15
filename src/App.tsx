@@ -1386,20 +1386,20 @@ function App() {
                 {riskCount ? <><div className="ce-alert-heading"><AlertCircle size={19}/><div><b>High-risk privacy details detected</b><span>{riskCount} potentially identifying field{riskCount === 1 ? "" : "s"} found in this image</span></div></div><div className="ce-alert-tags">{riskGroups.map(group => <span key={group.id}>{group.label} · {group.rows.length}</span>)}</div></> : <div className="ce-alert-heading"><ShieldCheck size={19}/><div><b>No high-risk privacy alerts detected</b><span>No readable GPS, camera/device or capture timestamp fields were found.</span></div></div>}
               </section>;
             })()}
-            <section className="metadata-category file-properties-category">
-              <h4>File &amp; image properties <span>7</span></h4>
-              <div className="metadata-table">
-                <div className="metadata-row"><span>File name</span><b>{active.file.name}</b></div>
-                <div className="metadata-row"><span>File format</span><b>{active.file.type || active.file.name.split(".").pop()?.toUpperCase() || "Unknown"}</b></div>
-                <div className="metadata-row"><span>File size</span><b>{formatBytes(active.file.size)}</b></div>
-                <div className="metadata-row"><span>Image dimensions</span><b>{active.width} × {active.height} px</b></div>
-                <div className="metadata-row"><span>Total pixels</span><b>{(active.width * active.height).toLocaleString()}</b></div>
-                <div className="metadata-row"><span>Aspect ratio</span><b>{active.height ? (active.width / active.height).toFixed(3) + " : 1" : "—"}</b></div>
-                <div className="metadata-row"><span>File modified</span><b>{active.file.lastModified ? new Date(active.file.lastModified).toLocaleString() : "Not available"}</b></div>
+            <section className="metadata-category file-properties-category ce-file-properties">
+              <div className="ce-data-section-heading"><div><span className="ce-data-kicker">IMAGE OVERVIEW</span><h3>File &amp; image properties</h3></div><span className="ce-data-count">7 details</span></div>
+              <div className="ce-file-properties-grid">
+                <div className="ce-file-property ce-file-property-wide"><span>File name</span><b title={active.file.name}>{active.file.name}</b></div>
+                <div className="ce-file-property"><span>Format</span><b>{(active.file.type || active.file.name.split(".").pop() || "Unknown").replace(/^image\//i, "").toUpperCase()}</b></div>
+                <div className="ce-file-property"><span>File size</span><b>{formatBytes(active.file.size)}</b></div>
+                <div className="ce-file-property"><span>Dimensions</span><b>{active.width} × {active.height} px</b></div>
+                <div className="ce-file-property"><span>Total pixels</span><b>{(active.width * active.height).toLocaleString()}</b></div>
+                <div className="ce-file-property"><span>Aspect ratio</span><b>{active.height ? (active.width / active.height).toFixed(3) + " : 1" : "—"}</b></div>
+                <div className="ce-file-property"><span>Last modified</span><b>{active.file.lastModified ? new Date(active.file.lastModified).toLocaleString() : "Not available"}</b></div>
               </div>
-              <p className="metadata-info-note">File properties come from the selected file and browser. They are not embedded EXIF camera data.</p>
+              <p className="ce-data-note">These details describe the selected file. They are separate from embedded camera metadata.</p>
             </section>
-            <div className="panel-label ce-metadata-summary">{active.status === "clean" ? "ORIGINAL EMBEDDED METADATA (BEFORE CLEANING)" : "EMBEDDED METADATA FOUND"} <span>{metadataRows.length} fields</span></div>
+            <div className="ce-embedded-heading"><div><span className="ce-data-kicker">METADATA INSPECTOR</span><h3>{active.status === "clean" ? "Original embedded metadata" : "Embedded metadata"}</h3></div><span className="ce-data-count">{metadataRows.length} {metadataRows.length === 1 ? "field" : "fields"}</span></div>
             {metadataRows.length ? (() => {
               const iptcRows = metadataRows.filter(row => isIptcMetadataKey(row.key));
               const xmpRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && isXmpMetadataKey(row.key));
