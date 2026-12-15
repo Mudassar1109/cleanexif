@@ -103,3 +103,15 @@ test("metadata credit updates are pushed to the header without refetching after 
   assert.match(chrome, /setHeaderDailyUsage\(detail\.usage\)/);
   assert.doesNotMatch(chrome, /void refresh\(\)/);
 });
+
+
+test("image tools fail closed when the daily-credit balance cannot be loaded", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const converter = await readFile(new URL("../src/ConverterPage.tsx", import.meta.url), "utf8");
+  const reducer = await readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(!dailyUsage\) \{ setNotice\("Daily allowance is unavailable/);
+  assert.match(privacy, /if\(!dailyUsage\)\{setMessage\("Daily allowance is unavailable/);
+  assert.match(converter, /if \(!dailyUsage\) \{/);
+  assert.match(reducer, /creditRequiredCount > 0 && !dailyUsage/);
+});
