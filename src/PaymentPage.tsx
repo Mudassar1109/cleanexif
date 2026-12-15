@@ -73,7 +73,7 @@ export default function PaymentPage() {
         if (!next.length) setPlansError("No active paid plans are available. Contact CleanExif support before paying.");
         else { setPlans(next); setPlansError(""); if (!next.some((item) => item.code === selectedCode)) setSelectedCode(next[0].code); }
         setPlansLoaded(true);
-      }).catch(() => {
+      }, () => {
         if (!active) return;
         setPlansError("Current plan prices could not be verified. Return to Plans and try again before making a payment.");
         setPlansLoaded(true);
