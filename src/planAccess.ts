@@ -8,6 +8,23 @@ export const cleanexifSupabase = url && key
   ? createClient(url, key, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 
+// All UI consumers share one in-flight session lookup. This prevents multiple
+// components from racing a refresh-token rotation at the same time.
+let sessionLookup: ReturnType<NonNullable<typeof cleanexifSupabase>["auth"]["getSession"]> | null = null;
+export async function getCleanExifSession() {
+  if (!cleanexifSupabase) return null;
+  if (!sessionLookup) {
+    sessionLookup = cleanexifSupabase.auth.getSession();
+  }
+  try {
+    const { data, error } = await sessionLookup;
+    if (error) throw error;
+    return data.session;
+  } finally {
+    sessionLookup = null;
+  }
+}
+
 export type PlanLimits = {
   code: string;
   name: string;
@@ -68,13 +85,13 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
   const [dailyUsage, setDailyUsage] = useState<DailyUsage | null>(null);
   const [now, setNow] = useState(Date.now());
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (eventSession?: import("@supabase/supabase-js").Session | null) => {
     if (!cleanexifSupabase) {
       setLoading(false);
       return;
     }
     try {
-      const { data: { session } } = await cleanexifSupabase.auth.getSession();
+      const session = eventSession === undefined ? await getCleanExifSession() : eventSession;
       const user = session?.user ?? null;
       setEmail(user?.email ?? null);
       setEmailVerified(Boolean(user?.email_confirmed_at || user?.confirmed_at));
@@ -121,15 +138,21 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     let alive = true;
     const run = async () => { if (alive) await refresh(); };
     void run();
-    const { data: { subscription } } = cleanexifSupabase.auth.onAuthStateChange(() => {
+    const { data: { subscription } } = cleanexifSupabase.auth.onAuthStateChange((_event, session) => {
+      // Supabase supplies the already-resolved session here. Reuse it instead
+      // of calling getSession again from every mounted tool hook.
       window.setTimeout(() => {
         if (alive) {
           setLoading(true);
-          void run();
+          void refresh(session);
         }
       }, 0);
     });
-    const onFocus = () => void run();
+    const onFocus = () => {
+      // Focus events can fire repeatedly while OAuth tabs are switching.
+      // Reuse the shared session lookup and let Supabase's auth lock serialize refresh.
+      void run();
+    };
     window.addEventListener("focus", onFocus);
     const poll = trackUsage ? window.setInterval(() => void run(), 60000) : null;
     const clock = trackUsage ? window.setInterval(() => setNow(Date.now()), 1000) : null;
