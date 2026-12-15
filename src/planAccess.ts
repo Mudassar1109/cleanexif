@@ -168,6 +168,7 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
       used: Number(row.used_count), limit: Number(row.daily_limit),
       remaining: Number(row.remaining), resetsAt: row.resets_at,
     });
+    window.dispatchEvent(new CustomEvent("cleanexif:daily-usage-updated", { detail: { tool } }));
     if (!row.allowed) throw new Error("Daily limit reached (" + row.daily_limit + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
     return row;
   };
