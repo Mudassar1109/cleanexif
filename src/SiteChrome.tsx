@@ -66,7 +66,7 @@ export function SiteHeader(){
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
  useEffect(()=>{
   const onDailyUsageUpdated=(event:Event)=>{
-   const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string|null}}>).detail;
+   const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string}}>).detail;
    if(detail?.tool==="metadata"&&detail.usage)setHeaderDailyUsage(detail.usage);
   };
   window.addEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
