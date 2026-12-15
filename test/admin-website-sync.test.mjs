@@ -45,3 +45,13 @@ test("admin mobile tables become responsive cards rather than forced wide tables
   assert.match(css, /\.admin-table-scroll tr\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /\.admin-working-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
 });
+
+
+test("admin save handlers validate inputs and always clear saving/loading states on network errors", () => {
+  const admin = read("../src/AdminPage.tsx");
+  assert.match(admin, /finally\{setLoading\(false\);\}/);
+  assert.match(admin, /finally\{setSaving\(false\);\}/);
+  assert.match(admin, /daily credits, batch counts and sizes must be positive whole numbers/);
+  assert.match(admin, /expiry date must be on or after the plan start date/);
+  assert.match(admin, /catch\(error\)\{setError\(error instanceof Error\?error.message/);
+});
