@@ -182,6 +182,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
    }finally{
     bitmap.close();
    }
+   if(blob.type!==mime)throw new Error("Your browser cannot export this image in its original format. Try a different browser.");
    const verified=await read(new File([blob],file.name,{type:blob.type||mime}));
    await consumeImage();
    const remaining=Object.keys(verified).filter(key=>sensitiveKeys.test(key));
