@@ -145,7 +145,7 @@ export function SiteHeader(){
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-login-link ce-header-login" href="/login">Login</a>}
-     {email ? <span className="ce-header-credit-badge" aria-label={headerDailyUsage ? `${headerDailyUsage.remaining} of ${headerDailyUsage.limit} credits remaining today` : "Daily credits"}>{headerDailyUsage ? `${headerDailyUsage.remaining}/${headerDailyUsage.limit} Credits` : "Credits"}</span> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
+     {email ? <span className="ce-header-credit-badge" aria-label={headerDailyUsage ? `${headerDailyUsage.remaining} of ${headerDailyUsage.limit} metadata credits remaining today` : "Daily metadata credits"}>{headerDailyUsage ? `${headerDailyUsage.remaining}/${headerDailyUsage.limit} Metadata credits` : "Metadata credits"}</span> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
     </div>
    </nav>
   </div>
