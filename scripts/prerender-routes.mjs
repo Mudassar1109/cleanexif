@@ -96,6 +96,11 @@ function escapeHtml(value) {
 }
 
 const routeFaqs = {
+  plans: [
+    ["Which CleanExif plans are available?", "CleanExif offers Free, Pro and Business plans. Current pricing and available limits are shown in the live plan cards."],
+    ["Are daily credits shared across all tools?", "No. Each working tool has its own separate daily allowance, so using the Metadata Cleaner does not consume credits from the Watermark Maker, Converter or other tools."],
+    ["Are my images uploaded to CleanExif?", "Image processing runs locally in your browser. Account, plan and daily-usage information are handled separately from your media files."]
+  ],
   faq: [
     ["What is CleanExif?", "CleanExif is a browser-based media privacy workspace with seven working tools: Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer."],
     ["Do I need an account?", "You can explore the site and plan information without paying. Sign in is required for account-based daily credit checks and actions that consume credits."],
@@ -146,6 +151,16 @@ const routeFaqs = {
 };
 
 const staticToolContent = {
+  plans: {
+    intro: "Compare CleanExif Free, Pro and Business plans for private image workflows. Review current prices, daily credits, batch sizes and file limits in the live plan cards before choosing a plan.",
+    sections: [
+      ["Choose the plan that matches your workflow", "The Free plan is designed for everyday personal use. Pro and Business provide higher allowances and larger media limits for more frequent or demanding workflows. Current prices and configurable limits are displayed in the plan cards above."],
+      ["Daily credits are separate for each tool", "Metadata Cleaner, Watermark Maker, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Image & Video Converter and Image Size Reducer each have an independent daily credit balance. Using one tool does not reduce the daily credits available in another tool."],
+      ["Check batch and file-size limits", "Each plan defines the maximum number of images in a batch, the combined batch size and the maximum supported image or video file size. The live plan cards show the current limits configured for your account and the tools enforce those limits."],
+      ["Private, browser-based media processing", "Selected images and videos are processed locally in your browser and are not uploaded to CleanExif application servers for processing. Account sign-in, plan access and daily-credit checks use separate services."]
+    ],
+    links: [["Image Metadata Cleaner", "/metadata-cleaner"], ["Image & Video Converter", "/converter"], ["Image Size Reducer", "/image-size-reducer"], ["All tool guides", "/tools-guide"], ["How CleanExif works", "/how-it-works"]]
+  },
   "gps-remover": {
     intro: "Check readable GPS location tags in JPEG, PNG and WebP photos, then create a separate image copy designed to remove common embedded location and metadata fields. Processing runs locally in your browser.",
     sections: [
