@@ -16,6 +16,9 @@ test("metadata cleaner morphs from the landing hero into the active inspector", 
   assert.match(app, /"timecreated"/);
   assert.match(app, /Iptc4xmpCore/);
   assert.match(app, /isIptcMetadataKey\(row\.key\)/);
+  assert.match(app, /isXmpMetadataKey\(row\.key\)/);
+  assert.match(app, /GPano\|crs\|photoshop/);
+  assert.match(app, /const isXmpMetadataKey/);
   assert.match(app, /heroRef\.current\.inert = hasSelection/);
   assert.match(app, /aria-hidden=\{items\.length > 0\}/);
   assert.match(app, /workspaceHeadingRef\.current\?\.focus/);
