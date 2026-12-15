@@ -38,7 +38,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode ?? "signup");
   const [view, setView] = useState<View>(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return tab === "subscription" || tab === "settings" ? tab : "profile";
+    return tab === "subscription" || tab === "settings" || tab === "help" ? tab : "profile";
   });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,20 +61,47 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
 
   useEffect(() => {
     if (!cleanexifSupabase) { setAuthLoading(false); return; }
-    cleanexifSupabase.auth.getUser().then(({ data }) => {
-      const next = data.user as UserShape | null;
-      setUser(next);
-      setAuthLoading(false);
-      if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
-    });
+    let active = true;
+    let authStateHandled = false;
     const { data: { subscription } } = cleanexifSupabase.auth.onAuthStateChange((_event, session) => {
+      authStateHandled = true;
+      if (!active) return;
       const next = session?.user as UserShape ?? null;
       setUser(next);
       setAuthLoading(false);
       if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
     });
-    return () => subscription.unsubscribe();
+    void cleanexifSupabase.auth.getUser().then(({ data, error: authError }) => {
+      if (!active || authStateHandled) return;
+      if (authError) setError(authError.message);
+      const next = data.user as UserShape | null;
+      setUser(next);
+      setAuthLoading(false);
+      if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
+    }).catch(error => {
+      if (!active || authStateHandled) return;
+      setError(error instanceof Error ? error.message : "Could not load your account session.");
+      setUser(null);
+      setAuthLoading(false);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    const syncTabFromUrl = () => {
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      setView(tab === "subscription" || tab === "settings" || tab === "help" ? tab : "profile");
+    };
+    window.addEventListener("popstate", syncTabFromUrl);
+    return () => window.removeEventListener("popstate", syncTabFromUrl);
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (view === "profile") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", view);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [view]);
 
   const userEmail = user?.email ?? "";
   const userEmailVerified = Boolean(user?.email_confirmed_at || user?.confirmed_at);
@@ -108,21 +135,27 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   async function googleSignIn() {
     if (!cleanexifSupabase) { setError("Account service is not configured."); return; }
     setBusy(true); setError(""); setNotice("");
-    const { error: authError } = await cleanexifSupabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + "/account" + (returnTo ? "?returnTo=" + encodeURIComponent(returnTo) : ""), queryParams: { prompt: "select_account" } }
-    });
-    if (authError) { setError(authError.message); setBusy(false); }
+    try {
+      const { error: authError } = await cleanexifSupabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/account" + (returnTo ? "?returnTo=" + encodeURIComponent(returnTo) : ""), queryParams: { prompt: "select_account" } }
+      });
+      if (authError) setError(authError.message);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Google sign-in could not be started. Please try again.");
+    } finally { setBusy(false); }
   }
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
     if (!cleanexifSupabase) return;
     setBusy(true); setError(""); setNotice("");
-    const { data, error: updateError } = await cleanexifSupabase.auth.updateUser({ data: { full_name: fullName.trim() } });
-    if (updateError) setError(updateError.message);
-    else { setUser(data.user as UserShape); setNotice("Profile updated successfully."); }
-    setBusy(false);
+    try {
+      const { data, error: updateError } = await cleanexifSupabase.auth.updateUser({ data: { full_name: fullName.trim() } });
+      if (updateError) setError(updateError.message);
+      else { setUser(data.user as UserShape); setNotice("Profile updated successfully."); }
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not update your profile. Please try again."); }
+    finally { setBusy(false); }
   }
 
   async function updatePassword(event: FormEvent) {
@@ -131,25 +164,35 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     if (newPassword.length < 8) { setError("Use at least 8 characters for your new password."); return; }
     if (newPassword !== confirmPassword) { setError("New password and confirmation do not match."); return; }
     setBusy(true); setError(""); setNotice("");
-    const { error: updateError } = await cleanexifSupabase.auth.updateUser({ password: newPassword });
-    if (updateError) setError(updateError.message);
-    else { setNewPassword(""); setConfirmPassword(""); setNotice("Password changed successfully."); }
-    setBusy(false);
+    try {
+      const { error: updateError } = await cleanexifSupabase.auth.updateUser({ password: newPassword });
+      if (updateError) setError(updateError.message);
+      else { setNewPassword(""); setConfirmPassword(""); setNotice("Password changed successfully."); }
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not change your password. Please try again."); }
+    finally { setBusy(false); }
   }
 
   async function resetPassword() {
     if (!cleanexifSupabase || !userEmail) return;
     setBusy(true); setError(""); setNotice("");
-    const { error: resetError } = await cleanexifSupabase.auth.resetPasswordForEmail(userEmail, { redirectTo: window.location.origin + "/account?tab=settings" });
-    if (resetError) setError(resetError.message);
-    else setNotice("If the account is eligible, a password reset email has been sent.");
-    setBusy(false);
+    try {
+      const { error: resetError } = await cleanexifSupabase.auth.resetPasswordForEmail(userEmail, { redirectTo: window.location.origin + "/account?tab=settings" });
+      if (resetError) setError(resetError.message);
+      else setNotice("If the account is eligible, a password reset email has been sent.");
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not request a password reset. Please try again."); }
+    finally { setBusy(false); }
   }
 
   async function signOut() {
-    await cleanexifSupabase?.auth.signOut();
-    setUser(null);
-    window.location.href = "/";
+    if (!cleanexifSupabase) return;
+    setBusy(true); setError("");
+    try {
+      const { error: signOutError } = await cleanexifSupabase.auth.signOut();
+      if (signOutError) { setError(signOutError.message); return; }
+      setUser(null);
+      window.location.href = "/";
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not sign out. Please try again."); }
+    finally { setBusy(false); }
   }
 
   if (authLoading) return <div className="account-auth-page"><SiteHeader /><div className="account-loading">Loading your secure account…</div><SiteFooter /></div>;
