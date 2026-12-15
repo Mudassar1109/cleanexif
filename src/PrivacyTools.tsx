@@ -110,6 +110,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(mode==="scanner"){
    if(!email){setMessage("Please sign in from Account to scan images. Your selected image will remain in this tab.","error");return;}
    if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+   if(mode==="scanner"&&!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
    if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   }
   setBusy(true);setMessage("Reading image metadata in this browser…");
@@ -164,6 +165,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   if(!email){setMessage("Please sign in from Account before removing metadata. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
   if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   setBusy(true);setMessage("Removing embedded image metadata and verifying the exported copy…");
@@ -198,6 +200,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   if(!email){setMessage("Please sign in from Account before editing and exporting. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
   if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   if(!validExifDate(dateTime)){setMessage("Date & time must use YYYY:MM:DD HH:MM:SS and be a valid date.", "error");return;}
