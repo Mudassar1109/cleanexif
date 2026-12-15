@@ -44,31 +44,58 @@ export default function AdminPage(){
  useEffect(()=>{ if(session) void loadData(); },[session]);
  async function loadData(){
   if(!supabase)return; setLoading(true);setError("");
-  const [p,c,h]=await Promise.all([supabase.from("cleanexif_plans").select("*").order("sort_order"),supabase.rpc("cleanexif_admin_list_customer_access"),supabase.rpc("cleanexif_admin_list_subscription_history")]);
-  if(p.error||c.error||h.error)setError(p.error?.message||c.error?.message||h.error?.message||"Could not load admin data.");
-  else {setPlans(p.data||[]);setCustomers((c.data||[]).map((row:any)=>({...row,cleanexif_plans:{name:row.plan_name,code:row.plan_code}})));setHistory(h.data||[]);}
-  setLoading(false);
+  try{
+   const [p,c,h]=await Promise.all([supabase.from("cleanexif_plans").select("*").order("sort_order"),supabase.rpc("cleanexif_admin_list_customer_access"),supabase.rpc("cleanexif_admin_list_subscription_history")]);
+   if(p.error||c.error||h.error)setError(p.error?.message||c.error?.message||h.error?.message||"Could not load admin data.");
+   else {setPlans(p.data||[]);setCustomers((c.data||[]).map((row:any)=>({...row,cleanexif_plans:{name:row.plan_name,code:row.plan_code}})));setHistory(h.data||[]);}
+  }catch(error){setError(error instanceof Error?error.message:"Could not load admin data.");}
+  finally{setLoading(false);}
  }
- async function signIn(e:FormEvent){e.preventDefault();if(!supabase)return;setSaving(true);setError("");const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)setError(error.message);setSaving(false);}
- async function signOut(){await supabase?.auth.signOut();setSession(null);setPlans([]);setCustomers([]);setHistory([]);}
- async function savePlan(e:FormEvent){e.preventDefault();if(!supabase)return;setSaving(true);setError("");setNotice("");
-  const payload={code:planForm.code.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-"),name:planForm.name.trim(),description:planForm.description.trim()||null,price_monthly:Number(planForm.price_monthly),watermark_images_per_batch:Number(planForm.watermark_images_per_batch),watermark_total_mb:Number(planForm.watermark_total_mb),max_file_mb:Number(planForm.max_image_file_mb),max_image_file_mb:Number(planForm.max_image_file_mb),max_video_file_mb:Number(planForm.max_video_file_mb),daily_images_limit:Number(planForm.daily_images_limit),active:planForm.active,sort_order:Number(planForm.sort_order)};
-  const result=editingPlan?await supabase.from("cleanexif_plans").update(payload).eq("id",editingPlan.id):await supabase.from("cleanexif_plans").insert(payload);
-  if(result.error)setError(result.error.message);else{setNotice(editingPlan?"Plan updated.":"Plan created.");setShowForm(false);setEditingPlan(null);await loadData();}setSaving(false);
+ async function signIn(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setSaving(true);setError("");
+  try{const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)setError(error.message);}
+  catch(error){setError(error instanceof Error?error.message:"Could not sign in. Please try again.");}
+  finally{setSaving(false);}
  }
- async function saveCustomer(e:FormEvent){e.preventDefault();if(!supabase)return;setSaving(true);setError("");setNotice("");
-  const payload={email:customerForm.email.trim().toLowerCase(),whatsapp:customerForm.whatsapp.trim()||null,plan_id:customerForm.plan_id,status:customerForm.status,starts_at:new Date(customerForm.starts_at+"T00:00:00+05:00").toISOString(),expires_at:customerForm.expires_at?new Date(customerForm.expires_at+"T23:59:59+05:00").toISOString():null,notes:customerForm.notes.trim()||null};
-  const {error:saveError}=await supabase.rpc("cleanexif_admin_save_customer_access",{
-   p_email:payload.email,
-   p_whatsapp:payload.whatsapp,
-   p_plan_id:payload.plan_id,
-   p_status:payload.status,
-   p_starts_at:payload.starts_at,
-   p_expires_at:payload.expires_at,
-   p_notes:payload.notes,
-   p_access_id:editingCustomer?.id??null
-  });
-  if(saveError)setError(saveError.message);else{setNotice(editingCustomer?"Customer plan updated.":"Plan activated for customer.");setShowForm(false);setEditingCustomer(null);await loadData();}setSaving(false);
+ async function signOut(){
+  try{await supabase?.auth.signOut();}finally{setSession(null);setPlans([]);setCustomers([]);setHistory([]);}
+ }
+ async function savePlan(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setError("");setNotice("");
+  const code=planForm.code.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-");
+  const name=planForm.name.trim();
+  const price=Number(planForm.price_monthly),daily=Number(planForm.daily_images_limit);
+  const batchImages=Number(planForm.watermark_images_per_batch),batchTotal=Number(planForm.watermark_total_mb);
+  const imageFile=Number(planForm.max_image_file_mb),videoFile=Number(planForm.max_video_file_mb),sortOrder=Number(planForm.sort_order);
+  if(!code||!name){setError("Enter a valid plan name and plan code.");return;}
+  if(!Number.isFinite(price)||price<0||!Number.isInteger(daily)||daily<1||!Number.isInteger(batchImages)||batchImages<1||!Number.isInteger(batchTotal)||batchTotal<1||!Number.isInteger(imageFile)||imageFile<1||imageFile>1024||!Number.isInteger(videoFile)||videoFile<1||videoFile>1024||!Number.isInteger(sortOrder)||sortOrder<0){
+   setError("Check the plan values: price must be zero or higher; daily credits, batch counts and sizes must be positive whole numbers; file limits must be 1–1024 MB.");return;
+  }
+  setSaving(true);
+  const payload={code,name,description:planForm.description.trim()||null,price_monthly:price,watermark_images_per_batch:batchImages,watermark_total_mb:batchTotal,max_file_mb:imageFile,max_image_file_mb:imageFile,max_video_file_mb:videoFile,daily_images_limit:daily,active:planForm.active,sort_order:sortOrder};
+  try{
+   const result=editingPlan?await supabase.from("cleanexif_plans").update(payload).eq("id",editingPlan.id):await supabase.from("cleanexif_plans").insert(payload);
+   if(result.error)setError(result.error.message);else{setNotice(editingPlan?"Plan updated.":"Plan created.");setShowForm(false);setEditingPlan(null);await loadData();}
+  }catch(error){setError(error instanceof Error?error.message:"Could not save the plan. Please try again.");}
+  finally{setSaving(false);}
+ }
+ async function saveCustomer(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setError("");setNotice("");
+  const emailValue=customerForm.email.trim().toLowerCase();
+  const startsDate=new Date(customerForm.starts_at+"T00:00:00+05:00");
+  const expiresDate=customerForm.expires_at?new Date(customerForm.expires_at+"T23:59:59+05:00"):null;
+  if(!emailValue||!customerForm.plan_id||!customerForm.starts_at||Number.isNaN(startsDate.getTime())){setError("Enter a valid customer email, plan and start date.");return;}
+  if(expiresDate&& (Number.isNaN(expiresDate.getTime())||expiresDate.getTime()<startsDate.getTime())){setError("The expiry date must be on or after the plan start date.");return;}
+  const payload={email:emailValue,whatsapp:customerForm.whatsapp.trim()||null,plan_id:customerForm.plan_id,status:customerForm.status,starts_at:startsDate.toISOString(),expires_at:expiresDate?.toISOString()??null,notes:customerForm.notes.trim()||null};
+  setSaving(true);
+  try{
+   const {error:saveError}=await supabase.rpc("cleanexif_admin_save_customer_access",{
+    p_email:payload.email,p_whatsapp:payload.whatsapp,p_plan_id:payload.plan_id,p_status:payload.status,
+    p_starts_at:payload.starts_at,p_expires_at:payload.expires_at,p_notes:payload.notes,p_access_id:editingCustomer?.id??null
+   });
+   if(saveError)setError(saveError.message);else{setNotice(editingCustomer?"Customer plan updated.":"Plan activated for customer.");setShowForm(false);setEditingCustomer(null);await loadData();}
+  }catch(error){setError(error instanceof Error?error.message:"Could not save customer access. Please try again.");}
+  finally{setSaving(false);}
  }
  function openNewCustomer(){setEditingCustomer(null);setEditingPlan(null);setCustomerForm({email:"",whatsapp:"",plan_id:plans.find(p=>p.active)?.id||"",status:"active",starts_at:todayPakistanInput(),expires_at:"",notes:""});setShowForm(true);}
  function openEditCustomer(c:Customer){setEditingCustomer(c);setEditingPlan(null);setCustomerForm({email:c.email,whatsapp:c.whatsapp||"",plan_id:c.plan_id,status:c.status==="free"?"active":c.status,starts_at:pakistanDateInput(c.starts_at),expires_at:pakistanDateInput(c.expires_at),notes:c.notes||""});setShowForm(true);}
