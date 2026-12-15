@@ -1082,7 +1082,9 @@ function App() {
   if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;
   const inputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const heroHeadingRef = useRef<HTMLHeadingElement>(null);
   const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousHasSelectionRef = useRef(false);
   const [items, setItems] = useState<ImageRecord[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -1098,12 +1100,19 @@ function App() {
   useEffect(() => {
     const hasSelection = items.length > 0;
     if (heroRef.current) heroRef.current.inert = hasSelection;
-    if (!hasSelection) return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      workspaceHeadingRef.current?.focus({ preventScroll: true });
-    });
-    return () => window.cancelAnimationFrame(frame);
+    if (hasSelection) {
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        workspaceHeadingRef.current?.focus({ preventScroll: true });
+      });
+      previousHasSelectionRef.current = true;
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (previousHasSelectionRef.current) {
+      const frame = window.requestAnimationFrame(() => heroHeadingRef.current?.focus({ preventScroll: true }));
+      previousHasSelectionRef.current = false;
+      return () => window.cancelAnimationFrame(frame);
+    }
   }, [items.length]);
   const failedItems = useMemo(() => items.filter(item => !!item.cleanError && !item.cleaned), [items]);
   const noticeIsError = /unsupported format|larger than|plan allows|batch limit|could not read image|Could not clean|Batch download failed|No images could be cleaned|daily limit/i.test(notice);
@@ -1299,7 +1308,7 @@ function App() {
       <section ref={heroRef} aria-hidden={items.length > 0} className={"hero-section ce-morph-hero" + (items.length > 0 ? " is-workspace-active" : "")}><div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
         <div className="container hero-grid ce-hero-grid">
           <div className="hero-copy ce-hero-copy"><span className="eyebrow"><span className="eyebrow-icon"><ShieldCheck size={15} /></span> PHOTO PRIVACY, MADE SIMPLE</span>
-            <h1>Share the photo.<br />Not the <span>metadata.</span></h1>
+            <h1 ref={heroHeadingRef} tabIndex={-1}>Share the photo.<br />Not the <span>metadata.</span></h1>
             <p className="hero-description">Review GPS location, camera details and hidden EXIF data before sharing. CleanExif creates a fresh copy locally in your browser—your photo is never uploaded.</p>
             <div className="trust-pills"><span><LockKeyhole size={15} /> No image uploads</span><span><ScanSearch size={16} /> Review before export</span><span><Monitor size={16} /> Processed locally</span></div>
             <div className="hero-footnote"><ShieldCheck size={15} /> Your original photo is never overwritten.</div>
