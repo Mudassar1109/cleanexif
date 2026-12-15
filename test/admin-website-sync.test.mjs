@@ -55,3 +55,10 @@ test("admin save handlers validate inputs and always clear saving/loading states
   assert.match(admin, /expiry date must be on or after the plan start date/);
   assert.match(admin, /catch\(error\)\{setError\(error instanceof Error\?error.message/);
 });
+
+
+test("new admin plans default to the current Free daily-credit allowance", () => {
+  const admin = read("../src/AdminPage.tsx");
+  assert.match(admin, /daily_images_limit:"15",active:true,sort_order:String\(plans\.length\)/);
+  assert.match(admin, /async function signOut\(\)[\s\S]*?catch\(error\)[\s\S]*?finally\{setSaving\(false\);\}/);
+});
