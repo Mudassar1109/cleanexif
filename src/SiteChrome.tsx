@@ -60,8 +60,6 @@ export function SiteHeader(){
  const { dailyUsage } = usePlanAccess("metadata");
  const [headerDailyUsage,setHeaderDailyUsage]=useState(dailyUsage);
  useEffect(()=>setHeaderDailyUsage(dailyUsage),[dailyUsage]);
- const [headerDailyUsage,setHeaderDailyUsage]=useState(headerDailyUsage);
- useEffect(()=>setHeaderDailyUsage(headerDailyUsage),[headerDailyUsage]);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
