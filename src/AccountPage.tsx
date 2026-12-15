@@ -4,7 +4,7 @@ import {
   LockKeyhole, LogOut, Mail, Menu, Settings, ShieldCheck, UserRound, X,
   Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint, Video, Minimize2
 } from "lucide-react";
-import { cleanexifSupabase, usePlanAccess } from "./planAccess";
+import { cleanexifSupabase, getCleanExifSession, usePlanAccess } from "./planAccess";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 
 type View = "profile" | "subscription" | "settings" | "help";
@@ -71,10 +71,9 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
       setAuthLoading(false);
       if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
     });
-    void cleanexifSupabase.auth.getUser().then(({ data, error: authError }) => {
+    void getCleanExifSession().then(session => {
       if (!active || authStateHandled) return;
-      if (authError) setError(authError.message);
-      const next = data.user as UserShape | null;
+      const next = session?.user as UserShape ?? null;
       setUser(next);
       setAuthLoading(false);
       if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
