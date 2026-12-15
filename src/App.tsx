@@ -28,6 +28,15 @@ type ImageRecord = {
 };
 
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+const imageMimeForFile = (file: File) => {
+  const mime = file.type.toLowerCase();
+  if (ACCEPTED.includes(mime)) return mime;
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (extension === "jpg" || extension === "jpeg") return "image/jpeg";
+  if (extension === "png") return "image/png";
+  if (extension === "webp") return "image/webp";
+  return mime;
+};
 const MAX_IMAGE_PIXELS = 40_000_000;
 const formatBytes = (bytes: number) => bytes < 1024 * 1024
   ? (bytes / 1024).toFixed(0) + " KB" : (bytes / (1024 * 1024)).toFixed(2) + " MB";
@@ -140,6 +149,7 @@ async function verifyMetadata(blob: Blob): Promise<{ metadata: Meta | null; erro
 }
 
 async function cleanImage(file: File, onStage?: (stage: string) => void): Promise<Blob> {
+  const mime = imageMimeForFile(file);
   onStage?.("Decoding image");
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
@@ -150,18 +160,18 @@ async function cleanImage(file: File, onStage?: (stage: string) => void): Promis
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
-    const context = canvas.getContext("2d", { alpha: file.type !== "image/jpeg" });
+    const context = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
     if (!context) throw new Error("Your browser could not prepare this image.");
-    if (file.type === "image/jpeg") {
+    if (mime === "image/jpeg") {
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
     context.drawImage(bitmap, 0, 0);
     onStage?.("Re-encoding image");
     const output = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), file.type, 0.94);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), mime, 0.94);
     });
-    if (output.type !== file.type) throw new Error("This browser cannot export the original image format. Try a different browser.");
+    if (output.type !== mime) throw new Error("This browser cannot export the original image format. Try a different browser.");
     return output;
   } finally { bitmap.close(); }
 }
@@ -759,7 +769,7 @@ function WatermarkPage() {
     if (!incoming.length || addingFiles || busy) return;
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     setAddingFiles(true);
-    const accepted = incoming.filter(file => ["image/jpeg","image/png","image/webp"].includes(file.type) && file.size <= limits.maxFileMB * 1024 * 1024);
+    const accepted = incoming.filter(file => ACCEPTED.includes(imageMimeForFile(file)) && file.size <= limits.maxFileMB * 1024 * 1024);
     const records: WatermarkFile[] = [];
     const errors: string[] = incoming.length - accepted.length ? ["Unsupported files or files over your "+limits.maxFileMB+" MB per-file limit were skipped."] : [];
     const existingBytes = files.reduce((sum,file)=>sum+file.file.size,0);
@@ -799,9 +809,10 @@ function WatermarkPage() {
       }
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width; canvas.height = bitmap.height;
-      const ctx = canvas.getContext("2d", { alpha: item.file.type !== "image/jpeg" });
+      const mime = imageMimeForFile(item.file);
+      const ctx = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
       if (!ctx) throw new Error("Your browser could not prepare this image.");
-      if (item.file.type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0,0,canvas.width,canvas.height); }
+      if (mime === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0,0,canvas.width,canvas.height); }
       ctx.drawImage(bitmap,0,0);
       const fontSize = Math.max(12, Math.round(Math.min(canvas.width,canvas.height) * config.size / 1000));
       const label = config.text.trim().slice(0,80);
@@ -829,7 +840,7 @@ function WatermarkPage() {
         }
       }
       ctx.restore();
-      return await new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed.")),item.file.type,.94));
+      return await new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed.")),mime,.94));
     } finally { bitmap.close(); }
   };
   useEffect(() => {
@@ -1105,7 +1116,7 @@ function App() {
     const errors: string[] = [];
     let totalSize = items.reduce((sum, item) => sum + item.file.size, 0);
     for (const file of incoming) {
-      if (!ACCEPTED.includes(file.type)) { errors.push(file.name + ": unsupported format"); continue; }
+      if (!ACCEPTED.includes(imageMimeForFile(file))) { errors.push(file.name + ": unsupported format"); continue; }
       if (file.size > limits.maxFileMB * 1024 * 1024) { errors.push(file.name + ": larger than your " + limits.maxFileMB + " MB per-file limit"); continue; }
       const metadataSelectionLimit = Math.min(limits.dailyImages, limits.maxImages);
       if (items.length + valid.length >= metadataSelectionLimit) { errors.push("The Metadata Inspector allows up to " + metadataSelectionLimit + " images per batch on your current plan."); break; }
