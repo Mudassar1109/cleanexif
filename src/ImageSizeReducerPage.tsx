@@ -247,6 +247,7 @@ export default function ImageSizeReducerPage() {
   }
 
   function addFiles(fileList: FileList | File[]) {
+    if (busy) return;
     const incoming = Array.from(fileList);
     if (!incoming.length) return;
     const remainingSlots = Math.max(0, maxBatchImages - items.length);
@@ -292,7 +293,7 @@ export default function ImageSizeReducerPage() {
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setDragging(false);
-    if (event.dataTransfer.files) addFiles(event.dataTransfer.files);
+    if (!busy && event.dataTransfer.files) addFiles(event.dataTransfer.files);
   }
 
   function removeItem(id: string) {
@@ -314,6 +315,7 @@ export default function ImageSizeReducerPage() {
     setItems([]);
     setProgress({ done: 0, total: 0 });
     setNotice("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function reduceImages() {
@@ -386,6 +388,7 @@ export default function ImageSizeReducerPage() {
         failureCount++;
         const message = error instanceof Error ? error.message : "Compression failed. Try another image.";
         setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
+        if (/daily limit reached/i.test(message)) break;
       } finally {
         setProgress(previous => ({ ...previous, done: Math.min(previous.total, previous.done + 1) }));
       }
@@ -400,11 +403,16 @@ export default function ImageSizeReducerPage() {
   async function downloadAll() {
     const ready = items.filter(item => item.outputBlob && item.outputName);
     if (!ready.length) return;
-    const zip = new JSZip();
-    const usedZipNames = new Set<string>();
-    ready.forEach(item => zip.file(uniqueZipFilename(item.outputName!, usedZipNames), item.outputBlob!));
-    const blob = await zip.generateAsync({ type: "blob" });
-    saveBlob(blob, "cleanexif-compressed-images.zip");
+    try {
+      const zip = new JSZip();
+      const usedZipNames = new Set<string>();
+      ready.forEach(item => zip.file(uniqueZipFilename(item.outputName!, usedZipNames), item.outputBlob!));
+      const blob = await zip.generateAsync({ type: "blob" });
+      saveBlob(blob, "cleanexif-compressed-images.zip");
+      showNotice("ZIP download prepared for " + ready.length + " image" + (ready.length === 1 ? "" : "s") + ".", "success");
+    } catch (error) {
+      showNotice(error instanceof Error ? "Could not create the ZIP archive: " + error.message : "Could not create the ZIP archive. Download the images individually.", "error");
+    }
   }
 
   return <div className="app-shell size-reducer-page">
@@ -452,7 +460,7 @@ export default function ImageSizeReducerPage() {
       <section className="container size-reducer-workspace" aria-label="Image size reducer">
         <div className="size-reducer-main-column">
           <div className={"size-reducer-upload" + (dragging ? " is-dragging" : "")}
-            role="button" tabIndex={0}
+            role="button" tabIndex={0} aria-label="Choose images to reduce file size"
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInputRef.current?.click(); } }}
             onDragOver={event => { event.preventDefault(); setDragging(true); }}
@@ -461,10 +469,10 @@ export default function ImageSizeReducerPage() {
             <span className="size-reducer-upload-icon"><UploadCloud size={34}/></span>
             <b>Drag &amp; drop your images here</b>
             <span>or click to browse</span>
-            <button type="button" className="button button-outline" onClick={event => { event.stopPropagation(); fileInputRef.current?.click(); }} disabled={busy}><FilePlus2 size={16}/> Choose images</button>
+            <span className="button button-outline size-reducer-upload-cta" aria-hidden="true"><FilePlus2 size={16}/> Choose images</span>
             <small>JPG · PNG · WebP · AVIF · BMP · GIF · Other browser-supported image formats</small>
             {items.length>0&&<div className="size-reducer-upload-previews" style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center",marginTop:12}}>{items.slice(0,6).map(item=><img key={item.id} src={item.previewUrl} alt={item.file.name} title={item.file.name} style={{width:54,height:54,objectFit:"cover",borderRadius:8,border:"1px solid #dce6f2"}}/>)}{items.length>6&&<span>+{items.length-6} more</span>}</div>}
-            <input ref={fileInputRef} className="size-reducer-file-input" type="file" accept="image/*" multiple onChange={onFileChange} disabled={busy}/>
+            <input ref={fileInputRef} className="size-reducer-file-input" type="file" accept="image/*" multiple onClick={event => event.stopPropagation()} onChange={onFileChange} disabled={busy}/>
           </div>
 
           {notice && <p className={"size-reducer-notice is-" + noticeType} role="status" aria-live="polite"><AlertCircle size={15}/>{notice}</p>}
