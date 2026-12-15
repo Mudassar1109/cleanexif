@@ -50,3 +50,68 @@ test("account menu does not request third-party avatars in the isolated converte
   assert.match(menu, /avatar && canLoadRemoteAvatar/);
   assert.match(config.headers.find((entry) => entry.source === "/converter").headers.find((header) => header.key === "Cross-Origin-Embedder-Policy").value, /^require-corp$/);
 });
+
+
+test("tool upload handlers wait for plan limits before accepting files", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const converter = await readFile(new URL("../src/ConverterPage.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const reducer = await readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(planLoading\) \{ setNotice\("Checking your account plan/);
+  assert.match(converter, /if \(planLoading\) \{ setMessage\("Checking your account plan/);
+  assert.match(privacy, /if\(planLoading\)\{setMessage\("Checking your account plan/);
+  assert.match(reducer, /if \(planLoading\) \{ showNotice\("Checking your account plan/);
+});
+
+
+test("account help tab is deep-linkable and kept in sync with the URL", async () => {
+  const account = await readFile(new URL("../src/AccountPage.tsx", import.meta.url), "utf8");
+  assert.match(account, /tab === "subscription" \|\| tab === "settings" \|\| tab === "help"/);
+  assert.match(account, /url\.searchParams\.set\("tab", view\)/);
+  assert.match(account, /url\.searchParams\.delete\("tab"\)/);
+  assert.match(account, /addEventListener\("popstate", syncTabFromUrl\)/);
+});
+
+test("account actions recover from network errors and clear the busy state", async () => {
+  const account = await readFile(new URL("../src/AccountPage.tsx", import.meta.url), "utf8");
+  assert.match(account, /Google sign-in could not be started/);
+  assert.match(account, /Could not update your profile/);
+  assert.match(account, /Could not change your password/);
+  assert.match(account, /Could not request a password reset/);
+  assert.match(account, /finally \{ setBusy\(false\); \}/);
+});
+
+
+test("processing actions re-check account, file and batch limits at execution time", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const converter = await readFile(new URL("../src/ConverterPage.tsx", import.meta.url), "utf8");
+  const reducer = await readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.match(app, /const cleanOne = async[\s\S]*?if \(!email\)/);
+  assert.match(app, /targetItems\.reduce\(\(total, item\) => total \+ item\.file\.size, 0\) > limits\.totalMB/);
+  assert.match(app, /files\.reduce\(\(total, item\) => total \+ item\.file\.size, 0\) > limits\.totalMB/);
+  assert.match(privacy, /if\(file\.size>maxFileBytes\)/);
+  assert.match(converter, /if \(file\.size > fileLimitBytes\)/);
+  assert.match(reducer, /items\.some\(item => item\.file\.size > maxImageBytes\)/);
+});
+
+
+test("metadata credit updates are pushed to the header without refetching after every batch image", async () => {
+  const access = await readFile(new URL("../src/planAccess.ts", import.meta.url), "utf8");
+  const chrome = await readFile(new URL("../src/SiteChrome.tsx", import.meta.url), "utf8");
+  assert.match(access, /detail: \{ tool, usage: nextUsage \}/);
+  assert.match(chrome, /setHeaderDailyUsage\(detail\.usage\)/);
+  assert.doesNotMatch(chrome, /void refresh\(\)/);
+});
+
+
+test("image tools fail closed when the daily-credit balance cannot be loaded", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const converter = await readFile(new URL("../src/ConverterPage.tsx", import.meta.url), "utf8");
+  const reducer = await readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(!dailyUsage\) \{ setNotice\("Daily allowance is unavailable/);
+  assert.match(privacy, /if\(!dailyUsage\)\{setMessage\("Daily allowance is unavailable/);
+  assert.match(converter, /if \(!dailyUsage\) \{/);
+  assert.match(reducer, /creditRequiredCount > 0 && !dailyUsage/);
+});

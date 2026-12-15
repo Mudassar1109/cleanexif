@@ -44,35 +44,68 @@ export default function AdminPage(){
  useEffect(()=>{ if(session) void loadData(); },[session]);
  async function loadData(){
   if(!supabase)return; setLoading(true);setError("");
-  const [p,c,h]=await Promise.all([supabase.from("cleanexif_plans").select("*").order("sort_order"),supabase.rpc("cleanexif_admin_list_customer_access"),supabase.rpc("cleanexif_admin_list_subscription_history")]);
-  if(p.error||c.error||h.error)setError(p.error?.message||c.error?.message||h.error?.message||"Could not load admin data.");
-  else {setPlans(p.data||[]);setCustomers((c.data||[]).map((row:any)=>({...row,cleanexif_plans:{name:row.plan_name,code:row.plan_code}})));setHistory(h.data||[]);}
-  setLoading(false);
+  try{
+   const [p,c,h]=await Promise.all([supabase.from("cleanexif_plans").select("*").order("sort_order"),supabase.rpc("cleanexif_admin_list_customer_access"),supabase.rpc("cleanexif_admin_list_subscription_history")]);
+   if(p.error||c.error||h.error)setError(p.error?.message||c.error?.message||h.error?.message||"Could not load admin data.");
+   else {setPlans(p.data||[]);setCustomers((c.data||[]).map((row:any)=>({...row,cleanexif_plans:{name:row.plan_name,code:row.plan_code}})));setHistory(h.data||[]);}
+  }catch(error){setError(error instanceof Error?error.message:"Could not load admin data.");}
+  finally{setLoading(false);}
  }
- async function signIn(e:FormEvent){e.preventDefault();if(!supabase)return;setSaving(true);setError("");const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)setError(error.message);setSaving(false);}
- async function signOut(){await supabase?.auth.signOut();setSession(null);setPlans([]);setCustomers([]);setHistory([]);}
- async function savePlan(e:FormEvent){e.preventDefault();if(!supabase)return;setSaving(true);setError("");setNotice("");
-  const payload={code:planForm.code.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-"),name:planForm.name.trim(),description:planForm.description.trim()||null,price_monthly:Number(planForm.price_monthly),watermark_images_per_batch:Number(planForm.watermark_images_per_batch),watermark_total_mb:Number(planForm.watermark_total_mb),max_file_mb:Number(planForm.max_image_file_mb),max_image_file_mb:Number(planForm.max_image_file_mb),max_video_file_mb:Number(planForm.max_video_file_mb),daily_images_limit:Number(planForm.daily_images_limit),active:planForm.active,sort_order:Number(planForm.sort_order)};
-  const result=editingPlan?await supabase.from("cleanexif_plans").update(payload).eq("id",editingPlan.id):await supabase.from("cleanexif_plans").insert(payload);
-  if(result.error)setError(result.error.message);else{setNotice(editingPlan?"Plan updated.":"Plan created.");setShowForm(false);setEditingPlan(null);await loadData();}setSaving(false);
+ async function signIn(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setSaving(true);setError("");
+  try{const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)setError(error.message);}
+  catch(error){setError(error instanceof Error?error.message:"Could not sign in. Please try again.");}
+  finally{setSaving(false);}
  }
- async function saveCustomer(e:FormEvent){e.preventDefault();if(!supabase)return;setSaving(true);setError("");setNotice("");
-  const payload={email:customerForm.email.trim().toLowerCase(),whatsapp:customerForm.whatsapp.trim()||null,plan_id:customerForm.plan_id,status:customerForm.status,starts_at:new Date(customerForm.starts_at+"T00:00:00+05:00").toISOString(),expires_at:customerForm.expires_at?new Date(customerForm.expires_at+"T23:59:59+05:00").toISOString():null,notes:customerForm.notes.trim()||null};
-  const {error:saveError}=await supabase.rpc("cleanexif_admin_save_customer_access",{
-   p_email:payload.email,
-   p_whatsapp:payload.whatsapp,
-   p_plan_id:payload.plan_id,
-   p_status:payload.status,
-   p_starts_at:payload.starts_at,
-   p_expires_at:payload.expires_at,
-   p_notes:payload.notes,
-   p_access_id:editingCustomer?.id??null
-  });
-  if(saveError)setError(saveError.message);else{setNotice(editingCustomer?"Customer plan updated.":"Plan activated for customer.");setShowForm(false);setEditingCustomer(null);await loadData();}setSaving(false);
+ async function signOut(){
+  if(!supabase)return;setSaving(true);setError("");
+  try{
+   const {error:signOutError}=await supabase.auth.signOut();
+   if(signOutError){setError(signOutError.message);return;}
+   setSession(null);setPlans([]);setCustomers([]);setHistory([]);
+  }catch(error){setError(error instanceof Error?error.message:"Could not sign out. Please try again.");}
+  finally{setSaving(false);}
+ }
+ async function savePlan(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setError("");setNotice("");
+  const code=planForm.code.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-");
+  const name=planForm.name.trim();
+  const price=Number(planForm.price_monthly),daily=Number(planForm.daily_images_limit);
+  const batchImages=Number(planForm.watermark_images_per_batch),batchTotal=Number(planForm.watermark_total_mb);
+  const imageFile=Number(planForm.max_image_file_mb),videoFile=Number(planForm.max_video_file_mb),sortOrder=Number(planForm.sort_order);
+  if(!code||!name){setError("Enter a valid plan name and plan code.");return;}
+  if(!Number.isFinite(price)||price<0||!Number.isInteger(daily)||daily<1||!Number.isInteger(batchImages)||batchImages<1||!Number.isInteger(batchTotal)||batchTotal<1||!Number.isInteger(imageFile)||imageFile<1||imageFile>1024||!Number.isInteger(videoFile)||videoFile<1||videoFile>1024||!Number.isInteger(sortOrder)||sortOrder<0){
+   setError("Check the plan values: price must be zero or higher; daily credits, batch counts and sizes must be positive whole numbers; file limits must be 1–1024 MB.");return;
+  }
+  setSaving(true);
+  const payload={code,name,description:planForm.description.trim()||null,price_monthly:price,watermark_images_per_batch:batchImages,watermark_total_mb:batchTotal,max_file_mb:imageFile,max_image_file_mb:imageFile,max_video_file_mb:videoFile,daily_images_limit:daily,active:planForm.active,sort_order:sortOrder};
+  try{
+   const result=editingPlan?await supabase.from("cleanexif_plans").update(payload).eq("id",editingPlan.id):await supabase.from("cleanexif_plans").insert(payload);
+   if(result.error)setError(result.error.message);else{setNotice(editingPlan?"Plan updated.":"Plan created.");setShowForm(false);setEditingPlan(null);await loadData();}
+  }catch(error){setError(error instanceof Error?error.message:"Could not save the plan. Please try again.");}
+  finally{setSaving(false);}
+ }
+ async function saveCustomer(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setError("");setNotice("");
+  const emailValue=customerForm.email.trim().toLowerCase();
+  const startsDate=new Date(customerForm.starts_at+"T00:00:00+05:00");
+  const expiresDate=customerForm.expires_at?new Date(customerForm.expires_at+"T23:59:59+05:00"):null;
+  if(!emailValue||!customerForm.plan_id||!customerForm.starts_at||Number.isNaN(startsDate.getTime())){setError("Enter a valid customer email, plan and start date.");return;}
+  if(expiresDate&& (Number.isNaN(expiresDate.getTime())||expiresDate.getTime()<startsDate.getTime())){setError("The expiry date must be on or after the plan start date.");return;}
+  const payload={email:emailValue,whatsapp:customerForm.whatsapp.trim()||null,plan_id:customerForm.plan_id,status:customerForm.status,starts_at:startsDate.toISOString(),expires_at:expiresDate?.toISOString()??null,notes:customerForm.notes.trim()||null};
+  setSaving(true);
+  try{
+   const {error:saveError}=await supabase.rpc("cleanexif_admin_save_customer_access",{
+    p_email:payload.email,p_whatsapp:payload.whatsapp,p_plan_id:payload.plan_id,p_status:payload.status,
+    p_starts_at:payload.starts_at,p_expires_at:payload.expires_at,p_notes:payload.notes,p_access_id:editingCustomer?.id??null
+   });
+   if(saveError)setError(saveError.message);else{setNotice(editingCustomer?"Customer plan updated.":"Plan activated for customer.");setShowForm(false);setEditingCustomer(null);await loadData();}
+  }catch(error){setError(error instanceof Error?error.message:"Could not save customer access. Please try again.");}
+  finally{setSaving(false);}
  }
  function openNewCustomer(){setEditingCustomer(null);setEditingPlan(null);setCustomerForm({email:"",whatsapp:"",plan_id:plans.find(p=>p.active)?.id||"",status:"active",starts_at:todayPakistanInput(),expires_at:"",notes:""});setShowForm(true);}
  function openEditCustomer(c:Customer){setEditingCustomer(c);setEditingPlan(null);setCustomerForm({email:c.email,whatsapp:c.whatsapp||"",plan_id:c.plan_id,status:c.status==="free"?"active":c.status,starts_at:pakistanDateInput(c.starts_at),expires_at:pakistanDateInput(c.expires_at),notes:c.notes||""});setShowForm(true);}
- function openNewPlan(){setEditingPlan(null);setEditingCustomer(null);setPlanForm({code:"",name:"",description:"",price_monthly:"0",watermark_images_per_batch:"10",watermark_total_mb:"100",max_file_mb:"25",max_image_file_mb:"25",max_video_file_mb:"100",daily_images_limit:"10",active:true,sort_order:String(plans.length)});setShowForm(true);}
+ function openNewPlan(){setEditingPlan(null);setEditingCustomer(null);setPlanForm({code:"",name:"",description:"",price_monthly:"0",watermark_images_per_batch:"10",watermark_total_mb:"100",max_file_mb:"25",max_image_file_mb:"25",max_video_file_mb:"100",daily_images_limit:"15",active:true,sort_order:String(plans.length)});setShowForm(true);}
  function openEditPlan(p:Plan){setEditingPlan(p);setEditingCustomer(null);setPlanForm({code:p.code,name:p.name,description:p.description||"",price_monthly:String(p.price_monthly),watermark_images_per_batch:String(p.watermark_images_per_batch),watermark_total_mb:String(p.watermark_total_mb),max_file_mb:String(p.max_file_mb),max_image_file_mb:String(p.max_image_file_mb??p.max_file_mb??25),max_video_file_mb:String(p.max_video_file_mb??100),daily_images_limit:String(p.daily_images_limit??15),active:p.active,sort_order:String(p.sort_order)});setShowForm(true);}
  const filtered=useMemo(()=>customers.filter(c=>c.email.includes(query.toLowerCase())||(c.whatsapp||"").includes(query)),[customers,query]);
  const activeCount=customers.filter(c=>c.status==="active"&&new Date(c.starts_at)<=new Date()&&(!c.expires_at||new Date(c.expires_at)>new Date())).length;
@@ -104,8 +137,8 @@ export default function AdminPage(){
    <div className="admin-form-section-heading"><div><span className="eyebrow">DAILY ALLOWANCE</span><h3>Credits & batch limits</h3><p>These are the same allowances displayed on the website plan cards.</p></div></div>
    <div className="admin-form-grid">
     <label>Daily credits per working tool<input type="number" min="1" value={planForm.daily_images_limit} onChange={e=>setPlanForm({...planForm,daily_images_limit:e.target.value})}/><small className="admin-field-help">Each of the seven working tools gets its own separate daily balance. It is not one shared pool.</small></label>
-    <label>Cleaner & watermark images per batch<input type="number" min="1" value={planForm.watermark_images_per_batch} onChange={e=>setPlanForm({...planForm,watermark_images_per_batch:e.target.value})}/><small className="admin-field-help">Applies to Metadata Cleaner and Watermark Maker batches.</small></label>
-    <label className="span-two">Combined cleaner/watermark batch size (MB)<input type="number" min="1" value={planForm.watermark_total_mb} onChange={e=>setPlanForm({...planForm,watermark_total_mb:e.target.value})}/><small className="admin-field-help">Maximum combined size of an image batch for these two tools.</small></label>
+    <label>Images per batch (Cleaner, Watermark & Size Reducer)<input type="number" min="1" value={planForm.watermark_images_per_batch} onChange={e=>setPlanForm({...planForm,watermark_images_per_batch:e.target.value})}/><small className="admin-field-help">Applies to Metadata Cleaner, Watermark Maker and Image Size Reducer batches.</small></label>
+    <label className="span-two">Combined cleaner/watermark batch size (MB)<input type="number" min="1" value={planForm.watermark_total_mb} onChange={e=>setPlanForm({...planForm,watermark_total_mb:e.target.value})}/><small className="admin-field-help">Maximum combined size of an image batch for Metadata Cleaner, Watermark Maker and Image Size Reducer.</small></label>
    </div>
   </section>
   <section className="admin-form-section">
@@ -118,7 +151,7 @@ export default function AdminPage(){
   <p className="admin-form-note">Each successful action consumes one credit from that tool's own balance. Failed operations do not consume credits; unused credits do not roll over. Daily allowances reset at midnight Pakistan time.</p>
   <div className="admin-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowForm(false)}>Cancel</button><button className="button button-primary" disabled={saving}>{saving?"Saving…":"Save plan"}</button></div>
  </form>
- :<form className="admin-form-grid" onSubmit={saveCustomer}><label>Customer email<input type="email" required value={customerForm.email} onChange={e=>setCustomerForm({...customerForm,email:e.target.value})} placeholder="customer@example.com"/></label><label>WhatsApp number<input value={customerForm.whatsapp} onChange={e=>setCustomerForm({...customerForm,whatsapp:e.target.value})} placeholder="+92…"/></label><label>Plan<select required value={customerForm.plan_id} onChange={e=>setCustomerForm({...customerForm,plan_id:e.target.value})}><option value="">Select plan</option>{plans.filter(p=>p.active).map(p=><option key={p.id} value={p.id}>{p.name} · {money(p.price_monthly)}</option>)}</select></label>{selectedPlan&&selectedPlanPresentation&&<section className="admin-selected-plan span-two"><div className="admin-selected-plan-head"><div><span className="eyebrow">PUBLIC WEBSITE PLAN DETAILS</span><h3>{selectedPlanPresentation.title}</h3><p>{selectedPlan.description||"Clean images privately in your browser with plan-specific allowances."}</p></div><strong>{selectedPlanPresentation.price}<small>{selectedPlanPresentation.pricePeriod}</small></strong></div><div className="admin-selected-plan-grid"><div><span>Daily credits</span><b>{selectedPlanPresentation.dailyCredits} / tool</b></div><div><span>Image file</span><b>{selectedPlanPresentation.imageLimit}</b></div><div><span>Video file</span><b>{selectedPlanPresentation.videoLimit}</b></div><div><span>Cleaner / watermark batch</span><b>{selectedPlanPresentation.batchImages} images</b></div><div><span>Combined batch size</span><b>{selectedPlanPresentation.batchTotal}</b></div></div><p>Credits are separate for each working tool: Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter and Image Size Reducer.</p></section>}<label>Status<select value={customerForm.status} onChange={e=>setCustomerForm({...customerForm,status:e.target.value as Customer["status"]})}><option value="active">Active</option><option value="pending">Pending</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option></select></label><label>Start date<input type="date" required value={customerForm.starts_at} onChange={e=>setCustomerForm({...customerForm,starts_at:e.target.value})}/></label><label>Expiry date (optional)<input type="date" value={customerForm.expires_at} onChange={e=>setCustomerForm({...customerForm,expires_at:e.target.value})}/></label><label className="span-two">Admin notes<textarea rows={2} value={customerForm.notes} onChange={e=>setCustomerForm({...customerForm,notes:e.target.value})} placeholder="Payment reference or WhatsApp context (private to admins)"/></label><div className="span-two admin-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowForm(false)}>Cancel</button><button className="button button-primary" disabled={saving||!plans.some(p=>p.id===customerForm.plan_id&&p.active)}>{saving?"Saving…":editingCustomer?"Update access":"Activate plan"}</button></div></form>}</section>}
+ :<form className="admin-form-grid" onSubmit={saveCustomer}><label>Customer email<input type="email" required value={customerForm.email} onChange={e=>setCustomerForm({...customerForm,email:e.target.value})} placeholder="customer@example.com"/></label><label>WhatsApp number<input value={customerForm.whatsapp} onChange={e=>setCustomerForm({...customerForm,whatsapp:e.target.value})} placeholder="+92…"/></label><label>Plan<select required value={customerForm.plan_id} onChange={e=>setCustomerForm({...customerForm,plan_id:e.target.value})}><option value="">Select plan</option>{plans.filter(p=>p.active).map(p=><option key={p.id} value={p.id}>{p.name} · {money(p.price_monthly)}</option>)}</select></label>{selectedPlan&&selectedPlanPresentation&&<section className="admin-selected-plan span-two"><div className="admin-selected-plan-head"><div><span className="eyebrow">PUBLIC WEBSITE PLAN DETAILS</span><h3>{selectedPlanPresentation.title}</h3><p>{selectedPlan.description||"Clean images privately in your browser with plan-specific allowances."}</p></div><strong>{selectedPlanPresentation.price}<small>{selectedPlanPresentation.pricePeriod}</small></strong></div><div className="admin-selected-plan-grid"><div><span>Daily credits</span><b>{selectedPlanPresentation.dailyCredits} / tool</b></div><div><span>Image file</span><b>{selectedPlanPresentation.imageLimit}</b></div><div><span>Video file</span><b>{selectedPlanPresentation.videoLimit}</b></div><div><span>Images per batch</span><b>{selectedPlanPresentation.batchImages} images</b></div><div><span>Combined batch size</span><b>{selectedPlanPresentation.batchTotal}</b></div></div><p>Credits are separate for each working tool: Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter and Image Size Reducer.</p></section>}<label>Status<select value={customerForm.status} onChange={e=>setCustomerForm({...customerForm,status:e.target.value as Customer["status"]})}><option value="active">Active</option><option value="pending">Pending</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option></select></label><label>Start date<input type="date" required value={customerForm.starts_at} onChange={e=>setCustomerForm({...customerForm,starts_at:e.target.value})}/></label><label>Expiry date (optional)<input type="date" value={customerForm.expires_at} onChange={e=>setCustomerForm({...customerForm,expires_at:e.target.value})}/></label><label className="span-two">Admin notes<textarea rows={2} value={customerForm.notes} onChange={e=>setCustomerForm({...customerForm,notes:e.target.value})} placeholder="Payment reference or WhatsApp context (private to admins)"/></label><div className="span-two admin-form-actions"><button type="button" className="button button-secondary" onClick={()=>setShowForm(false)}>Cancel</button><button className="button button-primary" disabled={saving||!plans.some(p=>p.id===customerForm.plan_id&&p.active)}>{saving?"Saving…":editingCustomer?"Update access":"Activate plan"}</button></div></form>}</section>}
  {tab==="customers"?<section className="admin-table-card"><div className="admin-table-head"><h2>Customer subscriptions</h2><label className="admin-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search email or WhatsApp"/></label></div><div className="admin-table-scroll"><table><thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Expires</th><th>WhatsApp</th><th></th></tr></thead><tbody>{filtered.map(c=><tr key={c.id||c.user_id||c.email}><td data-label="Customer"><b>{c.email}</b><small>Added {dateLabel(c.created_at)}</small></td><td data-label="Plan">{(()=>{const plan=plans.find(p=>p.id===c.plan_id);return <><b>{c.cleanexif_plans?.name||plan?.name||"—"}</b>{plan&&<small>{planLimitSummary(plan)} · Batch {plan.watermark_images_per_batch} images / {sizeLabel(plan.watermark_total_mb)}</small>}</>;})()}</td><td data-label="Status"><span className={"admin-status status-"+(c.status==="active"&&c.expires_at&&new Date(c.expires_at)<=new Date()?"expired":c.status)}>{c.status==="active"&&c.expires_at&&new Date(c.expires_at)<=new Date()?"expired":c.status}</span></td><td data-label="Expires"><b>{dateLabel(c.expires_at)}</b><small>{expiryCountdownLabel(c.expires_at)}</small></td><td data-label="WhatsApp">{c.whatsapp||"—"}</td><td data-label="Action"><button className="admin-edit" onClick={()=>openEditCustomer(c)}>Manage</button></td></tr>)}{!filtered.length&&<tr><td colSpan={6} className="admin-empty">No customer records found.</td></tr>}</tbody></table></div></section>
  :tab==="plans"?<><section className="admin-plan-grid admin-pricing-grid">{plans.map(p=>{
   const presentation=getPlanPresentation(p);

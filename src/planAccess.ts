@@ -5,7 +5,7 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export const cleanexifSupabase = url && key
-  ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  ? createClient(url, key, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 
 export type PlanLimits = {
@@ -164,10 +164,12 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (error) throw new Error(error.message || "Could not verify your daily allowance. Please sign in and try again.");
     const row = Array.isArray(data) ? data[0] : null;
     if (!row) throw new Error("Daily allowance could not be verified. Please try again.");
-    setDailyUsage({
+    const nextUsage = {
       used: Number(row.used_count), limit: Number(row.daily_limit),
       remaining: Number(row.remaining), resetsAt: row.resets_at,
-    });
+    };
+    setDailyUsage(nextUsage);
+    window.dispatchEvent(new CustomEvent("cleanexif:daily-usage-updated", { detail: { tool, usage: nextUsage } }));
     if (!row.allowed) throw new Error("Daily limit reached (" + row.daily_limit + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
     return row;
   };

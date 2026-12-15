@@ -794,6 +794,7 @@ export default function ConverterPage() {
   };
 
   const chooseFile = (nextFile: File) => {
+    if (planLoading) { setMessage("Checking your account plan. Please try again in a moment.", "info"); return; }
     setOutput(null);
     const detected = detectFormat(nextFile, mode);
     const currentFormats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
@@ -951,12 +952,16 @@ export default function ConverterPage() {
       setMessage("Checking your daily conversion allowance. Please try again in a moment.", "info");
       return;
     }
-    if (isLocked) {
-      setMessage("Daily conversion limit reached. Your allowance resets in " + resetCountdown + ".", "error");
+    if (!dailyUsage) {
+      setMessage("The converter credit service is not ready yet. The CleanExif admin must apply the converter daily-credit SQL migration first. If the migration is already applied, refresh the page and try again.", "error");
       return;
     }
-    if (!dailyUsage) {
-      setMessage("The converter credit service is not ready yet. The CleanExif admin must apply the converter daily-credit SQL migration first.", "error");
+    if (file.size > fileLimitBytes) {
+      setMessage("This file exceeds your current " + (mode === "image" ? limits.maxImageFileMB : limits.maxVideoFileMB) + " MB per-file limit.", "error");
+      return;
+    }
+    if (isLocked) {
+      setMessage("Daily conversion limit reached. Your allowance resets in " + resetCountdown + ".", "error");
       return;
     }
     if (file.size > fileLimitBytes) {

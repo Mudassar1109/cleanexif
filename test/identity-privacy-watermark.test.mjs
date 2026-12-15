@@ -47,6 +47,13 @@ test("watermark batches retain successful files and report individual failures",
   assert.match(app, /Review the failed-file report below/);
 });
 
+test("image exports reject browser MIME fallbacks instead of mislabeling downloaded files", async () => {
+  const privacyTools = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(output\.type !== mime\)/);
+  assert.match(app, /Your browser cannot export this image in its original format/);
+  assert.match(privacyTools, /if\(blob\.type!==mime\)/);
+});
+
 test("formal legal pages disclose paid plans, Supabase account data and persistent sessions", () => {
   assert.match(app, /optional paid plans, including Pro and Business/i);
   assert.match(app, /Supabase Authentication and its database/i);
@@ -70,4 +77,14 @@ test("prerendered legal metadata matches the current policy pages", () => {
   assert.doesNotMatch(prerender, /Google AdSense|Advertising Choices|advertising resources/i);
   assert.match(prerender, /Cookie Policy \\| CleanExif/);
   assert.match(prerender, /optional paid plans/i);
+});
+
+
+test("metadata cleaner and watermark accept valid image extensions when browser MIME is blank", () => {
+  assert.match(app, /const imageMimeForFile = \(file: File\)/);
+  assert.match(app, /extension === "jpg" \|\| extension === "jpeg"/);
+  assert.match(app, /ACCEPTED\.includes\(imageMimeForFile\(file\)\)/);
+  assert.match(app, /canvas\.toBlob\([\s\S]*?mime, 0\.94\)/);
+  assert.match(app, /const mime = imageMimeForFile\(item\.file\)/);
+  assert.doesNotMatch(app, /canvas\.toBlob\([\s\S]*?item\.file\.type/);
 });

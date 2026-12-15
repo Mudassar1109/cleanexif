@@ -247,6 +247,8 @@ export default function ImageSizeReducerPage() {
   }
 
   function addFiles(fileList: FileList | File[]) {
+    if (busy) return;
+    if (planLoading) { showNotice("Checking your account plan. Please try again in a moment.", "info"); return; }
     const incoming = Array.from(fileList);
     if (!incoming.length) return;
     const remainingSlots = Math.max(0, maxBatchImages - items.length);
@@ -257,8 +259,14 @@ export default function ImageSizeReducerPage() {
 
     const additions: ReducerItem[] = [];
     const rejected: string[] = [];
+    let selectedBytes = items.reduce((total, item) => total + item.file.size, 0);
+    const totalBatchBytes = Math.max(1, Number(limits.totalMB || 100)) * 1024 * 1024;
     incoming.forEach(file => {
-      if (additions.length >= remainingSlots) return;
+      if (additions.length >= remainingSlots) {
+        const message = "Only " + remainingSlots + " more image" + (remainingSlots === 1 ? "" : "s") + " can be added to this batch.";
+        if (!rejected.includes(message)) rejected.push(message);
+        return;
+      }
       if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|avif|bmp|gif|tiff?|heic|heif|svg)$/i.test(file.name)) {
         rejected.push(file.name + " is not a recognised image file.");
         return;
@@ -271,8 +279,13 @@ export default function ImageSizeReducerPage() {
         rejected.push(file.name + " is empty.");
         return;
       }
+      if (selectedBytes + file.size > totalBatchBytes) {
+        rejected.push(file.name + " would exceed your " + limits.totalMB + " MB combined batch-size limit.");
+        return;
+      }
+      selectedBytes += file.size;
       additions.push({
-        id: crypto.randomUUID(),
+        id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2),
         file,
         previewUrl: URL.createObjectURL(file),
         status: "ready",
@@ -292,7 +305,7 @@ export default function ImageSizeReducerPage() {
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setDragging(false);
-    if (event.dataTransfer.files) addFiles(event.dataTransfer.files);
+    if (!busy && event.dataTransfer.files) addFiles(event.dataTransfer.files);
   }
 
   function removeItem(id: string) {
@@ -314,6 +327,7 @@ export default function ImageSizeReducerPage() {
     setItems([]);
     setProgress({ done: 0, total: 0 });
     setNotice("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function reduceImages() {
@@ -321,7 +335,7 @@ export default function ImageSizeReducerPage() {
       showNotice("Sign in to use your separate Image Size Reducer daily credits.", "error");
       return;
     }
-    if (planLoading) return;
+    if (planLoading) { showNotice("Checking your account plan. Please try again in a moment.", "info"); return; }
     if (!pendingItems.length) {
       showNotice("Add at least one image that still needs compression.", "info");
       return;
@@ -336,6 +350,12 @@ export default function ImageSizeReducerPage() {
       return;
     }
 
+    const maxImageBytes = maxFileMB * 1024 * 1024;
+    if (items.length > maxBatchImages) { showNotice("This batch exceeds your current " + limits.name + " image-count limit.", "error"); return; }
+    if (items.some(item => item.file.size > maxImageBytes)) { showNotice("One or more images exceed your current " + limits.name + " per-file limit.", "error"); return; }
+    if (items.reduce((total, item) => total + item.file.size, 0) > Math.max(1, Number(limits.totalMB || 100)) * 1024 * 1024) { showNotice("This batch exceeds your current " + limits.name + " combined batch-size limit.", "error"); return; }
+
+    if (creditRequiredCount > 0 && !dailyUsage) { showNotice("Daily reducer allowance is unavailable. Refresh the page and try again.", "error"); return; }
     if (creditRequiredCount > 0 && isLocked) {
       showNotice("Your daily Image Size Reducer credits are used. They reset in " + resetCountdown + ".", "error");
       return;
@@ -386,6 +406,7 @@ export default function ImageSizeReducerPage() {
         failureCount++;
         const message = error instanceof Error ? error.message : "Compression failed. Try another image.";
         setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
+        if (/daily limit reached/i.test(message)) break;
       } finally {
         setProgress(previous => ({ ...previous, done: Math.min(previous.total, previous.done + 1) }));
       }
@@ -400,11 +421,16 @@ export default function ImageSizeReducerPage() {
   async function downloadAll() {
     const ready = items.filter(item => item.outputBlob && item.outputName);
     if (!ready.length) return;
-    const zip = new JSZip();
-    const usedZipNames = new Set<string>();
-    ready.forEach(item => zip.file(uniqueZipFilename(item.outputName!, usedZipNames), item.outputBlob!));
-    const blob = await zip.generateAsync({ type: "blob" });
-    saveBlob(blob, "cleanexif-compressed-images.zip");
+    try {
+      const zip = new JSZip();
+      const usedZipNames = new Set<string>();
+      ready.forEach(item => zip.file(uniqueZipFilename(item.outputName!, usedZipNames), item.outputBlob!));
+      const blob = await zip.generateAsync({ type: "blob" });
+      saveBlob(blob, "cleanexif-compressed-images.zip");
+      showNotice("ZIP download prepared for " + ready.length + " image" + (ready.length === 1 ? "" : "s") + ".", "success");
+    } catch (error) {
+      showNotice(error instanceof Error ? "Could not create the ZIP archive: " + error.message : "Could not create the ZIP archive. Download the images individually.", "error");
+    }
   }
 
   return <div className="app-shell size-reducer-page">
@@ -452,7 +478,7 @@ export default function ImageSizeReducerPage() {
       <section className="container size-reducer-workspace" aria-label="Image size reducer">
         <div className="size-reducer-main-column">
           <div className={"size-reducer-upload" + (dragging ? " is-dragging" : "")}
-            role="button" tabIndex={0}
+            role="button" tabIndex={0} aria-label="Choose images to reduce file size"
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInputRef.current?.click(); } }}
             onDragOver={event => { event.preventDefault(); setDragging(true); }}
@@ -461,10 +487,10 @@ export default function ImageSizeReducerPage() {
             <span className="size-reducer-upload-icon"><UploadCloud size={34}/></span>
             <b>Drag &amp; drop your images here</b>
             <span>or click to browse</span>
-            <button type="button" className="button button-outline" onClick={event => { event.stopPropagation(); fileInputRef.current?.click(); }} disabled={busy}><FilePlus2 size={16}/> Choose images</button>
+            <span className="button button-outline size-reducer-upload-cta" aria-hidden="true"><FilePlus2 size={16}/> Choose images</span>
             <small>JPG · PNG · WebP · AVIF · BMP · GIF · Other browser-supported image formats</small>
             {items.length>0&&<div className="size-reducer-upload-previews" style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center",marginTop:12}}>{items.slice(0,6).map(item=><img key={item.id} src={item.previewUrl} alt={item.file.name} title={item.file.name} style={{width:54,height:54,objectFit:"cover",borderRadius:8,border:"1px solid #dce6f2"}}/>)}{items.length>6&&<span>+{items.length-6} more</span>}</div>}
-            <input ref={fileInputRef} className="size-reducer-file-input" type="file" accept="image/*" multiple onChange={onFileChange} disabled={busy}/>
+            <input ref={fileInputRef} className="size-reducer-file-input" type="file" accept="image/*" multiple onClick={event => event.stopPropagation()} onChange={onFileChange} disabled={busy}/>
           </div>
 
           {notice && <p className={"size-reducer-notice is-" + noticeType} role="status" aria-live="polite"><AlertCircle size={15}/>{notice}</p>}

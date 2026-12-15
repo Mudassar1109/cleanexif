@@ -106,9 +106,11 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
 
  const setMessage=(message:string,type:"info"|"success"|"error"="info")=>{setNotice(message);setNoticeType(type);};
  const inspect=async(next:File)=>{
+  if(next.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(mode==="scanner"){
    if(!email){setMessage("Please sign in from Account to scan images. Your selected image will remain in this tab.","error");return;}
    if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+   if(mode==="scanner"&&!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
    if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   }
   setBusy(true);setMessage("Reading image metadata in this browser…");
@@ -134,6 +136,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   }finally{setBusy(false);}
  };
  const pick=async(next:File)=>{
+  if(planLoading){setMessage("Checking your account plan. Please try again in a moment.");return;}
   setMessage("");
   setMeta(null);setOutput(null);setShowAllMetadata(false);
   const mime=mimeFor(next);
@@ -162,6 +165,8 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   if(!email){setMessage("Please sign in from Account before removing metadata. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
+  if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   setBusy(true);setMessage("Removing embedded image metadata and verifying the exported copy…");
   try{
@@ -181,6 +186,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
    }finally{
     bitmap.close();
    }
+   if(blob.type!==mime)throw new Error("Your browser cannot export this image in its original format. Try a different browser.");
    const verified=await read(new File([blob],file.name,{type:blob.type||mime}));
    await consumeImage();
    const remaining=Object.keys(verified).filter(key=>sensitiveKeys.test(key));
@@ -194,6 +200,8 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   if(!email){setMessage("Please sign in from Account before editing and exporting. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
+  if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   if(!validExifDate(dateTime)){setMessage("Date & time must use YYYY:MM:DD HH:MM:SS and be a valid date.", "error");return;}
   setBusy(true);setMessage("Updating JPEG EXIF fields and verifying the new file…");
@@ -251,7 +259,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     <div className={"daily-quota-card"+(isLocked?" is-locked":"")} role="status" aria-live="polite">
      <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Sign in to view your allowance":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
      <div className="daily-quota-track"><span style={{width:(dailyUsage?Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100):0)+"%"}}/></div>
-     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 10 · Pro 50 · Business 200 images per day"}</small>
+     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 15 · Pro 50 · Business 200 images per day"}</small>
      <a href="/plans">{isLocked?"Upgrade your plan":"View plans"}</a>
     </div>
     <label className={"privacy-tool-upload"+(dragging?" is-dragging":"")+(busy?" is-disabled":"")} htmlFor="privacy-tool-file-input"

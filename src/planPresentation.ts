@@ -67,7 +67,7 @@ export function getPlanPresentation(plan: PlanPresentationInput) {
       `${dailyLimit} daily credits for each working tool`,
       `Images up to ${imageLimit} per file`,
       `Videos up to ${sizeLabel(videoLimitMB)} per file`,
-      `${batchImages} images per cleaner / watermark batch`,
+      `${batchImages} images per batch across Metadata Cleaner, Watermark Maker and Image Size Reducer`,
       `${batchTotal} combined batch size`,
       "Private processing in your browser",
     ],

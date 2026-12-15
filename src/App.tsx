@@ -28,6 +28,15 @@ type ImageRecord = {
 };
 
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+const imageMimeForFile = (file: File) => {
+  const mime = file.type.toLowerCase();
+  if (ACCEPTED.includes(mime)) return mime;
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (extension === "jpg" || extension === "jpeg") return "image/jpeg";
+  if (extension === "png") return "image/png";
+  if (extension === "webp") return "image/webp";
+  return mime;
+};
 const MAX_IMAGE_PIXELS = 40_000_000;
 const formatBytes = (bytes: number) => bytes < 1024 * 1024
   ? (bytes / 1024).toFixed(0) + " KB" : (bytes / (1024 * 1024)).toFixed(2) + " MB";
@@ -69,6 +78,32 @@ const labelMetadataKey = (key: string) => key
   .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
   .replace(/GPS/g, "GPS").replace(/IPTC/g, "IPTC").replace(/XMP/g, "XMP")
   .replace(/_/g, " ").trim();
+const IPTC_METADATA_KEYS = new Set([
+  "applicationrecordversion", "actionadvised", "audiotype", "audiosamplingrate",
+  "audiosamplingresolution", "audioduration", "audiooutcue", "byline", "bylinetitle",
+  "caption", "captionabstract", "category", "city", "codedcharacterset", "contact",
+  "contentlocationcode", "contentlocationname", "copyrightnotice", "countrycode",
+  "countryname", "credit", "datecreated", "digitalcreationdate", "digitalcreationtime",
+  "editstatus", "editorialupdate", "envelopenumber", "envelopepriority", "expirationdate",
+  "expirationtime", "fileformat", "fileversion", "fixtureidentifier", "headline",
+  "imageorientation", "imagetype", "keywords", "languageidentifier", "objectattributereference",
+  "objectcycle", "objectname", "objecttypereference", "originaltransmissionreference",
+  "originatingprogram", "previewdata", "previewformat", "previewversion", "programversion",
+  "provincestate", "rasterizedcaption", "referencedate", "referencenumber", "referenceservice",
+  "releasedate", "releasetime", "serviceidentifier", "sublocation", "source",
+  "specialinstructions", "subjectreference", "supplementalcategories", "timecreated",
+  "urgency", "writereditor"
+]);
+const isIptcMetadataKey = (key: string) => {
+  if (/^(?:IPTC|IptcApplication2|Iptc4xmpCore)(?:[._:]|[A-Z])/i.test(key)) return true;
+  if (/[.:]/.test(key)) return false;
+  return IPTC_METADATA_KEYS.has(key.toLowerCase());
+};
+// Exifr preserves XMP namespace objects when parsing the full metadata tree.
+// Their flattened keys (for example GPano.CroppedAreaImageWidth or crs:RawFileName)
+// are XMP fields even when they do not begin with the literal "XMP." prefix.
+const isXmpMetadataKey = (key: string) =>
+  /^(?:XMP[._:]|(?:GPano|crs|photoshop|dc|xmp|exif|tiff|aux|Iptc4xmpCore|Iptc4xmpExt|MicrosoftPhoto|MP|xmpNote|xmpMM|stEvt|stRef|stMfs|stDim|stFnt|stVer|stJob|stMgr|stSnd)[.:_])/i.test(key);
 const getMetaCategories = (meta: Meta | null) => {
   const groups = [
     { id: "gps", label: "GPS & location", rows: [] as { key: string; label: string; value: string }[] },
@@ -123,6 +158,7 @@ async function verifyMetadata(blob: Blob): Promise<{ metadata: Meta | null; erro
 }
 
 async function cleanImage(file: File, onStage?: (stage: string) => void): Promise<Blob> {
+  const mime = imageMimeForFile(file);
   onStage?.("Decoding image");
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
@@ -133,18 +169,18 @@ async function cleanImage(file: File, onStage?: (stage: string) => void): Promis
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
-    const context = canvas.getContext("2d", { alpha: file.type !== "image/jpeg" });
+    const context = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
     if (!context) throw new Error("Your browser could not prepare this image.");
-    if (file.type === "image/jpeg") {
+    if (mime === "image/jpeg") {
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
     context.drawImage(bitmap, 0, 0);
     onStage?.("Re-encoding image");
     const output = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), file.type, 0.94);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed. Please try another image.")), mime, 0.94);
     });
-    if (output.type !== file.type) throw new Error("This browser cannot export the original image format. Try a different browser.");
+    if (output.type !== mime) throw new Error("This browser cannot export the original image format. Try a different browser.");
     return output;
   } finally { bitmap.close(); }
 }
@@ -740,8 +776,9 @@ function WatermarkPage() {
   const addFiles = async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length || addingFiles || busy) return;
+    if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     setAddingFiles(true);
-    const accepted = incoming.filter(file => ["image/jpeg","image/png","image/webp"].includes(file.type) && file.size <= limits.maxFileMB * 1024 * 1024);
+    const accepted = incoming.filter(file => ACCEPTED.includes(imageMimeForFile(file)) && file.size <= limits.maxFileMB * 1024 * 1024);
     const records: WatermarkFile[] = [];
     const errors: string[] = incoming.length - accepted.length ? ["Unsupported files or files over your "+limits.maxFileMB+" MB per-file limit were skipped."] : [];
     const existingBytes = files.reduce((sum,file)=>sum+file.file.size,0);
@@ -781,9 +818,10 @@ function WatermarkPage() {
       }
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width; canvas.height = bitmap.height;
-      const ctx = canvas.getContext("2d", { alpha: item.file.type !== "image/jpeg" });
+      const mime = imageMimeForFile(item.file);
+      const ctx = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
       if (!ctx) throw new Error("Your browser could not prepare this image.");
-      if (item.file.type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0,0,canvas.width,canvas.height); }
+      if (mime === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0,0,canvas.width,canvas.height); }
       ctx.drawImage(bitmap,0,0);
       const fontSize = Math.max(12, Math.round(Math.min(canvas.width,canvas.height) * config.size / 1000));
       const label = config.text.trim().slice(0,80);
@@ -811,7 +849,9 @@ function WatermarkPage() {
         }
       }
       ctx.restore();
-      return await new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed.")),item.file.type,.94));
+      const output = await new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed.")),mime,.94));
+      if (output.type !== mime) throw new Error("Your browser cannot export this image in its original format. Try a different browser or image format.");
+      return output;
     } finally { bitmap.close(); }
   };
   useEffect(() => {
@@ -834,6 +874,8 @@ function WatermarkPage() {
   const exportOne = async (item: WatermarkFile) => {
     if (!email) { setNotice("Please sign in from Account before watermarking. Your selected images will remain in this tab."); return; }
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (!dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
+    if (item.file.size > limits.maxFileMB * 1024 * 1024) { setNotice("This image exceeds your current " + limits.name + " per-file limit."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     if (!settings.text.trim()) { setNotice("Enter watermark text first."); return; }
     setBusy(true);
@@ -862,6 +904,10 @@ function WatermarkPage() {
     if (!files.length || busy) return;
     if (!email) { setNotice("Please sign in from Account before watermarking. Your selected images will remain in this tab."); return; }
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (!dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
+    if (files.length > limits.maxImages) { setNotice("This batch exceeds your current " + limits.name + " image-count limit."); return; }
+    if (files.some(item => item.file.size > limits.maxFileMB * 1024 * 1024)) { setNotice("One or more images exceed your current " + limits.name + " per-file limit."); return; }
+    if (files.reduce((total, item) => total + item.file.size, 0) > limits.totalMB * 1024 * 1024) { setNotice("This batch exceeds your current " + limits.name + " combined batch-size limit."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     if (!settings.text.trim()) { setNotice("Enter watermark text first."); return; }
     setBusy(true);
@@ -1046,6 +1092,10 @@ function App() {
   if (["privacy-policy", "terms", "disclaimer", "cookie-policy"].includes(legalPath)) return <LegalPage type={legalPath} />;
   if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;
   const inputRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroHeadingRef = useRef<HTMLHeadingElement>(null);
+  const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousHasSelectionRef = useRef(false);
   const [items, setItems] = useState<ImageRecord[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -1059,9 +1109,21 @@ function App() {
   const metadataCategories = useMemo(() => getMetaCategories(active?.metadata ?? null), [active]);
   const metadataRows = useMemo(() => metadataCategories.flatMap(group => group.rows), [metadataCategories]);
   useEffect(() => {
-    if (!items.length) return;
-    const frame = window.requestAnimationFrame(() => document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    return () => window.cancelAnimationFrame(frame);
+    const hasSelection = items.length > 0;
+    if (heroRef.current) heroRef.current.inert = hasSelection;
+    if (hasSelection) {
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        workspaceHeadingRef.current?.focus({ preventScroll: true });
+      });
+      previousHasSelectionRef.current = true;
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (previousHasSelectionRef.current) {
+      const frame = window.requestAnimationFrame(() => heroHeadingRef.current?.focus({ preventScroll: true }));
+      previousHasSelectionRef.current = false;
+      return () => window.cancelAnimationFrame(frame);
+    }
   }, [items.length]);
   const failedItems = useMemo(() => items.filter(item => !!item.cleanError && !item.cleaned), [items]);
   const noticeIsError = /unsupported format|larger than|plan allows|batch limit|could not read image|Could not clean|Batch download failed|No images could be cleaned|daily limit/i.test(notice);
@@ -1073,13 +1135,14 @@ function App() {
   const addFiles = useCallback(async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length) return;
+    if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     setAddingFiles(true);
     setAddProgress({ done: 0, total: incoming.length });
     const valid: File[] = [];
     const errors: string[] = [];
     let totalSize = items.reduce((sum, item) => sum + item.file.size, 0);
     for (const file of incoming) {
-      if (!ACCEPTED.includes(file.type)) { errors.push(file.name + ": unsupported format"); continue; }
+      if (!ACCEPTED.includes(imageMimeForFile(file))) { errors.push(file.name + ": unsupported format"); continue; }
       if (file.size > limits.maxFileMB * 1024 * 1024) { errors.push(file.name + ": larger than your " + limits.maxFileMB + " MB per-file limit"); continue; }
       const metadataSelectionLimit = Math.min(limits.dailyImages, limits.maxImages);
       if (items.length + valid.length >= metadataSelectionLimit) { errors.push("The Metadata Inspector allows up to " + metadataSelectionLimit + " images per batch on your current plan."); break; }
@@ -1143,8 +1206,14 @@ function App() {
       if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
     });
     setItems([]); setActiveId(null); setNotice("");
+    if (inputRef.current) inputRef.current.value = "";
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   };
   const cleanOne = async (item: ImageRecord) => {
+    if (!email) { setNotice("Please sign in from Account before cleaning images."); return; }
+    if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (!dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
+    if (item.file.size > (limits.maxImageFileMB || limits.maxFileMB) * 1024 * 1024) { setNotice("This image exceeds your current " + limits.name + " per-file limit."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     setBusy(true);
     setCleaningStage("Starting local processing");
@@ -1183,18 +1252,24 @@ function App() {
   const cleanAll = async (targetItems: ImageRecord[] = items) => {
     if (!targetItems.length || busy) return;
     if (!email) { setNotice("Please sign in from Account before cleaning images. Your selected images are still available in this tab."); return; }
+    if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (targetItems.some(item => !item.cleaned) && !dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
+    const maxImageBytes = (limits.maxImageFileMB || limits.maxFileMB) * 1024 * 1024;
+    if (targetItems.length > limits.maxImages) { setNotice("This batch exceeds your current " + limits.name + " image-count limit."); return; }
+    if (targetItems.some(item => item.file.size > maxImageBytes)) { setNotice("One or more images exceed your current " + limits.name + " per-file limit."); return; }
+    if (targetItems.reduce((total, item) => total + item.file.size, 0) > limits.totalMB * 1024 * 1024) { setNotice("This batch exceeds your current " + limits.name + " combined batch-size limit."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     setBusy(true); setCleaningStage("Preparing batch"); setNotice("Cleaning images locally in your browser…");
     setBatchProgress({ done: 0, total: targetItems.length });
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    const { default: JSZip } = await import("jszip");
-    const zip = new JSZip();
-    const usedZipNames = new Set<string>();
     let success = 0;
     let failed = 0;
     let quotaReached = false;
     let processed = 0;
     try {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      const { default: JSZip } = await import("jszip");
+      const zip = new JSZip();
+      const usedZipNames = new Set<string>();
       for (const item of targetItems) {
         try {
           setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, status: "cleaning" } : entry));
@@ -1251,15 +1326,15 @@ function App() {
     {notice && <div className={"toast-notice" + (noticeIsError ? " toast-error" : " toast-success")} role={noticeIsError ? "alert" : "status"} aria-live="assertive"><span className="toast-icon">{noticeIsError ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}</span><span className="toast-message">{notice}</span><button className="toast-close" type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={17} /></button></div>}
 
     <main>
-      <section className="hero-section"><div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
-        <div className="container hero-grid">
-          <div className="hero-copy"><span className="eyebrow"><span className="eyebrow-icon"><ShieldCheck size={15} /></span> PHOTO PRIVACY, MADE SIMPLE</span>
-            <h1>Share the photo.<br />Not the <span>metadata.</span></h1>
+      <section ref={heroRef} aria-hidden={items.length > 0} className={"hero-section ce-morph-hero" + (items.length > 0 ? " is-workspace-active" : "")}><div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
+        <div className="container hero-grid ce-hero-grid">
+          <div className="hero-copy ce-hero-copy"><span className="eyebrow"><span className="eyebrow-icon"><ShieldCheck size={15} /></span> PHOTO PRIVACY, MADE SIMPLE</span>
+            <h1 ref={heroHeadingRef} tabIndex={-1}>Share the photo.<br />Not the <span>metadata.</span></h1>
             <p className="hero-description">Review GPS location, camera details and hidden EXIF data before sharing. CleanExif creates a fresh copy locally in your browser—your photo is never uploaded.</p>
             <div className="trust-pills"><span><LockKeyhole size={15} /> No image uploads</span><span><ScanSearch size={16} /> Review before export</span><span><Monitor size={16} /> Processed locally</span></div>
             <div className="hero-footnote"><ShieldCheck size={15} /> Your original photo is never overwritten.</div>
           </div>
-          <div className="hero-visual" id="tool">
+          <div className="hero-visual ce-hero-visual" id="tool">
             <div className="upload-card">
               <div className={"drop-zone" + (dragging ? " drop-active" : "")}
                 onDragEnter={event => { event.preventDefault(); setDragging(true); }}
@@ -1276,10 +1351,10 @@ function App() {
               <div className="upload-card-bottom"><span><LockKeyhole size={14} /> Processed locally</span><span><CheckCircle2 size={14} /> Account required for daily credits</span></div>
               <div className={"daily-quota-card" + (isLocked ? " is-locked" : "")}><div><b>{dailyUsage ? limits.name + " daily allowance" : "Daily image allowance"}</b><strong>{dailyUsage ? dailyUsage.remaining + " / " + dailyUsage.limit + " images left" : email ? "Loading your allowance…" : "Sign in to view your allowance"}</strong></div><div className="daily-quota-track"><span style={{width:(dailyUsage ? Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100) : 0)+"%"}}/></div><small>{dailyUsage ? (isLocked ? "Limit reached · Unlocks in " + resetCountdown : dailyUsage.used + " used today · Resets in " + resetCountdown) : "Free 15 · Pro 50 · Business 200 images per day"}</small><a href="/plans">{isLocked ? "Upgrade your plan" : "View plans"}</a></div>
             </div>
-            <div className="floating-meta"><div className="floating-image"><ImageIcon size={30} /><span>Private image</span></div><div className="meta-chip"><MapPin size={16} /> GPS location</div><div className="meta-chip"><Camera size={16} /> Camera details</div><div className="meta-chip"><Fingerprint size={16} /> EXIF metadata</div><div className="floating-shield"><ShieldCheck size={24} /></div></div>
+            <div className="floating-meta ce-floating-meta" aria-hidden="true"><div className="floating-image"><ImageIcon size={30} /><span>Private image</span></div><div className="meta-chip"><MapPin size={16} /> GPS location</div><div className="meta-chip"><Camera size={16} /> Camera details</div><div className="meta-chip"><Fingerprint size={16} /> EXIF metadata</div><div className="floating-shield"><ShieldCheck size={24} /></div></div>
           </div>
         </div>
-        <div className="container feature-strip">
+        <div className="container feature-strip ce-hero-features">
           <div className="feature-item"><span className="feature-icon"><Eye /></span><div><b>View metadata</b><small>See what information your photos contain.</small></div></div>
           <div className="feature-item"><span className="feature-icon"><ImageIcon /></span><div><b>Remove EXIF</b><small>Strip supported hidden image metadata.</small></div></div>
           <div className="feature-item"><span className="feature-icon"><Download /></span><div><b>Download clean</b><small>Save a fresh copy without embedded metadata.</small></div></div>
@@ -1292,38 +1367,52 @@ function App() {
 
       {!isMetadataCleanerPage && items.length === 0 && <Suspense fallback={<div className="container" aria-hidden="true" />}><HomeShowcase /></Suspense>}
 
-      {items.length > 0 && <section id="metadata-workspace" className="tool-workspace" aria-live="polite"><div className="container">
-        <div className="workspace-heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
-          <div className="workspace-actions"><button className="button button-outline" onClick={() => inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={16} /> Add images</button>{failedItems.length > 0 && <button className="button button-outline" onClick={() => void cleanAll(failedItems)} disabled={!email || busy} title={!email ? "Sign in to use daily image credits" : undefined}><RefreshCw size={15} /> Retry failed ({failedItems.length})</button>}<button className="button button-primary" onClick={() => void cleanAll()} disabled={!email || busy || addingFiles || items.length === 0 || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}><Download size={16} /> {busy ? "Cleaning…" : !email ? "Sign in to clean images" : isLocked ? "Daily limit reached" : "Clean all & download ZIP"}</button><button className="icon-button" aria-label="Clear all images" onClick={clearAll} disabled={busy}><Trash2 size={17} /></button></div></div>
+      {items.length > 0 && <section id="metadata-workspace" className="tool-workspace ce-morph-workspace" aria-live="polite"><div className="container">
+        <div className="workspace-heading ce-inspector-toolbar"><div><span className="eyebrow">YOUR WORKSPACE</span><h2 ref={workspaceHeadingRef} tabIndex={-1} id="metadata-workspace-heading">Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
+          <div className="workspace-actions ce-workspace-actions"><button className="button button-outline" onClick={() => inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={16} /> Add more images</button>{failedItems.length > 0 && <button className="button button-outline" onClick={() => void cleanAll(failedItems)} disabled={!email || busy} title={!email ? "Sign in to use daily image credits" : undefined}><RefreshCw size={15} /> Retry failed ({failedItems.length})</button>}<button className="button button-primary" onClick={() => void cleanAll()} disabled={!email || planLoading || busy || addingFiles || items.length === 0 || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}><Download size={16} /> {busy ? "Cleaning…" : !email ? "Sign in to clean images" : isLocked ? "Daily limit reached" : "Clean all & download ZIP"}</button><button className="button button-outline ce-clear-all" aria-label="Clear all images" onClick={clearAll} disabled={busy || addingFiles}><Trash2 size={15} /> Clear all</button></div></div>
         {addingFiles && <div className="processing-panel batch-progress" role="status" aria-live="polite"><div className="processing-top"><UploadCloud size={15}/><b>Preparing selected images</b><span>{addProgress.done}/{addProgress.total}</span></div><div className="processing-track"><span style={{width:(addProgress.total ? addProgress.done/addProgress.total*100 : 0)+"%"}}/></div><p>Reading image dimensions and metadata locally in your browser.</p></div>}
         {busy && <div className="processing-panel batch-progress" role="status" aria-live="polite"><div className="processing-top"><RefreshCw className="spin" size={15} /><b>{cleaningStage || "Processing batch"}</b><span>Working</span></div><div className="processing-track"><span style={{ width: batchProgress.total ? ((batchProgress.done / batchProgress.total) * 100) + "%" : "0%" }} /></div><p>{batchProgress.done} of {batchProgress.total} images processed. Images are cleaned and verified locally; the ZIP archive downloads when ready.</p></div>}
-        <div className="workspace-grid"><div className="image-list"><div className="panel-label">SELECTED IMAGES <span>{items.length}</span></div>
+        <div className="workspace-grid ce-inspector-grid"><div className="image-list ce-inspector-file-list"><div className="panel-label">SELECTED IMAGES <span>{items.length}</span></div>
           {items.map(item => <button key={item.id} className={"image-list-item" + (active?.id === item.id ? " selected" : "")} onClick={() => setActiveId(item.id)}>
             <img src={item.preview} alt="" /><span className="image-list-copy"><b>{item.file.name}</b><small>{formatBytes(item.file.size)} · {item.width} × {item.height}</small></span>
             <span className={"status-dot " + item.status} title={item.status} /> <span className={"remove-image" + (busy ? " remove-disabled" : "")} role="button" aria-disabled={busy} aria-label={"Remove " + item.file.name} onClick={event => { event.stopPropagation(); if (!busy) removeItem(item.id); }}><X size={15} /></span>
           </button>)}
         </div>
-        {active && <div className="inspector-panel"><div className="inspector-preview"><img src={active.status === "clean" && active.cleanedUrl ? active.cleanedUrl : active.preview} alt={active.status === "clean" ? "Cleaned preview of " + active.file.name : active.file.name} /><div className="preview-caption"><b>{active.status === "clean" ? "Cleaned preview" : active.file.name}</b><span>{active.width} × {active.height} · {(active.cleaned?.type || active.file.type).split("/")[1]?.toUpperCase()} · {formatBytes(active.cleaned?.size ?? active.file.size)}</span></div></div>
-          <div className="metadata-panel">
-            <section className="metadata-category file-properties-category">
-              <h4>File &amp; image properties <span>7</span></h4>
-              <div className="metadata-table">
-                <div className="metadata-row"><span>File name</span><b>{active.file.name}</b></div>
-                <div className="metadata-row"><span>File format</span><b>{active.file.type || active.file.name.split(".").pop()?.toUpperCase() || "Unknown"}</b></div>
-                <div className="metadata-row"><span>File size</span><b>{formatBytes(active.file.size)}</b></div>
-                <div className="metadata-row"><span>Image dimensions</span><b>{active.width} × {active.height} px</b></div>
-                <div className="metadata-row"><span>Total pixels</span><b>{(active.width * active.height).toLocaleString()}</b></div>
-                <div className="metadata-row"><span>Aspect ratio</span><b>{active.height ? (active.width / active.height).toFixed(3) + " : 1" : "—"}</b></div>
-                <div className="metadata-row"><span>File modified</span><b>{active.file.lastModified ? new Date(active.file.lastModified).toLocaleString() : "Not available"}</b></div>
+        {active && <div className="inspector-panel ce-inspector-panel"><div className="ce-inspector-sticky"><div className="inspector-preview ce-inspector-preview"><img src={active.status === "clean" && active.cleanedUrl ? active.cleanedUrl : active.preview} alt={active.status === "clean" ? "Cleaned preview of " + active.file.name : active.file.name} /><div className="preview-caption"><b>{active.status === "clean" ? "Cleaned preview" : active.file.name}</b><span>{active.width} × {active.height} · {(active.cleaned?.type || active.file.type).split("/")[1]?.toUpperCase()} · {formatBytes(active.cleaned?.size ?? active.file.size)}</span></div></div><div className="ce-image-facts"><div><span>Dimensions</span><b>{active.width} × {active.height} px</b></div><div><span>Format</span><b>{active.file.type.split("/")[1]?.toUpperCase() || "Unknown"}</b></div><div><span>Before</span><b>{formatBytes(active.file.size)}</b></div><div><span>After cleaning</span><b>{active.cleaned ? formatBytes(active.cleaned.size) : "Shown after export"}</b></div></div><div className="ce-inspector-primary-action">{active.status === "clean" ? <button className="button button-primary clean-button" onClick={() => downloadItem(active)} disabled={!!active.downloaded}><Download size={16}/> {active.downloaded ? "Downloaded" : "Download clean image"}</button> : <button className="button button-primary clean-button" onClick={() => void cleanOne(active)} disabled={!email || planLoading || active.status === "cleaning" || busy || isLocked}>{active.status === "cleaning" ? "Processing image…" : !email ? "Sign in to remove metadata" : isLocked ? "Daily limit reached" : <><ShieldCheck size={17}/> Remove Metadata &amp; Download</>}</button>}</div></div>
+          <div className="metadata-panel ce-metadata-scroll">{(() => {
+              const riskGroups = metadataCategories.filter(group => ["gps", "camera", "datetime"].includes(group.id));
+              const riskCount = riskGroups.reduce((sum, group) => sum + group.rows.length, 0);
+              return <section className={"ce-privacy-alert" + (riskCount ? " has-risk" : " is-clean")} aria-live="polite">
+                {riskCount ? <><div className="ce-alert-heading"><AlertCircle size={19}/><div><b>High-risk privacy details detected</b><span>{riskCount} potentially identifying field{riskCount === 1 ? "" : "s"} found in this image</span></div></div><div className="ce-alert-tags">{riskGroups.map(group => <span key={group.id}>{group.label} · {group.rows.length}</span>)}</div></> : <div className="ce-alert-heading"><ShieldCheck size={19}/><div><b>No high-risk privacy alerts detected</b><span>No readable GPS, camera/device or capture timestamp fields were found.</span></div></div>}
+              </section>;
+            })()}
+            <section className="metadata-category file-properties-category ce-file-properties">
+              <div className="ce-data-section-heading"><div><span className="ce-data-kicker">IMAGE OVERVIEW</span><h3>File &amp; image properties</h3></div><span className="ce-data-count">7 details</span></div>
+              <div className="ce-file-properties-grid">
+                <div className="ce-file-property ce-file-property-wide"><span>File name</span><b title={active.file.name}>{active.file.name}</b></div>
+                <div className="ce-file-property"><span>Format</span><b>{(active.file.type || active.file.name.split(".").pop() || "Unknown").replace(/^image\//i, "").toUpperCase()}</b></div>
+                <div className="ce-file-property"><span>File size</span><b>{formatBytes(active.file.size)}</b></div>
+                <div className="ce-file-property"><span>Dimensions</span><b>{active.width} × {active.height} px</b></div>
+                <div className="ce-file-property"><span>Total pixels</span><b>{(active.width * active.height).toLocaleString()}</b></div>
+                <div className="ce-file-property"><span>Aspect ratio</span><b>{active.height ? (active.width / active.height).toFixed(3) + " : 1" : "—"}</b></div>
+                <div className="ce-file-property"><span>Last modified</span><b>{active.file.lastModified ? new Date(active.file.lastModified).toLocaleString() : "Not available"}</b></div>
               </div>
-              <p className="metadata-info-note">File properties come from the selected file and browser. They are not embedded EXIF camera data.</p>
+              <p className="ce-data-note">These details describe the selected file. They are separate from embedded camera metadata.</p>
             </section>
-            <div className="panel-label">{active.status === "clean" ? "ORIGINAL EMBEDDED METADATA (BEFORE CLEANING)" : "EMBEDDED METADATA FOUND"} <span>{metadataRows.length} fields</span></div>
-            {metadataRows.length ? <div className="metadata-categories">{metadataCategories.map(group => <section className="metadata-category" key={group.id}><h4>{group.label}<span>{group.rows.length}</span></h4><div className="metadata-table">{group.rows.map(row => <div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></section>)}</div> : <div className="empty-metadata"><Fingerprint size={25} /><b>No readable EXIF fields found</b><span>No readable embedded EXIF, GPS, IPTC or XMP fields were found in this file. PNG images often contain only basic image properties; camera details appear only when the source file actually stores them.</span></div>}
+            <div className="ce-embedded-heading"><div><span className="ce-data-kicker">METADATA INSPECTOR</span><h3>{active.status === "clean" ? "Original embedded metadata" : "Embedded metadata"}</h3></div><span className="ce-data-count">{metadataRows.length} {metadataRows.length === 1 ? "field" : "fields"}</span></div>
+            {metadataRows.length ? (() => {
+              const iptcRows = metadataRows.filter(row => isIptcMetadataKey(row.key));
+              const xmpRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && isXmpMetadataKey(row.key));
+              const exifRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && !isXmpMetadataKey(row.key));
+              const sections = [
+                { id: "exif", label: "EXIF metadata", rows: exifRows },
+                { id: "iptc", label: "IPTC metadata", rows: iptcRows },
+                { id: "xmp", label: "XMP metadata", rows: xmpRows }
+              ].filter(section => section.rows.length);
+              return <div className="metadata-categories ce-metadata-categories">{sections.map(section => <details className="metadata-category ce-metadata-accordion" key={section.id} open={section.id === "exif"}><summary>{section.label}<span>{section.rows.length}</span></summary><div className="metadata-table">{section.rows.map(row => <div className="metadata-row" key={row.key}><span>{row.label}</span><b>{row.value}</b></div>)}</div></details>)}</div>;
+            })() : <div className="empty-metadata"><Fingerprint size={25} /><b>No readable EXIF fields found</b><span>No readable embedded EXIF, GPS, IPTC or XMP fields were found in this file. PNG images often contain only basic image properties; camera details appear only when the source file actually stores them.</span></div>}
             {active.cleanError && <p className="error-text">{active.cleanError}</p>}
-            {active.status === "clean" ? <div className="clean-success"><CheckCircle2 size={17} /><span>{active.cleanCheckError ? "Copy ready · verification incomplete" : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Copy ready · review remaining fields" : "Clean copy verified by readable metadata check"}</span><button className="button button-primary" onClick={() => downloadItem(active)} disabled={!!active.downloaded}><Download size={15} /> {active.downloaded ? "Downloaded" : "Download"}</button></div> :
-              <button className="button button-primary clean-button" onClick={() => void cleanOne(active)} disabled={!email || active.status === "cleaning" || busy || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}>{active.status === "cleaning" ? <><RefreshCw className="spin" size={16} /> Processing image…</> : !email ? <><LockKeyhole size={17} /> Sign in to remove metadata</> : isLocked ? <><LockKeyhole size={17} /> Daily limit reached · {resetCountdown}</> : <><ShieldCheck size={17} /> Remove metadata</>}</button>}
-             {!email && active.status !== "clean" && <a className="clean-sign-in" href="/account">Sign in to use your daily image credits</a>}
+            {active.status === "clean" && <div className="clean-success"><CheckCircle2 size={17} /><span>{active.cleanCheckError ? "Copy ready · verification incomplete" : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Copy ready · review remaining fields" : "Clean copy verified by readable metadata check"}</span></div>}
             {active.status === "cleaning" && <div className="processing-panel" role="status" aria-live="polite"><div className="processing-top"><RefreshCw className="spin" size={15} /><b>{cleaningStage || "Processing locally"}</b><span>In progress</span></div><div className="processing-track"><span /></div><p>Decoding pixels, creating a fresh image and checking its metadata — all in your browser.</p></div>}
             {active.status === "clean" && <div className="comparison-panel"><div><span>Original privacy fields</span><b>{metadataRows.length}</b></div><div><span>Clean copy fields</span><b>{active.cleanCheckError ? "Not verified" : active.cleanCheck ? Object.keys(active.cleanCheck).length : 0}</b></div><div><span>File size</span><b>{formatBytes(active.file.size)} → {formatBytes(active.cleaned?.size ?? 0)}</b></div></div>}
             {active.status === "clean" && <p className={"verification-note" + (active.cleanCheckError || (active.cleanCheck && Object.keys(active.cleanCheck).length) ? " verification-warning" : "")}><ShieldCheck size={14} /> {active.cleanCheckError ? "The clean copy is ready, but automatic metadata verification was unavailable. Check the downloaded file with another metadata reader before sharing sensitive images." : active.cleanCheck && Object.keys(active.cleanCheck).length ? "Verification detected remaining readable fields: " + Object.keys(active.cleanCheck).slice(0, 6).join(", ") + ". Review the exported file before sharing." : "No readable metadata fields were detected in the exported copy. This check is not a forensic guarantee."}</p>}<p className="small-disclaimer">A fresh image copy is created. JPEG and WebP are re-encoded at high quality; a small quality or file-size difference may occur.</p>

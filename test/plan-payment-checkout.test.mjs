@@ -55,3 +55,21 @@ test("payment CTA uses the same original WhatsApp brand icon as the floating sup
   assert.match(original, /<WhatsAppBrandIcon \/>/);
   assert.match(css, /background:#25D366/);
 });
+
+
+test("payment flow refuses to send proof when live plan pricing cannot be verified", async () => {
+  const payment = await readFile(new URL("../src/PaymentPage.tsx", import.meta.url), "utf8");
+  assert.match(payment, /plansLoaded/);
+  assert.match(payment, /disabled=\{!plansLoaded \|\| !!plansError\}/);
+  assert.match(payment, /Current plan prices could not be verified/);
+  assert.match(payment, /if \(!plansLoaded \|\| plansError \|\| !selectedMethod\?\.available\) return/);
+  assert.match(payment, /disabled=\{!selectedMethod\?\.available \|\| authLoading \|\| !plansLoaded \|\| !!plansError\}/);
+});
+
+test("converter keeps actionable guidance when its daily-credit migration is unavailable", async () => {
+  const converter = await read("../src/ConverterPage.tsx");
+  assert.match(converter, /converter credit service is not ready yet/);
+  assert.match(converter, /converter daily-credit SQL migration first/);
+  assert.match(converter, /If the migration is already applied, refresh the page/);
+  assert.doesNotMatch(converter, /Daily conversion allowance is unavailable/);
+});

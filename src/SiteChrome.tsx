@@ -4,7 +4,7 @@ import {
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles
 } from "lucide-react";
-import { cleanexifSupabase } from "./planAccess";
+import { cleanexifSupabase, usePlanAccess } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
 
 const categoryGroups = [
@@ -57,10 +57,21 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 }
 
 export function SiteHeader(){
+ const { dailyUsage } = usePlanAccess("metadata");
+ const [headerDailyUsage,setHeaderDailyUsage]=useState(dailyUsage);
+ useEffect(()=>setHeaderDailyUsage(dailyUsage),[dailyUsage]);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
+ useEffect(()=>{
+  const onDailyUsageUpdated=(event:Event)=>{
+   const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string}}>).detail;
+   if(detail?.tool==="metadata"&&detail.usage)setHeaderDailyUsage(detail.usage);
+  };
+  window.addEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
+  return()=>window.removeEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
+ },[]);
  useEffect(()=>{
   if(!categoriesOpen)return;
   const onPointerDown=(event:PointerEvent)=>{
@@ -134,7 +145,7 @@ export function SiteHeader(){
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-login-link ce-header-login" href="/login">Login</a>}
-     <a className="ce-signup-link ce-header-cta" href={email?"/metadata-cleaner#tool":"/signup"}>Get Started <ArrowRight size={16}/></a>
+     {email ? <span className="ce-header-credit-badge" aria-label={headerDailyUsage ? `${headerDailyUsage.remaining} of ${headerDailyUsage.limit} metadata credits remaining today` : "Daily metadata credits"}>{headerDailyUsage ? `${headerDailyUsage.remaining}/${headerDailyUsage.limit} Metadata credits` : "Metadata credits"}</span> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
     </div>
    </nav>
   </div>
@@ -165,7 +176,7 @@ export function SiteFooter(){
    </div>
    <div className="ce-footer-bottom">
     <BrandLockup compact/>
-    <span>© 2027 CleanExif · Private image processing in your browser</span>
+    <span>© 2026 CleanExif · Private image processing in your browser</span>
     <span className="ce-footer-bottom-links"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></span>
    </div>
   </div>

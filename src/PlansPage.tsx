@@ -9,7 +9,7 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 
 type PricingPlan={id?:string;code:string;name:string;description:string|null;price_monthly:number;watermark_images_per_batch:number;watermark_total_mb:number;max_file_mb:number;max_image_file_mb:number;max_video_file_mb:number;daily_images_limit:number;active:boolean;sort_order:number};
 const DEFAULT_PLANS:PricingPlan[]=[
- {code:"free",name:"Free",description:"For personal image privacy, essential cleanup and everyday media conversions.",price_monthly:0,watermark_images_per_batch:10,watermark_total_mb:100,max_file_mb:25,max_image_file_mb:25,max_video_file_mb:100,daily_images_limit:10,active:true,sort_order:0},
+ {code:"free",name:"Free",description:"For personal image privacy, essential cleanup and everyday media conversions.",price_monthly:0,watermark_images_per_batch:10,watermark_total_mb:100,max_file_mb:25,max_image_file_mb:25,max_video_file_mb:100,daily_images_limit:15,active:true,sort_order:0},
  {code:"pro",name:"Pro",description:"For creators who need more daily credits and larger media files.",price_monthly:4.99,watermark_images_per_batch:50,watermark_total_mb:500,max_file_mb:50,max_image_file_mb:50,max_video_file_mb:500,daily_images_limit:50,active:true,sort_order:1},
  {code:"business",name:"Business",description:"For professional workflows with the highest available limits.",price_monthly:12.99,watermark_images_per_batch:100,watermark_total_mb:1000,max_file_mb:100,max_image_file_mb:100,max_video_file_mb:1024,daily_images_limit:200,active:true,sort_order:2}
 ];
@@ -41,6 +41,11 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
       }
       return {...row,max_image_file_mb:Number(row.max_image_file_mb??row.max_file_mb??25),max_video_file_mb:Number(row.max_video_file_mb??(row.code==="business"?1024:row.code==="pro"?500:100))};
      }) as PricingPlan[]);
+    setPlansLoaded(true);
+   },()=>{
+    if(cancelled)return;
+    setPlansError("Could not refresh plan details. Showing the last built-in defaults.");
+    setPlans(DEFAULT_PLANS);
     setPlansLoaded(true);
    });
   return()=>{cancelled=true;};

@@ -45,7 +45,7 @@ test("compression runs in the browser and supports quality, dimensions and outpu
 
 test("batch queue offers before/after preview and individual or ZIP downloads", async () => {
   const page = await read("../src/ImageSizeReducerPage.tsx");
-  assert.match(page, /multiple onChange=\{onFileChange\}/);
+  assert.match(page, /multiple[\s\S]*?onChange=\{onFileChange\}/);
   assert.match(page, /Before/);
   assert.match(page, /After/);
   assert.match(page, /saveBlob\(item\.outputBlob!/);
@@ -101,6 +101,12 @@ test("quota preflight counts only images that need compression or format convers
   assert.match(page, /creditRequiredCount > dailyUsage\.remaining/);
   assert.match(page, /creditRequiredCount > 0 && isLocked/);
   assert.doesNotMatch(page, /pendingItems\.length > dailyUsage\.remaining/);
+  assert.match(page, /if \(busy\) return;[\s\S]*const incoming = Array\.from\(fileList\)/);
+  assert.match(page, /if \(!busy && event\.dataTransfer\.files\) addFiles/);
+  assert.match(page, /if \(\/daily limit reached\/i\.test\(message\)\) break/);
+  assert.match(page, /Could not create the ZIP archive/);
+  assert.match(page, /aria-label="Choose images to reduce file size"/);
+  assert.doesNotMatch(page, /<button type="button" className="button button-outline" onClick=\{event => \{ event\.stopPropagation\(\); fileInputRef\.current\?\.click\(\); \}\}/);
 });
 
 
@@ -136,4 +142,20 @@ test("Image Size Reducer shows the signed-in user's live daily usage, remaining 
   assert.match(css, /@media \(max-width: 640px\)/);
   assert.doesNotMatch(page, /Daily credits by plan/);
   assert.doesNotMatch(page, /cleanexif_plans/);
+});
+
+
+test("image reducer enforces the configured combined batch-size limit and supports older browsers without randomUUID", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /let selectedBytes = items\.reduce/);
+  assert.match(page, /const totalBatchBytes = Math\.max\(1, Number\(limits\.totalMB \|\| 100\)\) \* 1024 \* 1024/);
+  assert.match(page, /would exceed your .* combined batch-size limit/);
+  assert.match(page, /typeof crypto !== "undefined" && "randomUUID" in crypto \? crypto\.randomUUID\(\)/);
+});
+
+
+test("reducer reports files skipped when the selected batch reaches its image-count limit", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /Only " \+ remainingSlots \+ " more image/);
+  assert.match(page, /if \(!rejected\.includes\(message\)\) rejected\.push\(message\)/);
 });

@@ -72,11 +72,11 @@ test("dedicated tool guide page covers all seven tools and their usage and secur
   assert.ok(prerender.includes('{ path: "tools-guide"'));
 });
 
-test("footer preserves original routes and uses the requested 2027 copyright", async () => {
+test("footer preserves original routes and uses the requested 2026 copyright", async () => {
   const footer = await read("../src/SiteChrome.tsx");
   const paths = ["/", "/tools-guide", "/plans", "/how-it-works", "/faq", "/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer", "/privacy", "/blog", "/account?tab=help", "/payment", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy", "/tools-guide"];
   for (const path of paths) assert.ok(footer.includes('href="' + path + '"'), "missing footer route " + path);
-  assert.ok(footer.includes("© 2027 CleanExif · Private image processing in your browser"));
+  assert.ok(footer.includes("© 2026 CleanExif · Private image processing in your browser"));
   assert.ok(footer.includes('<a href="/privacy-policy">Privacy</a>'));
   assert.ok(footer.includes('<a href="/terms">Terms</a>'));
   assert.ok(footer.includes('<a href="/disclaimer">Disclaimer</a>'));
