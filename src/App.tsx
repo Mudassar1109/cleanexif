@@ -79,19 +79,23 @@ const labelMetadataKey = (key: string) => key
   .replace(/GPS/g, "GPS").replace(/IPTC/g, "IPTC").replace(/XMP/g, "XMP")
   .replace(/_/g, " ").trim();
 const IPTC_METADATA_KEYS = new Set([
-  "applicationrecordversion", "byline", "bylinetitle", "caption", "category", "city",
-  "codedcharacterset", "contact", "contentlocationcode", "contentlocationname",
-  "copyrightnotice", "countryname", "datecreated", "digitalcreationdate",
-  "digitalcreationtime", "editstatus", "envelopenumber", "envelopepriority",
-  "expirationdate", "fileformat", "fileversion", "fixtureidentifier", "headline",
-  "imageorientation", "imagetype", "keywords", "languageidentifier", "objectname",
-  "originaltransmissionreference", "previewdata", "previewformat", "previewversion",
-  "program", "provinceState".toLowerCase(), "referencedate", "referencenumber",
-  "referenceservice", "releasedate", "serviceidentifier", "source",
-  "specialinstructions", "supplementalcategories", "urgency", "writereditor"
+  "applicationrecordversion", "actionadvised", "audiotype", "audiosamplingrate",
+  "audiosamplingresolution", "audioduration", "audiooutcue", "byline", "bylinetitle",
+  "caption", "captionabstract", "category", "city", "codedcharacterset", "contact",
+  "contentlocationcode", "contentlocationname", "copyrightnotice", "countrycode",
+  "countryname", "credit", "datecreated", "digitalcreationdate", "digitalcreationtime",
+  "editstatus", "editorialupdate", "envelopenumber", "envelopepriority", "expirationdate",
+  "expirationtime", "fileformat", "fileversion", "fixtureidentifier", "headline",
+  "imageorientation", "imagetype", "keywords", "languageidentifier", "objectattributereference",
+  "objectcycle", "objectname", "objecttypereference", "originaltransmissionreference",
+  "originatingprogram", "previewdata", "previewformat", "previewversion", "programversion",
+  "provincestate", "rasterizedcaption", "referencedate", "referencenumber", "referenceservice",
+  "releasedate", "releasetime", "serviceidentifier", "sublocation", "source",
+  "specialinstructions", "subjectreference", "supplementalcategories", "timecreated",
+  "urgency", "writereditor"
 ]);
 const isIptcMetadataKey = (key: string) => {
-  if (/^(?:IPTC|IptcApplication2)[._:]/i.test(key)) return true;
+  if (/^(?:IPTC|IptcApplication2|Iptc4xmpCore)(?:[._:]|[A-Z])/i.test(key)) return true;
   if (/[.:]/.test(key)) return false;
   return IPTC_METADATA_KEYS.has(key.toLowerCase());
 };
