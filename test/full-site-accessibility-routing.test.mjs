@@ -50,3 +50,15 @@ test("account menu does not request third-party avatars in the isolated converte
   assert.match(menu, /avatar && canLoadRemoteAvatar/);
   assert.match(config.headers.find((entry) => entry.source === "/converter").headers.find((header) => header.key === "Cross-Origin-Embedder-Policy").value, /^require-corp$/);
 });
+
+
+test("tool upload handlers wait for plan limits before accepting files", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const converter = await readFile(new URL("../src/ConverterPage.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  const reducer = await readFile(new URL("../src/ImageSizeReducerPage.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(planLoading\) \{ setNotice\("Checking your account plan/);
+  assert.match(converter, /if \(planLoading\) \{ setMessage\("Checking your account plan/);
+  assert.match(privacy, /if\(planLoading\)\{setMessage\("Checking your account plan/);
+  assert.match(reducer, /if \(planLoading\) \{ showNotice\("Checking your account plan/);
+});
