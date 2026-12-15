@@ -335,7 +335,7 @@ export default function ImageSizeReducerPage() {
       showNotice("Sign in to use your separate Image Size Reducer daily credits.", "error");
       return;
     }
-    if (planLoading) return;
+    if (planLoading) { showNotice("Checking your account plan. Please try again in a moment.", "info"); return; }
     if (!pendingItems.length) {
       showNotice("Add at least one image that still needs compression.", "info");
       return;
@@ -349,6 +349,11 @@ export default function ImageSizeReducerPage() {
       showNotice(error instanceof Error ? error.message : "Enter a valid target size.", "error");
       return;
     }
+
+    const maxImageBytes = maxFileMB * 1024 * 1024;
+    if (items.length > maxBatchImages) { showNotice("This batch exceeds your current " + limits.name + " image-count limit.", "error"); return; }
+    if (items.some(item => item.file.size > maxImageBytes)) { showNotice("One or more images exceed your current " + limits.name + " per-file limit.", "error"); return; }
+    if (items.reduce((total, item) => total + item.file.size, 0) > Math.max(1, Number(limits.totalMB || 100)) * 1024 * 1024) { showNotice("This batch exceeds your current " + limits.name + " combined batch-size limit.", "error"); return; }
 
     if (creditRequiredCount > 0 && isLocked) {
       showNotice("Your daily Image Size Reducer credits are used. They reset in " + resetCountdown + ".", "error");
