@@ -248,6 +248,7 @@ export default function ImageSizeReducerPage() {
 
   function addFiles(fileList: FileList | File[]) {
     if (busy) return;
+    if (planLoading) { showNotice("Checking your account plan. Please try again in a moment.", "info"); return; }
     const incoming = Array.from(fileList);
     if (!incoming.length) return;
     const remainingSlots = Math.max(0, maxBatchImages - items.length);
