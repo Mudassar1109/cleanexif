@@ -55,3 +55,12 @@ test("payment CTA uses the same original WhatsApp brand icon as the floating sup
   assert.match(original, /<WhatsAppBrandIcon \/>/);
   assert.match(css, /background:#25D366/);
 });
+
+
+test("payment flow refuses to send proof when live plan pricing cannot be verified", async () => {
+  const payment = await readFile(new URL("../src/PaymentPage.tsx", import.meta.url), "utf8");
+  assert.match(payment, /plansLoaded/);
+  assert.match(payment, /Current plan prices could not be verified/);
+  assert.match(payment, /if \(!plansLoaded \|\| plansError \|\| !selectedMethod\?\.available\) return/);
+  assert.match(payment, /disabled=\{!selectedMethod\?\.available \|\| authLoading \|\| !plansLoaded \|\| !!plansError\}/);
+});
