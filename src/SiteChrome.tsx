@@ -57,11 +57,19 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 }
 
 export function SiteHeader(){
- const { dailyUsage } = usePlanAccess("metadata");
+ const { dailyUsage, refresh } = usePlanAccess("metadata");
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
+ useEffect(()=>{
+  const onDailyUsageUpdated=(event:Event)=>{
+   const detail=(event as CustomEvent<{tool?:string}>).detail;
+   if(detail?.tool==="metadata")void refresh();
+  };
+  window.addEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
+  return()=>window.removeEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
+ },[refresh]);
  useEffect(()=>{
   if(!categoriesOpen)return;
   const onPointerDown=(event:PointerEvent)=>{
