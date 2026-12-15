@@ -65,3 +65,11 @@ test("payment flow refuses to send proof when live plan pricing cannot be verifi
   assert.match(payment, /if \(!plansLoaded \|\| plansError \|\| !selectedMethod\?\.available\) return/);
   assert.match(payment, /disabled=\{!selectedMethod\?\.available \|\| authLoading \|\| !plansLoaded \|\| !!plansError\}/);
 });
+
+test("converter keeps actionable guidance when its daily-credit migration is unavailable", async () => {
+  const converter = await read("../src/ConverterPage.tsx");
+  assert.match(converter, /converter credit service is not ready yet/);
+  assert.match(converter, /converter daily-credit SQL migration first/);
+  assert.match(converter, /If the migration is already applied, refresh the page/);
+  assert.doesNotMatch(converter, /Daily conversion allowance is unavailable/);
+});
