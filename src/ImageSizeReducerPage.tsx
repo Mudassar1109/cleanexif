@@ -355,6 +355,7 @@ export default function ImageSizeReducerPage() {
     if (items.some(item => item.file.size > maxImageBytes)) { showNotice("One or more images exceed your current " + limits.name + " per-file limit.", "error"); return; }
     if (items.reduce((total, item) => total + item.file.size, 0) > Math.max(1, Number(limits.totalMB || 100)) * 1024 * 1024) { showNotice("This batch exceeds your current " + limits.name + " combined batch-size limit.", "error"); return; }
 
+    if (creditRequiredCount > 0 && !dailyUsage) { showNotice("Daily reducer allowance is unavailable. Refresh the page and try again.", "error"); return; }
     if (creditRequiredCount > 0 && isLocked) {
       showNotice("Your daily Image Size Reducer credits are used. They reset in " + resetCountdown + ".", "error");
       return;
