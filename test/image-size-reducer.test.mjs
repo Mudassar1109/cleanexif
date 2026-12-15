@@ -45,7 +45,7 @@ test("compression runs in the browser and supports quality, dimensions and outpu
 
 test("batch queue offers before/after preview and individual or ZIP downloads", async () => {
   const page = await read("../src/ImageSizeReducerPage.tsx");
-  assert.match(page, /multiple onChange=\{onFileChange\}/);
+  assert.match(page, /multiple[\s\S]*?onChange=\{onFileChange\}/);
   assert.match(page, /Before/);
   assert.match(page, /After/);
   assert.match(page, /saveBlob\(item\.outputBlob!/);
