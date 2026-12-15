@@ -143,3 +143,12 @@ test("Image Size Reducer shows the signed-in user's live daily usage, remaining 
   assert.doesNotMatch(page, /Daily credits by plan/);
   assert.doesNotMatch(page, /cleanexif_plans/);
 });
+
+
+test("image reducer enforces the configured combined batch-size limit and supports older browsers without randomUUID", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /let selectedBytes = items\.reduce/);
+  assert.match(page, /const totalBatchBytes = Math\.max\(1, Number\(limits\.totalMB \|\| 100\)\) \* 1024 \* 1024/);
+  assert.match(page, /would exceed your .* combined batch-size limit/);
+  assert.match(page, /typeof crypto !== "undefined" && "randomUUID" in crypto \? crypto\.randomUUID\(\)/);
+});
