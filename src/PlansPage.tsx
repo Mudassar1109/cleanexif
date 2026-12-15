@@ -42,7 +42,7 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
       return {...row,max_image_file_mb:Number(row.max_image_file_mb??row.max_file_mb??25),max_video_file_mb:Number(row.max_video_file_mb??(row.code==="business"?1024:row.code==="pro"?500:100))};
      }) as PricingPlan[]);
     setPlansLoaded(true);
-   }).catch(()=>{
+   },()=>{
     if(cancelled)return;
     setPlansError("Could not refresh plan details. Showing the last built-in defaults.");
     setPlans(DEFAULT_PLANS);
