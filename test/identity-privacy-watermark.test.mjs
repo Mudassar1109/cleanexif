@@ -47,6 +47,13 @@ test("watermark batches retain successful files and report individual failures",
   assert.match(app, /Review the failed-file report below/);
 });
 
+test("image exports reject browser MIME fallbacks instead of mislabeling downloaded files", async () => {
+  const privacyTools = await readFile(new URL("../src/PrivacyTools.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(output\.type !== mime\)/);
+  assert.match(app, /Your browser cannot export this image in its original format/);
+  assert.match(privacyTools, /if\(blob\.type!==mime\)/);
+});
+
 test("formal legal pages disclose paid plans, Supabase account data and persistent sessions", () => {
   assert.match(app, /optional paid plans, including Pro and Business/i);
   assert.match(app, /Supabase Authentication and its database/i);
