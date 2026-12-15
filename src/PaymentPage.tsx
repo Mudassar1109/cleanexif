@@ -125,7 +125,7 @@ export default function PaymentPage() {
         <div className="payment-plan-options">
           {plans.map((item) => {
             const active = item.code === selectedCode;
-            return <button key={item.code} type="button" className={"payment-plan-option" + (active ? " is-active" : "")} aria-pressed={active} onClick={() => { setSelectedCode(item.code); setSelectedMethodId(null); }}>
+            return <button key={item.code} type="button" className={"payment-plan-option" + (active ? " is-active" : "")} aria-pressed={active} disabled={!plansLoaded || !!plansError} onClick={() => { setSelectedCode(item.code); setSelectedMethodId(null); }}>
               <span className="payment-plan-option-top"><b>{item.name}</b>{active && <CheckCircle2 size={17} />}</span>
               <strong>{"$" + item.price_monthly.toFixed(2)} <small>/ month</small></strong>
               <span className="payment-plan-pkr">{fxRate ? "≈ PKR " + formatPkr(item.price_monthly * fxRate.rate) + " / month" : "PKR reference rate unavailable"}</span>
