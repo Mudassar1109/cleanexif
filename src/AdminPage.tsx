@@ -58,7 +58,13 @@ export default function AdminPage(){
   finally{setSaving(false);}
  }
  async function signOut(){
-  try{await supabase?.auth.signOut();}finally{setSession(null);setPlans([]);setCustomers([]);setHistory([]);}
+  if(!supabase)return;setSaving(true);setError("");
+  try{
+   const {error:signOutError}=await supabase.auth.signOut();
+   if(signOutError){setError(signOutError.message);return;}
+   setSession(null);setPlans([]);setCustomers([]);setHistory([]);
+  }catch(error){setError(error instanceof Error?error.message:"Could not sign out. Please try again.");}
+  finally{setSaving(false);}
  }
  async function savePlan(e:FormEvent){
   e.preventDefault();if(!supabase)return;setError("");setNotice("");
@@ -99,7 +105,7 @@ export default function AdminPage(){
  }
  function openNewCustomer(){setEditingCustomer(null);setEditingPlan(null);setCustomerForm({email:"",whatsapp:"",plan_id:plans.find(p=>p.active)?.id||"",status:"active",starts_at:todayPakistanInput(),expires_at:"",notes:""});setShowForm(true);}
  function openEditCustomer(c:Customer){setEditingCustomer(c);setEditingPlan(null);setCustomerForm({email:c.email,whatsapp:c.whatsapp||"",plan_id:c.plan_id,status:c.status==="free"?"active":c.status,starts_at:pakistanDateInput(c.starts_at),expires_at:pakistanDateInput(c.expires_at),notes:c.notes||""});setShowForm(true);}
- function openNewPlan(){setEditingPlan(null);setEditingCustomer(null);setPlanForm({code:"",name:"",description:"",price_monthly:"0",watermark_images_per_batch:"10",watermark_total_mb:"100",max_file_mb:"25",max_image_file_mb:"25",max_video_file_mb:"100",daily_images_limit:"10",active:true,sort_order:String(plans.length)});setShowForm(true);}
+ function openNewPlan(){setEditingPlan(null);setEditingCustomer(null);setPlanForm({code:"",name:"",description:"",price_monthly:"0",watermark_images_per_batch:"10",watermark_total_mb:"100",max_file_mb:"25",max_image_file_mb:"25",max_video_file_mb:"100",daily_images_limit:"15",active:true,sort_order:String(plans.length)});setShowForm(true);}
  function openEditPlan(p:Plan){setEditingPlan(p);setEditingCustomer(null);setPlanForm({code:p.code,name:p.name,description:p.description||"",price_monthly:String(p.price_monthly),watermark_images_per_batch:String(p.watermark_images_per_batch),watermark_total_mb:String(p.watermark_total_mb),max_file_mb:String(p.max_file_mb),max_image_file_mb:String(p.max_image_file_mb??p.max_file_mb??25),max_video_file_mb:String(p.max_video_file_mb??100),daily_images_limit:String(p.daily_images_limit??15),active:p.active,sort_order:String(p.sort_order)});setShowForm(true);}
  const filtered=useMemo(()=>customers.filter(c=>c.email.includes(query.toLowerCase())||(c.whatsapp||"").includes(query)),[customers,query]);
  const activeCount=customers.filter(c=>c.status==="active"&&new Date(c.starts_at)<=new Date()&&(!c.expires_at||new Date(c.expires_at)>new Date())).length;
