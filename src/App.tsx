@@ -1212,6 +1212,7 @@ function App() {
   const cleanOne = async (item: ImageRecord) => {
     if (!email) { setNotice("Please sign in from Account before cleaning images."); return; }
     if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
+    if (!dailyUsage) { setNotice("Daily allowance is unavailable. Refresh the page and try again."); return; }
     if (item.file.size > (limits.maxImageFileMB || limits.maxFileMB) * 1024 * 1024) { setNotice("This image exceeds your current " + limits.name + " per-file limit."); return; }
     if (isLocked) { setNotice("Daily limit reached. Your allowance resets in " + resetCountdown + "."); return; }
     setBusy(true);
