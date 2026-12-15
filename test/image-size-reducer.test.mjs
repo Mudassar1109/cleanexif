@@ -101,6 +101,12 @@ test("quota preflight counts only images that need compression or format convers
   assert.match(page, /creditRequiredCount > dailyUsage\.remaining/);
   assert.match(page, /creditRequiredCount > 0 && isLocked/);
   assert.doesNotMatch(page, /pendingItems\.length > dailyUsage\.remaining/);
+  assert.match(page, /if \(busy\) return;[\s\S]*const incoming = Array\.from\(fileList\)/);
+  assert.match(page, /if \(!busy && event\.dataTransfer\.files\) addFiles/);
+  assert.match(page, /if \(\/daily limit reached\/i\.test\(message\)\) break/);
+  assert.match(page, /Could not create the ZIP archive/);
+  assert.match(page, /aria-label="Choose images to reduce file size"/);
+  assert.doesNotMatch(page, /<button type="button" className="button button-outline" onClick=\{event => \{ event\.stopPropagation\(\); fileInputRef\.current\?\.click\(\); \}\}/);
 });
 
 
