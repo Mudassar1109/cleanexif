@@ -757,6 +757,7 @@ function WatermarkPage() {
   const addFiles = async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length || addingFiles || busy) return;
+    if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     setAddingFiles(true);
     const accepted = incoming.filter(file => ["image/jpeg","image/png","image/webp"].includes(file.type) && file.size <= limits.maxFileMB * 1024 * 1024);
     const records: WatermarkFile[] = [];
@@ -1097,6 +1098,7 @@ function App() {
   const addFiles = useCallback(async (list: FileList | File[]) => {
     const incoming = Array.from(list);
     if (!incoming.length) return;
+    if (planLoading) { setNotice("Checking your account plan. Please try again in a moment."); return; }
     setAddingFiles(true);
     setAddProgress({ done: 0, total: incoming.length });
     const valid: File[] = [];
