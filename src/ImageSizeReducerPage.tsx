@@ -259,6 +259,8 @@ export default function ImageSizeReducerPage() {
 
     const additions: ReducerItem[] = [];
     const rejected: string[] = [];
+    let selectedBytes = items.reduce((total, item) => total + item.file.size, 0);
+    const totalBatchBytes = Math.max(1, Number(limits.totalMB || 100)) * 1024 * 1024;
     incoming.forEach(file => {
       if (additions.length >= remainingSlots) return;
       if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|avif|bmp|gif|tiff?|heic|heif|svg)$/i.test(file.name)) {
@@ -273,8 +275,13 @@ export default function ImageSizeReducerPage() {
         rejected.push(file.name + " is empty.");
         return;
       }
+      if (selectedBytes + file.size > totalBatchBytes) {
+        rejected.push(file.name + " would exceed your " + limits.totalMB + " MB combined batch-size limit.");
+        return;
+      }
+      selectedBytes += file.size;
       additions.push({
-        id: crypto.randomUUID(),
+        id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2),
         file,
         previewUrl: URL.createObjectURL(file),
         status: "ready",
