@@ -30,3 +30,12 @@ test("clearing selected images restores the landing page at the top of the viewp
   const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.match(app, /window\.scrollTo\(\{ top: 0, behavior: "smooth" \}\)/);
 });
+
+
+test("metadata batch ZIP dependency loads inside the guarded processing block", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const cleanAllStart = app.indexOf("const cleanAll = async");
+  const tryStart = app.indexOf("try {", cleanAllStart);
+  const zipImport = app.indexOf('await import("jszip")', cleanAllStart);
+  assert.ok(cleanAllStart >= 0 && tryStart > cleanAllStart && zipImport > tryStart);
+});
