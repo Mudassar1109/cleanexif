@@ -62,3 +62,21 @@ test("tool upload handlers wait for plan limits before accepting files", async (
   assert.match(privacy, /if\(planLoading\)\{setMessage\("Checking your account plan/);
   assert.match(reducer, /if \(planLoading\) \{ showNotice\("Checking your account plan/);
 });
+
+
+test("account help tab is deep-linkable and kept in sync with the URL", async () => {
+  const account = await readFile(new URL("../src/AccountPage.tsx", import.meta.url), "utf8");
+  assert.match(account, /tab === "subscription" \|\| tab === "settings" \|\| tab === "help"/);
+  assert.match(account, /url\.searchParams\.set\("tab", view\)/);
+  assert.match(account, /url\.searchParams\.delete\("tab"\)/);
+  assert.match(account, /addEventListener\("popstate", syncTabFromUrl\)/);
+});
+
+test("account actions recover from network errors and clear the busy state", async () => {
+  const account = await readFile(new URL("../src/AccountPage.tsx", import.meta.url), "utf8");
+  assert.match(account, /Google sign-in could not be started/);
+  assert.match(account, /Could not update your profile/);
+  assert.match(account, /Could not change your password/);
+  assert.match(account, /Could not request a password reset/);
+  assert.match(account, /finally \{ setBusy\(false\); \}/);
+});
