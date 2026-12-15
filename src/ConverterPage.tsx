@@ -952,6 +952,10 @@ export default function ConverterPage() {
       setMessage("Checking your daily conversion allowance. Please try again in a moment.", "info");
       return;
     }
+    if (file.size > fileLimitBytes) {
+      setMessage("This file exceeds your current " + (mode === "image" ? limits.maxImageFileMB : limits.maxVideoFileMB) + " MB per-file limit.", "error");
+      return;
+    }
     if (isLocked) {
       setMessage("Daily conversion limit reached. Your allowance resets in " + resetCountdown + ".", "error");
       return;
