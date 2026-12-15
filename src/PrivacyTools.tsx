@@ -106,6 +106,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
 
  const setMessage=(message:string,type:"info"|"success"|"error"="info")=>{setNotice(message);setNoticeType(type);};
  const inspect=async(next:File)=>{
+  if(next.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(mode==="scanner"){
    if(!email){setMessage("Please sign in from Account to scan images. Your selected image will remain in this tab.","error");return;}
    if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
@@ -163,6 +164,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   if(!email){setMessage("Please sign in from Account before removing metadata. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   setBusy(true);setMessage("Removing embedded image metadata and verifying the exported copy…");
   try{
@@ -196,6 +198,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
   if(!file)return;
   if(!email){setMessage("Please sign in from Account before editing and exporting. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
+  if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
   if(!validExifDate(dateTime)){setMessage("Date & time must use YYYY:MM:DD HH:MM:SS and be a valid date.", "error");return;}
   setBusy(true);setMessage("Updating JPEG EXIF fields and verifying the new file…");
