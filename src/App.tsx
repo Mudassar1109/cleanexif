@@ -840,7 +840,9 @@ function WatermarkPage() {
         }
       }
       ctx.restore();
-      return await new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed.")),mime,.94));
+      const output = await new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed.")),mime,.94));
+      if (output.type !== mime) throw new Error("Your browser cannot export this image in its original format. Try a different browser or image format.");
+      return output;
     } finally { bitmap.close(); }
   };
   useEffect(() => {
