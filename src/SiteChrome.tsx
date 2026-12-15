@@ -57,19 +57,23 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 }
 
 export function SiteHeader(){
- const { dailyUsage, refresh } = usePlanAccess("metadata");
+ const { dailyUsage } = usePlanAccess("metadata");
+ const [headerDailyUsage,setHeaderDailyUsage]=useState(dailyUsage);
+ useEffect(()=>setHeaderDailyUsage(dailyUsage),[dailyUsage]);
+ const [headerDailyUsage,setHeaderDailyUsage]=useState(headerDailyUsage);
+ useEffect(()=>setHeaderDailyUsage(headerDailyUsage),[headerDailyUsage]);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [email,setEmail]=useState<string|null>(null);
  const navRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(!cleanexifSupabase)return;cleanexifSupabase.auth.getSession().then(({data})=>setEmail(data.session?.user.email??null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
  useEffect(()=>{
   const onDailyUsageUpdated=(event:Event)=>{
-   const detail=(event as CustomEvent<{tool?:string}>).detail;
-   if(detail?.tool==="metadata")void refresh();
+   const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string|null}}>).detail;
+   if(detail?.tool==="metadata"&&detail.usage)setHeaderDailyUsage(detail.usage);
   };
   window.addEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
   return()=>window.removeEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
- },[refresh]);
+ },[]);
  useEffect(()=>{
   if(!categoriesOpen)return;
   const onPointerDown=(event:PointerEvent)=>{
@@ -143,7 +147,7 @@ export function SiteHeader(){
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-login-link ce-header-login" href="/login">Login</a>}
-     {email ? <span className="ce-header-credit-badge" aria-label={dailyUsage ? `${dailyUsage.remaining} of ${dailyUsage.limit} credits remaining today` : "Daily credits"}>{dailyUsage ? `${dailyUsage.remaining}/${dailyUsage.limit} Credits` : "Credits"}</span> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
+     {email ? <span className="ce-header-credit-badge" aria-label={headerDailyUsage ? `${headerDailyUsage.remaining} of ${headerDailyUsage.limit} credits remaining today` : "Daily credits"}>{headerDailyUsage ? `${headerDailyUsage.remaining}/${headerDailyUsage.limit} Credits` : "Credits"}</span> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
     </div>
    </nav>
   </div>
