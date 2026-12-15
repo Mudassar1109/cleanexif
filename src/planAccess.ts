@@ -164,11 +164,12 @@ export function usePlanAccess(tool: CleanExifTool = "metadata", options: PlanAcc
     if (error) throw new Error(error.message || "Could not verify your daily allowance. Please sign in and try again.");
     const row = Array.isArray(data) ? data[0] : null;
     if (!row) throw new Error("Daily allowance could not be verified. Please try again.");
-    setDailyUsage({
+    const nextUsage = {
       used: Number(row.used_count), limit: Number(row.daily_limit),
       remaining: Number(row.remaining), resetsAt: row.resets_at,
-    });
-    window.dispatchEvent(new CustomEvent("cleanexif:daily-usage-updated", { detail: { tool } }));
+    };
+    setDailyUsage(nextUsage);
+    window.dispatchEvent(new CustomEvent("cleanexif:daily-usage-updated", { detail: { tool, usage: nextUsage } }));
     if (!row.allowed) throw new Error("Daily limit reached (" + row.daily_limit + " images). Your credits reset at " + new Date(row.resets_at).toLocaleTimeString() + ".");
     return row;
   };
