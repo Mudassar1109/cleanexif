@@ -277,7 +277,8 @@
  .ce-inspector-toolbar { align-items:flex-start; }
  .ce-workspace-actions { width:100%; }
  .ce-workspace-actions .button { flex:1 1 auto; }
- .whatsapp-support-landmark { right:16px; bottom:calc(82px + env(safe-area-inset-bottom)); }
+ .whatsapp-support-landmark { position:fixed; right:16px; bottom:calc(82px + env(safe-area-inset-bottom)); z-index:1001; }
+ .whatsapp-support-landmark .whatsapp-float { position:static; right:auto; bottom:auto; z-index:auto; }
 }
 @media (prefers-reduced-motion:reduce) {
  .ce-morph-hero,.ce-morph-workspace,.ce-hero-copy,.ce-hero-visual,.ce-hero-features { transition:none !important; animation:none !important; }
