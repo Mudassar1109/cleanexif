@@ -251,7 +251,7 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
     <div className={"daily-quota-card"+(isLocked?" is-locked":"")} role="status" aria-live="polite">
      <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Sign in to view your allowance":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
      <div className="daily-quota-track"><span style={{width:(dailyUsage?Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100):0)+"%"}}/></div>
-     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 10 · Pro 50 · Business 200 images per day"}</small>
+     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 15 · Pro 50 · Business 200 images per day"}</small>
      <a href="/plans">{isLocked?"Upgrade your plan":"View plans"}</a>
     </div>
     <label className={"privacy-tool-upload"+(dragging?" is-dragging":"")+(busy?" is-disabled":"")} htmlFor="privacy-tool-file-input"
