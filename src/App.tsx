@@ -69,6 +69,23 @@ const labelMetadataKey = (key: string) => key
   .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
   .replace(/GPS/g, "GPS").replace(/IPTC/g, "IPTC").replace(/XMP/g, "XMP")
   .replace(/_/g, " ").trim();
+const IPTC_METADATA_KEYS = new Set([
+  "applicationrecordversion", "byline", "bylinetitle", "caption", "category", "city",
+  "codedcharacterset", "contact", "contentlocationcode", "contentlocationname",
+  "copyrightnotice", "countryname", "datecreated", "digitalcreationdate",
+  "digitalcreationtime", "editstatus", "envelopenumber", "envelopepriority",
+  "expirationdate", "fileformat", "fileversion", "fixtureidentifier", "headline",
+  "imageorientation", "imagetype", "keywords", "languageidentifier", "objectname",
+  "originaltransmissionreference", "previewdata", "previewformat", "previewversion",
+  "program", "provinceState".toLowerCase(), "referencedate", "referencenumber",
+  "referenceservice", "releasedate", "serviceidentifier", "source",
+  "specialinstructions", "supplementalcategories", "urgency", "writereditor"
+]);
+const isIptcMetadataKey = (key: string) => {
+  if (/^(?:IPTC|IptcApplication2)[._:]/i.test(key)) return true;
+  if (/[.:]/.test(key)) return false;
+  return IPTC_METADATA_KEYS.has(key.toLowerCase());
+};
 const getMetaCategories = (meta: Meta | null) => {
   const groups = [
     { id: "gps", label: "GPS & location", rows: [] as { key: string; label: string; value: string }[] },
@@ -1046,6 +1063,8 @@ function App() {
   if (["privacy-policy", "terms", "disclaimer", "cookie-policy"].includes(legalPath)) return <LegalPage type={legalPath} />;
   if (legalPath !== "" && !isMetadataCleanerPage) return <NotFoundPage />;
   const inputRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
   const [items, setItems] = useState<ImageRecord[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -1059,8 +1078,13 @@ function App() {
   const metadataCategories = useMemo(() => getMetaCategories(active?.metadata ?? null), [active]);
   const metadataRows = useMemo(() => metadataCategories.flatMap(group => group.rows), [metadataCategories]);
   useEffect(() => {
-    if (!items.length) return;
-    const frame = window.requestAnimationFrame(() => document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    const hasSelection = items.length > 0;
+    if (heroRef.current) heroRef.current.inert = hasSelection;
+    if (!hasSelection) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("metadata-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      workspaceHeadingRef.current?.focus({ preventScroll: true });
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [items.length]);
   const failedItems = useMemo(() => items.filter(item => !!item.cleanError && !item.cleaned), [items]);
@@ -1253,7 +1277,7 @@ function App() {
     {notice && <div className={"toast-notice" + (noticeIsError ? " toast-error" : " toast-success")} role={noticeIsError ? "alert" : "status"} aria-live="assertive"><span className="toast-icon">{noticeIsError ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}</span><span className="toast-message">{notice}</span><button className="toast-close" type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={17} /></button></div>}
 
     <main>
-      <section className={"hero-section ce-morph-hero" + (items.length > 0 ? " is-workspace-active" : "")}><div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
+      <section ref={heroRef} aria-hidden={items.length > 0} className={"hero-section ce-morph-hero" + (items.length > 0 ? " is-workspace-active" : "")}><div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
         <div className="container hero-grid ce-hero-grid">
           <div className="hero-copy ce-hero-copy"><span className="eyebrow"><span className="eyebrow-icon"><ShieldCheck size={15} /></span> PHOTO PRIVACY, MADE SIMPLE</span>
             <h1>Share the photo.<br />Not the <span>metadata.</span></h1>
@@ -1295,7 +1319,7 @@ function App() {
       {!isMetadataCleanerPage && items.length === 0 && <Suspense fallback={<div className="container" aria-hidden="true" />}><HomeShowcase /></Suspense>}
 
       {items.length > 0 && <section id="metadata-workspace" className="tool-workspace ce-morph-workspace" aria-live="polite"><div className="container">
-        <div className="workspace-heading ce-inspector-toolbar"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
+        <div className="workspace-heading ce-inspector-toolbar"><div><span className="eyebrow">YOUR WORKSPACE</span><h2 ref={workspaceHeadingRef} tabIndex={-1} id="metadata-workspace-heading">Image metadata <span>inspector</span></h2><p>{items.length} of {Math.min(limits.maxImages, limits.dailyImages)} images selected · {limits.name} plan · {dailyUsage ? `${dailyUsage.used}/${dailyUsage.limit} daily images used · ${dailyUsage.remaining} remaining` : "Sign in to view daily credits"} · Files stay in this browser tab</p></div>
           <div className="workspace-actions ce-workspace-actions"><button className="button button-outline" onClick={() => inputRef.current?.click()} disabled={busy || addingFiles}><FilePlus2 size={16} /> Add more images</button>{failedItems.length > 0 && <button className="button button-outline" onClick={() => void cleanAll(failedItems)} disabled={!email || busy} title={!email ? "Sign in to use daily image credits" : undefined}><RefreshCw size={15} /> Retry failed ({failedItems.length})</button>}<button className="button button-primary" onClick={() => void cleanAll()} disabled={!email || busy || addingFiles || items.length === 0 || isLocked} title={!email ? "Sign in to use daily image credits" : undefined}><Download size={16} /> {busy ? "Cleaning…" : !email ? "Sign in to clean images" : isLocked ? "Daily limit reached" : "Clean all & download ZIP"}</button><button className="button button-outline ce-clear-all" aria-label="Clear all images" onClick={clearAll} disabled={busy || addingFiles}><Trash2 size={15} /> Clear all</button></div></div>
         {addingFiles && <div className="processing-panel batch-progress" role="status" aria-live="polite"><div className="processing-top"><UploadCloud size={15}/><b>Preparing selected images</b><span>{addProgress.done}/{addProgress.total}</span></div><div className="processing-track"><span style={{width:(addProgress.total ? addProgress.done/addProgress.total*100 : 0)+"%"}}/></div><p>Reading image dimensions and metadata locally in your browser.</p></div>}
         {busy && <div className="processing-panel batch-progress" role="status" aria-live="polite"><div className="processing-top"><RefreshCw className="spin" size={15} /><b>{cleaningStage || "Processing batch"}</b><span>Working</span></div><div className="processing-track"><span style={{ width: batchProgress.total ? ((batchProgress.done / batchProgress.total) * 100) + "%" : "0%" }} /></div><p>{batchProgress.done} of {batchProgress.total} images processed. Images are cleaned and verified locally; the ZIP archive downloads when ready.</p></div>}
@@ -1328,9 +1352,9 @@ function App() {
             </section>
             <div className="panel-label ce-metadata-summary">{active.status === "clean" ? "ORIGINAL EMBEDDED METADATA (BEFORE CLEANING)" : "EMBEDDED METADATA FOUND"} <span>{metadataRows.length} fields</span></div>
             {metadataRows.length ? (() => {
-              const iptcRows = metadataRows.filter(row => /^IPTC[._]/i.test(row.key));
+              const iptcRows = metadataRows.filter(row => isIptcMetadataKey(row.key));
               const xmpRows = metadataRows.filter(row => /^XMP[._]/i.test(row.key));
-              const exifRows = metadataRows.filter(row => !/^(IPTC|XMP)[._]/i.test(row.key));
+              const exifRows = metadataRows.filter(row => !isIptcMetadataKey(row.key) && !/^(IPTC|XMP)[._]/i.test(row.key));
               const sections = [
                 { id: "exif", label: "EXIF metadata", rows: exifRows },
                 { id: "iptc", label: "IPTC metadata", rows: iptcRows },
