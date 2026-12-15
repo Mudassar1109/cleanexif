@@ -794,6 +794,7 @@ export default function ConverterPage() {
   };
 
   const chooseFile = (nextFile: File) => {
+    if (planLoading) { setMessage("Checking your account plan. Please try again in a moment.", "info"); return; }
     setOutput(null);
     const detected = detectFormat(nextFile, mode);
     const currentFormats = mode === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
