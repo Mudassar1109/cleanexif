@@ -152,3 +152,10 @@ test("image reducer enforces the configured combined batch-size limit and suppor
   assert.match(page, /would exceed your .* combined batch-size limit/);
   assert.match(page, /typeof crypto !== "undefined" && "randomUUID" in crypto \? crypto\.randomUUID\(\)/);
 });
+
+
+test("reducer reports files skipped when the selected batch reaches its image-count limit", async () => {
+  const page = await read("../src/ImageSizeReducerPage.tsx");
+  assert.match(page, /Only " \+ remainingSlots \+ " more image/);
+  assert.match(page, /if \(!rejected\.includes\(message\)\) rejected\.push\(message\)/);
+});
