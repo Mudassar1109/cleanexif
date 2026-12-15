@@ -29,6 +29,8 @@ export default function PaymentPage() {
   const [emailVerified, setEmailVerified] = useState(false);
   const [fxRate, setFxRate] = useState<UsdPkrRate | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [plansLoaded, setPlansLoaded] = useState(false);
+  const [plansError, setPlansError] = useState("");
   const selectedPlan = useMemo(() => plans.find((item) => item.code === selectedCode) ?? DEFAULT_PLANS.find((item) => item.code === selectedCode)!, [plans, selectedCode]);
   const selectedMethod = PAYMENT_METHODS.find((method) => method.id === selectedMethodId) ?? null;
   const estimatedPkr = fxRate ? formatPkr(selectedPlan.price_monthly * fxRate.rate) : null;
@@ -36,14 +38,19 @@ export default function PaymentPage() {
   useEffect(() => {
     let active = true;
     void loadUsdPkrRate().then((rate) => { if (active) setFxRate(rate); });
-    if (!cleanexifSupabase) { setAuthLoading(false); return () => { active = false; }; }
+    if (!cleanexifSupabase) {
+      setAuthLoading(false);
+      setPlansError("Account service is not configured, so current plan prices cannot be verified.");
+      setPlansLoaded(true);
+      return () => { active = false; };
+    }
     void cleanexifSupabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       const user = data.session?.user ?? null;
       setEmail(user?.email ?? null);
       setEmailVerified(Boolean(user?.email_confirmed_at || user?.confirmed_at));
       setAuthLoading(false);
-    });
+    }).catch(() => { if (active) setAuthLoading(false); });
     const { data: { subscription } } = cleanexifSupabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user ?? null;
       setEmail(user?.email ?? null);
@@ -54,11 +61,22 @@ export default function PaymentPage() {
       .select("code,name,price_monthly,sort_order,active")
       .eq("active", true).in("code", ["pro", "business"]).order("sort_order")
       .then(({ data, error }) => {
-        if (!active || error || !data?.length) return;
+        if (!active) return;
+        if (error || !data?.length) {
+          setPlansError("Current plan prices could not be verified. Return to Plans and try again before making a payment.");
+          setPlansLoaded(true);
+          return;
+        }
         const next = data.filter((row: any) => row.code === "pro" || row.code === "business")
           .map((row: any) => ({ code: row.code as "pro" | "business", name: String(row.name), price_monthly: Number(row.price_monthly), sort_order: Number(row.sort_order ?? 0) }))
           .filter((row: PaidPlan) => Number.isFinite(row.price_monthly) && row.price_monthly >= 0);
-        if (next.length) { setPlans(next); if (!next.some((item) => item.code === selectedCode)) setSelectedCode(next[0].code); }
+        if (!next.length) setPlansError("No active paid plans are available. Contact CleanExif support before paying.");
+        else { setPlans(next); setPlansError(""); if (!next.some((item) => item.code === selectedCode)) setSelectedCode(next[0].code); }
+        setPlansLoaded(true);
+      }).catch(() => {
+        if (!active) return;
+        setPlansError("Current plan prices could not be verified. Return to Plans and try again before making a payment.");
+        setPlansLoaded(true);
       });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -77,7 +95,7 @@ export default function PaymentPage() {
   }
 
   function sharePaymentProof() {
-    if (!selectedMethod?.available) return;
+    if (!plansLoaded || plansError || !selectedMethod?.available) return;
     if (!email || !emailVerified) { openAccount(); return; }
     const lines = [
       "Hi CleanExif Support, I have completed payment for my plan.",
@@ -114,6 +132,7 @@ export default function PaymentPage() {
             </button>;
           })}
         </div>
+        {plansError && <p className="payment-rate-note" role="alert">{plansError}</p>}
         <p className="payment-rate-note">{fxRate ? "Indicative USD/PKR reference rate: 1 USD = PKR " + fxRate.rate.toFixed(2) + " · " + fxRate.date + " · " + fxRate.source + ". Confirm the final PKR amount before transfer." : "The daily exchange rate could not be loaded. Confirm the exact PKR amount with CleanExif before transferring."}</p>
       </section>
 
@@ -148,7 +167,7 @@ export default function PaymentPage() {
           <div><span>Registered Gmail</span><strong>{email ?? (authLoading ? "Checking account…" : "Sign in to add your account email")}</strong></div>
           <div><span>Payment method</span><strong>{selectedMethod?.available ? selectedMethod.name : "Select a bank above"}</strong></div>
         </div>
-        <button type="button" className="payment-whatsapp-button" onClick={sharePaymentProof} disabled={!selectedMethod?.available || authLoading}>
+        <button type="button" className="payment-whatsapp-button" onClick={sharePaymentProof} disabled={!selectedMethod?.available || authLoading || !plansLoaded || !!plansError}>
           <WhatsAppBrandIcon className="payment-whatsapp-brand-icon" /> {!email || !emailVerified ? "Sign in to send payment proof" : "Send screenshot on WhatsApp"}
         </button>
         <p className="payment-attach-note">WhatsApp will open with your plan and registered Gmail prepared. Attach the payment screenshot before sending the message.</p>
