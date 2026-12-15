@@ -22,7 +22,7 @@ test("public plans route gets its own title, description and canonical", () => {
   assert.ok(html.includes('content="index, follow, max-image-preview:large"'));
   assert.ok(html.includes("Compare CleanExif Free, Pro and Business plans"));
   assert.match(html, /<div id="root"><main class="container ce-prerender-content">/);
-  assert.match(html, /<h1>CleanExif Pricing &amp; Plans<\/h1>/);
+  assert.match(html, /<h1>CleanExif Pricing \| Free, Pro and Business Plans<\/h1>/);
   assert.match(html, /Daily credits are separate for each tool/);
   assert.match(html, /Frequently asked questions/);
 });
