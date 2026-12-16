@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home,
-  Layers3, MapPin, Minimize2, Repeat2,
+  Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, Video, WandSparkles
 } from "lucide-react";
 import { useAuthAndUsage } from "./planAccess";
