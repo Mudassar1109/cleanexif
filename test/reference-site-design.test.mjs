@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 test("desktop header opens categories only on click and keeps all seven original tool routes", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/premium-home.css");
-  const groups = ["Privacy & Metadata", "Convert & Optimize", "Edit & Enhance", "All Tools"];
+  const groups = ["Privacy & Metadata", "Convert & Optimize", "Edit & Enhance"];
   for (const group of groups) assert.ok(chrome.includes('title: "' + group + '"'));
   const toolPaths = ["/metadata-cleaner", "/watermark", "/gps-remover", "/privacy-scanner", "/metadata-editor", "/converter", "/image-size-reducer"];
   for (const path of toolPaths) assert.ok(chrome.includes('href: "' + path + '"'));
@@ -18,7 +18,7 @@ test("desktop header opens categories only on click and keeps all seven original
   assert.ok(chrome.includes('href="/tools-guide"'));
   assert.doesNotMatch(chrome, /More Tools|Browse all seven tools|ce-more-apps/);
   assert.ok(css.includes(".ce-categories-menu"));
-  assert.ok(css.includes("grid-template-columns:minmax(245px,1.08fr) repeat(4,minmax(0,1fr))"));
+  assert.ok(css.includes("grid-template-columns:repeat(3,minmax(0,1fr)) !important;"));
   assert.ok(css.includes(".ce-categories-wrap.is-open"));
 });
 
@@ -77,10 +77,13 @@ test("all seven dedicated tool routes use the shared CleanExif tool-page theme",
 test("mobile bottom navigation replaces the slide-out menu with five CleanExif shortcuts", async () => {
   const chrome = await read("../src/SiteChrome.tsx");
   const css = await read("../src/reference-ui.css");
-  for (const path of ['href="/"', 'href="/metadata-cleaner"', 'href="/image-size-reducer"', 'href="/converter"']) assert.ok(chrome.includes(path));
-  for (const label of ["Home", "Metadata", "Reducer", "Converter"]) assert.ok(chrome.includes('"' + label + '"' ));
+  for (const path of ['href="/"', 'href="/metadata-cleaner"', 'href="/converter"']) assert.ok(chrome.includes(path));
+  for (const label of ["Home", "Metadata", "Converter"]) assert.ok(chrome.includes('"' + label + '"' ));
+  assert.ok(chrome.includes('ce-bottom-nav-label">Categories</span>'));
   assert.ok(chrome.includes('ce-bottom-nav-label">Profile</span>'));
   assert.ok(chrome.includes('className="ce-bottom-nav"'));
+  assert.ok(chrome.includes('ce-bottom-nav-categories'));
+  assert.ok(chrome.includes('aria-label="Open categories"'));
   assert.ok(chrome.includes('aria-label="Mobile navigation"'));
   assert.ok(chrome.indexOf('<nav className="ce-bottom-nav"') > chrome.indexOf("</header>"));
   assert.ok(chrome.includes('<AccountMenu email={email} mobileDock/>'));

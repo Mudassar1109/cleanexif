@@ -1277,6 +1277,8 @@ export default function ConverterPage() {
 }
 }
 }
+
+          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which is slower in browsers, especially on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset) or MP4.</p>}
         </div>
       </section>
 
