@@ -34,11 +34,11 @@ test("temporary NayaPay Quick Pay QR is not enabled as a permanent payment metho
   assert.match(page, /short expiry countdown/);
 });
 
-test("Plans page displays a cached USD-to-PKR estimate without treating it as the final amount", async () => {
+test("Pricing cards stay clean while payment checkout retains the cached USD-to-PKR estimate", async () => {
   const plans = await read("../src/PlansPage.tsx");
   const payment = await read("../src/PaymentPage.tsx");
   const currency = await read("../src/currency.ts");
-  assert.match(plans, /pricing-pkr-equivalent/);
+  assert.doesNotMatch(plans, /pricing-pkr-equivalent|plans-fx-rate-note/);
   assert.match(payment, /Indicative USD\/PKR reference rate/);
   assert.match(payment, /Confirm the final PKR amount before transfer/);
   assert.match(currency, /CACHE_TTL = 24 \* 60 \* 60 \* 1000/);
