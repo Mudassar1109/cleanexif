@@ -984,7 +984,7 @@
 /* Simplified Categories dropdown: compact, readable and lightly animated */
 @media (min-width:851px) {
   .reference-header .ce-categories-menu {
-    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
     width:min(1040px,calc(100vw - 64px)) !important;
     max-height:min(68vh,520px) !important;
     padding:15px !important;

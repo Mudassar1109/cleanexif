@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home, ListFilter,
+  ArrowRight, ChevronDown, Eye, Fingerprint, Home, ListFilter,
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, Video, WandSparkles
 } from "lucide-react";
@@ -36,14 +36,6 @@ const categoryGroups = [
       { label: "Watermark Maker", description: "Add repeating text watermarks", href: "/watermark", icon: WandSparkles }
     ]
   },
-  {
-    title: "All Tools",
-    description: "Access the complete collection of tools.",
-    icon: Grid2X2,
-    items: [
-      { label: "View All Tools", description: "Explore all seven CleanExif tools", href: "/tools-guide", icon: Grid2X2 }
-    ]
-  }
 ];
 
 export function BrandLockup({ compact = false }: { compact?: boolean }) {
