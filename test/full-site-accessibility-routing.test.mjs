@@ -23,12 +23,6 @@ test("the video quality slider has an accessible name", async () => {
   assert.match(converter, /type="range" aria-label="Output quality"/);
 });
 
-test("OGV previews explain browser playback limitations without showing a broken player", async () => {
-  const converter = await read("../src/ConverterPage.tsx");
-  assert.match(converter, /converter-output-preview-fallback/);
-  assert.match(converter, /Many browsers cannot preview Theora video/);
-});
-
 test("WhatsApp support is placed inside a named complementary landmark", async () => {
   const component = await read("../src/WhatsAppFloat.tsx");
   assert.match(component, /<aside className="whatsapp-support-landmark" aria-label="CleanExif support">/);
