@@ -108,7 +108,6 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  const inspect=async(next:File)=>{
   if(next.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
   if(mode==="scanner"){
-   if(!email){setMessage("Please sign in from Account to scan images. Your selected image will remain in this tab.","error");return;}
    if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
    if(mode==="scanner"&&!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
    if(isLocked){setMessage("Daily limit reached. Your allowance resets in "+resetCountdown+".","error");return;}
@@ -163,7 +162,6 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  };
  const removeMetadata=async()=>{
   if(!file)return;
-  if(!email){setMessage("Please sign in from Account before removing metadata. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
   if(!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
   if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
@@ -198,7 +196,6 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
  };
  const saveEdited=async()=>{
   if(!file)return;
-  if(!email){setMessage("Please sign in from Account before editing and exporting. Your selected image will remain in this tab.","error");return;}
   if(planLoading){setMessage("Checking your daily allowance. Please try again in a moment.");return;}
   if(!dailyUsage){setMessage("Daily allowance is unavailable. Refresh the page and try again.","error");return;}
   if(file.size>maxFileBytes){setMessage("This image exceeds your current "+limits.name+" per-file limit.","error");return;}
@@ -257,9 +254,9 @@ export default function PrivacyTools({mode}:{mode:ToolMode}){
    </div>
    <section className="privacy-tool-card">
     <div className={"daily-quota-card"+(isLocked?" is-locked":"")} role="status" aria-live="polite">
-     <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":!email?"Sign in to view your allowance":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
+     <div><b>{dailyUsage?limits.name+" daily allowance":"Daily image allowance"}</b><strong>{planLoading?"Checking your allowance…":dailyUsage?dailyUsage.remaining+" / "+dailyUsage.limit+" images left":"Daily allowance unavailable"}</strong></div>
      <div className="daily-quota-track"><span style={{width:(dailyUsage?Math.min(100,dailyUsage.used/Math.max(1,dailyUsage.limit)*100):0)+"%"}}/></div>
-     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"Free 15 · Pro 50 · Business 200 images per day"}</small>
+     <small>{dailyUsage?(isLocked?"Daily limit reached · Unlocks in "+resetCountdown:dailyUsage.used+" used today · Resets in "+resetCountdown):"3 guest credits per tool · Free 15 · Pro 50 · Business 200 images per day"}</small>
      <a href="/plans">{isLocked?"Upgrade your plan":"View plans"}</a>
     </div>
     <label className={"privacy-tool-upload"+(dragging?" is-dragging":"")+(busy?" is-disabled":"")} htmlFor="privacy-tool-file-input"
