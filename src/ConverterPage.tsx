@@ -716,7 +716,7 @@ export default function ConverterPage() {
   const selectedFrom = formats.find(item => item.id === fromId) ?? formats[0];
   const selectedTo = formats.find(item => item.id === toId) ?? formats.find(item => item.output) ?? formats[1];
   const sameFormatSelected = Boolean(file && selectedFrom.id === selectedTo.id);
-  const canConvert = Boolean(file && selectedTo.output && !sameFormatSelected && !isLocked && !planLoading && !busy && email && dailyUsage && dailyUsage.remaining > 0);
+  const canConvert = Boolean(file && selectedTo.output && !sameFormatSelected && !isLocked && !planLoading && !busy && dailyUsage && dailyUsage.remaining > 0);
   const activeFileLimitMB = mode === "image" ? limits.maxImageFileMB : limits.maxVideoFileMB;
   const fileLimitBytes = activeFileLimitMB * 1024 * 1024;
   const allowanceUsedPercent = dailyUsage && dailyUsage.limit > 0
@@ -955,11 +955,7 @@ export default function ConverterPage() {
       setMessage("Your file is already " + selectedFrom.label + ". Choose a different output format; same-format conversion is not needed.", "info");
       return;
     }
-    if (!email) {
-      setMessage("Please sign in from Account before converting. Your selected file remains in this browser tab.", "error");
-      return;
-    }
-    if (planLoading) {
+if (planLoading) {
       setMessage("Checking your daily conversion allowance. Please try again in a moment.", "info");
       return;
     }
@@ -1252,10 +1248,9 @@ export default function ConverterPage() {
               </div>
             </> : <>
               <div className="converter-allowance-unavailable">
-                <span>Sign in to view your remaining conversions</span>
-                <small>Sign in to check your daily credits.</small>
+                <span>3 free guest conversions per day</span>
+                <small>Credits are tracked separately for this tool.</small>
               </div>
-              <a className="converter-allowance-upgrade" href="/account">Sign in to view credits <ArrowRight size={14}/></a>
             </>}
           </section>
 
