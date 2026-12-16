@@ -7,21 +7,6 @@ import {
 } from "lucide-react";
 
 
-function ToolGuideBanner(){
-  const icons=[Eye,ImageIcon,MapPin,ScanSearch,Fingerprint,Video,Minimize2];
-  return <section className="ce-tool-guide-banner container" aria-label="CleanExif tool documentation">
-    <div className="ce-guide-banner-icons" aria-hidden="true">
-      {icons.map((Icon,index)=><span key={index}><Icon size={18}/></span>)}
-    </div>
-    <div className="ce-guide-banner-copy">
-      <span className="eyebrow">KNOW YOUR TOOLS</span>
-      <h2>Want to know exactly how each tool works?</h2>
-      <p>Explore supported formats, step-by-step usage, browser processing and each tool’s security limitations in our detailed guide.</p>
-    </div>
-    <a href="/tools-guide" className="ce-guide-banner-link">Show details <ArrowRight size={16}/></a>
-  </section>;
-}
-
 function FeaturePreview({type}:{type:"metadata"|"converter"|"reducer"}) {
   if(type==="metadata") return <div className="ce-feature-preview ce-preview-metadata" aria-hidden="true">
     <div className="ce-preview-windowbar"><span/><span/><span/><b>PHOTO INSPECTOR</b><i>LOCAL</i></div>
@@ -112,24 +97,6 @@ function FeaturedTools(){
             <a href={item.href}>{item.cta}<ArrowRight size={16}/></a>
           </div>
         </article>)}
-      </div>
-    </div>
-  </section>;
-}
-
-function ReviewPreview(){
-  return <section className="ce-review-section">
-    <div className="container ce-review-inner">
-      <div className="ce-review-copy">
-        <span className="eyebrow">YOUR EXPERIENCE MATTERS</span>
-        <h2>Simple tools. Clear privacy controls.</h2>
-        <p>CleanExif is being shaped around practical workflows, transparent limits and processing that stays in your browser.</p>
-      </div>
-      <div className="ce-review-score-card">
-        <div className="ce-review-score">4.8<span>/5</span></div>
-        <div className="ce-review-stars" aria-label="Illustrative 4.8 out of 5 star rating">★★★★★</div>
-        <b>Review score display</b>
-        <small>Illustrative design preview only. Replace with verified customer feedback before presenting this as a live rating.</small>
       </div>
     </div>
   </section>;
