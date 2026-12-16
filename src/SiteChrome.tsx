@@ -4,7 +4,7 @@ import {
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles
 } from "lucide-react";
-import { cleanexifSupabase, getCleanExifSession, usePlanAccess } from "./planAccess";
+import { usePlanAccess, useAuthAndUsage } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
 
 const categoryGroups = [
@@ -61,9 +61,9 @@ export function SiteHeader(){
  const [headerDailyUsage,setHeaderDailyUsage]=useState(dailyUsage);
  useEffect(()=>setHeaderDailyUsage(dailyUsage),[dailyUsage]);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
- const [email,setEmail]=useState<string|null>(null);
+ const { email } = useAuthAndUsage();
  const navRef=useRef<HTMLElement|null>(null);
- useEffect(()=>{if(!cleanexifSupabase)return;getCleanExifSession().then(session=>setEmail(session?.user.email??null)).catch(()=>setEmail(null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
+
  useEffect(()=>{
   const onDailyUsageUpdated=(event:Event)=>{
    const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string}}>).detail;
@@ -145,7 +145,7 @@ export function SiteHeader(){
     <a className={"ce-main-nav-link"+(isActive("/faq")?" is-active":"")} href="/faq">FAQ</a>
     <div className="ce-account-actions ce-header-account">
      {email ? <Suspense fallback={<span className="ce-account-placeholder"/>}><AccountMenu email={email}/></Suspense> : <a className="ce-login-link ce-header-login" href="/login">Login</a>}
-     {email ? <span className="ce-header-credit-badge" aria-label={headerDailyUsage ? `${headerDailyUsage.remaining} of ${headerDailyUsage.limit} metadata credits remaining today` : "Daily metadata credits"}>{headerDailyUsage ? `${headerDailyUsage.remaining}/${headerDailyUsage.limit} Metadata credits` : "Metadata credits"}</span> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
+     {email ? <a className="ce-header-credit-badge" href="/plans" aria-label="Upgrade to Pro">Upgrade to Pro</a> : <a className="ce-signup-link ce-header-cta" href="/signup">Get Started <ArrowRight size={16}/></a>}
     </div>
    </nav>
   </div>

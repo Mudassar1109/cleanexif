@@ -61,7 +61,7 @@ test("reducer uses a separate compressor credit key and migration allows it", as
   const migration = await read("../supabase/migrations/202612020001_image_size_reducer_daily_credits.sql");
   assert.match(page, /usePlanAccess\("compressor"\)/);
   assert.match(page, /await consumeImage\(\)/);
-  assert.match(access, /"converter" \| "compressor"/);
+  assert.match(access, /export type CleanExifTool =[^;]*"compressor"/);
   assert.match(migration, /'compressor'/);
   assert.match(migration, /cleanexif_consume_daily_image/);
   assert.equal((migration.match(/a\.user_id = v_user_id/g) || []).length, 2);

@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { AuthAndUsageProvider } from "./planAccess";
 import WhatsAppFloat from "./WhatsAppFloat";
 import "./index.css";
 import "./account.css";
@@ -20,5 +21,5 @@ import "./unified-tool-polish.css";
 const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode><App />{!isAdminRoute && <WhatsAppFloat />}</React.StrictMode>
+  <React.StrictMode><AuthAndUsageProvider><App />{!isAdminRoute && <WhatsAppFloat />}</AuthAndUsageProvider></React.StrictMode>
 );

@@ -4,7 +4,7 @@ import {
   LockKeyhole, LogOut, Mail, Menu, Settings, ShieldCheck, UserRound, X,
   Eye, EyeOff, Gauge, MapPin, ScanSearch, Fingerprint, Video, Minimize2
 } from "lucide-react";
-import { cleanexifSupabase, getCleanExifSession, usePlanAccess } from "./planAccess";
+import { cleanexifSupabase, usePlanAccess, useAuthAndUsage } from "./planAccess";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 
 type View = "profile" | "subscription" | "settings" | "help";
@@ -32,8 +32,8 @@ const initials = (name: string, email: string) => {
 
 
 export default function AccountPage({ initialMode }: { initialMode?: AuthMode }) {
-  const [user, setUser] = useState<UserShape | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
+  const { session, loading: authLoading } = useAuthAndUsage();
+  const user = session?.user as UserShape | null;
   const returnTo = safeReturnPath(new URLSearchParams(window.location.search).get("returnTo"));
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode ?? "signup");
   const [view, setView] = useState<View>(() => {
@@ -60,31 +60,10 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
   const compressor = usePlanAccess("compressor");
 
   useEffect(() => {
-    if (!cleanexifSupabase) { setAuthLoading(false); return; }
-    let active = true;
-    let authStateHandled = false;
-    const { data: { subscription } } = cleanexifSupabase.auth.onAuthStateChange((_event, session) => {
-      authStateHandled = true;
-      if (!active) return;
-      const next = session?.user as UserShape ?? null;
-      setUser(next);
-      setAuthLoading(false);
-      if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
-    });
-    void getCleanExifSession().then(session => {
-      if (!active || authStateHandled) return;
-      const next = session?.user as UserShape ?? null;
-      setUser(next);
-      setAuthLoading(false);
-      if (next) setFullName(String(next.user_metadata?.full_name ?? next.user_metadata?.name ?? ""));
-    }).catch(error => {
-      if (!active || authStateHandled) return;
-      setError(error instanceof Error ? error.message : "Could not load your account session.");
-      setUser(null);
-      setAuthLoading(false);
-    });
-    return () => { active = false; subscription.unsubscribe(); };
-  }, []);
+    if (user) setFullName(String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? ""));
+  }, [user?.id]);
+
+
 
   useEffect(() => {
     const syncTabFromUrl = () => {
@@ -122,7 +101,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     try {
       const cleanEmail = email.trim().toLowerCase();
       const result = authMode === "signup"
-        ? await cleanexifSupabase.auth.signUp({ email: cleanEmail, password, options: { data: { full_name: fullName.trim() }, emailRedirectTo: window.location.origin + "/account" + (returnTo ? "?returnTo=" + encodeURIComponent(returnTo) : "") } })
+        ? await cleanexifSupabase.auth.signUp({ email: cleanEmail, password, options: { data: { full_name: fullName.trim() }, emailRedirectTo: new URL("/account", window.location.origin).toString() } })
         : await cleanexifSupabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (result.error) setError(result.error.message);
       else if (authMode === "signup" && !result.data.session) setNotice("Account created. Check your email for a confirmation link, then sign in.");
@@ -137,7 +116,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     try {
       const { error: authError } = await cleanexifSupabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin + "/account" + (returnTo ? "?returnTo=" + encodeURIComponent(returnTo) : ""), queryParams: { prompt: "select_account" } }
+        options: { redirectTo: new URL("/account", window.location.origin).toString(), queryParams: { prompt: "select_account" } }
       });
       if (authError) setError(authError.message);
     } catch (error) {
@@ -150,9 +129,9 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     if (!cleanexifSupabase) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const { data, error: updateError } = await cleanexifSupabase.auth.updateUser({ data: { full_name: fullName.trim() } });
+      const { error: updateError } = await cleanexifSupabase.auth.updateUser({ data: { full_name: fullName.trim() } });
       if (updateError) setError(updateError.message);
-      else { setUser(data.user as UserShape); setNotice("Profile updated successfully."); }
+      else { setNotice("Profile updated successfully."); }
     } catch (error) { setError(error instanceof Error ? error.message : "Could not update your profile. Please try again."); }
     finally { setBusy(false); }
   }
@@ -188,7 +167,6 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     try {
       const { error: signOutError } = await cleanexifSupabase.auth.signOut();
       if (signOutError) { setError(signOutError.message); return; }
-      setUser(null);
       window.location.href = "/";
     } catch (error) { setError(error instanceof Error ? error.message : "Could not sign out. Please try again."); }
     finally { setBusy(false); }
