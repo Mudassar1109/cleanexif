@@ -24,87 +24,24 @@ type FormatOption = {
 const IMAGE_FORMATS: FormatOption[] = [
   { id: "jpg", label: "JPG / JPEG", ext: "jpg", input: true, output: true },
   { id: "png", label: "PNG", ext: "png", input: true, output: true },
-  { id: "webp", label: "WEBP", ext: "webp", input: true, output: true },
-  { id: "avif", label: "AVIF", ext: "avif", input: true, output: true, note: "Browser-dependent export" },
-  { id: "gif", label: "GIF", ext: "gif", input: true, output: false, note: "First frame only" },
-  { id: "svg", label: "SVG", ext: "svg", input: true, output: false, note: "Raster export only" },
-  { id: "heic", label: "HEIC / HEIF", ext: "heic", input: true, output: false, note: "Browser-dependent input" },
-  { id: "tiff", label: "TIFF / TIF", ext: "tiff", input: false, output: false },
-  { id: "bmp", label: "BMP", ext: "bmp", input: true, output: false },
-  { id: "ico", label: "ICO", ext: "ico", input: true, output: false },
-  { id: "apng", label: "APNG", ext: "apng", input: true, output: false, note: "First frame only" },
-  { id: "jxl", label: "JPEG XL (JXL)", ext: "jxl", input: false, output: false },
-  { id: "jp2", label: "JPEG 2000 (JP2)", ext: "jp2", input: false, output: false },
-  { id: "j2k", label: "JPEG 2000 (J2K)", ext: "j2k", input: false, output: false },
-  { id: "jpf", label: "JPEG 2000 (JPF)", ext: "jpf", input: false, output: false },
-  { id: "jpx", label: "JPEG 2000 (JPX)", ext: "jpx", input: false, output: false },
-  { id: "psd", label: "PSD", ext: "psd", input: false, output: false },
-  { id: "psb", label: "PSB", ext: "psb", input: false, output: false },
-  { id: "eps", label: "EPS", ext: "eps", input: false, output: false },
-  { id: "ps", label: "PostScript (PS)", ext: "ps", input: false, output: false },
-  { id: "tga", label: "TGA", ext: "tga", input: false, output: false },
-  { id: "dds", label: "DDS", ext: "dds", input: false, output: false },
-  { id: "pcx", label: "PCX", ext: "pcx", input: false, output: false },
-  { id: "pnm", label: "PNM", ext: "pnm", input: false, output: false },
-  { id: "ppm", label: "PPM", ext: "ppm", input: false, output: false },
-  { id: "pgm", label: "PGM", ext: "pgm", input: false, output: false },
-  { id: "pbm", label: "PBM", ext: "pbm", input: false, output: false },
-  { id: "wbmp", label: "WBMP", ext: "wbmp", input: false, output: false },
-  { id: "xbm", label: "XBM", ext: "xbm", input: false, output: false },
-  { id: "xpm", label: "XPM", ext: "xpm", input: false, output: false },
-  { id: "raw", label: "Camera RAW", ext: "dng", input: false, output: false, note: "DNG, 3FR, ARW, CR2, CR3, CRW, DCR, ERF, IIQ, K25, KDC, MEF, MOS, MRW, NRW, ORF, PEF, RAF, RAW, RW2, SR2, SRF, X3F" }
+  { id: "webp", label: "WEBP", ext: "webp", input: true, output: true }
 ];
 
 const VIDEO_FORMATS: FormatOption[] = [
   { id: "mp4", label: "MP4", ext: "mp4", input: true, output: true },
   { id: "mov", label: "MOV", ext: "mov", input: true, output: true },
-  { id: "webm", label: "WEBM", ext: "webm", input: true, output: true },
-  { id: "mkv", label: "MKV", ext: "mkv", input: true, output: true },
-  { id: "ogv", label: "OGV", ext: "ogv", input: true, output: true },
-  { id: "avi", label: "AVI", ext: "avi", input: true, output: false },
-  { id: "m4v", label: "M4V", ext: "m4v", input: true, output: false },
-  { id: "mpeg", label: "MPEG", ext: "mpeg", input: true, output: false },
-  { id: "3gp", label: "3GP", ext: "3gp", input: true, output: false },
-  { id: "mts", label: "MTS", ext: "mts", input: true, output: false },
-  { id: "ts", label: "MPEG-TS", ext: "ts", input: true, output: false },
-  { id: "m2ts", label: "M2TS", ext: "m2ts", input: true, output: false },
-  { id: "flv", label: "FLV", ext: "flv", input: true, output: false },
-  { id: "wmv", label: "WMV", ext: "wmv", input: true, output: false },
-  { id: "vob", label: "VOB", ext: "vob", input: true, output: false },
-  { id: "mxf", label: "MXF", ext: "mxf", input: true, output: false },
-  { id: "gif", label: "GIF", ext: "gif", input: false, output: true, note: "Animated image · no audio" },
-  { id: "3g2", label: "3G2", ext: "3g2", input: true, output: true },
-  { id: "asf", label: "ASF", ext: "asf", input: false, output: false },
-  { id: "dv", label: "DV", ext: "dv", input: false, output: false },
-  { id: "f4v", label: "F4V", ext: "f4v", input: false, output: false },
-  { id: "m2v", label: "M2V", ext: "m2v", input: true, output: true },
-  { id: "mpg", label: "MPG", ext: "mpg", input: true, output: true },
-  { id: "mpe", label: "MPE", ext: "mpe", input: true, output: true },
-  { id: "mpeg1", label: "MPEG-1", ext: "mpg", input: true, output: true },
-  { id: "mpeg2", label: "MPEG-2", ext: "mpg", input: true, output: true },
-  { id: "rm", label: "RealMedia (RM)", ext: "rm", input: false, output: false },
-  { id: "rmvb", label: "RealMedia (RMVB)", ext: "rmvb", input: false, output: false },
-  { id: "swf", label: "SWF", ext: "swf", input: false, output: false },
-  { id: "vro", label: "VRO", ext: "vro", input: false, output: false },
-  { id: "yuv", label: "YUV", ext: "yuv", input: false, output: false },
-  { id: "nut", label: "NUT", ext: "nut", input: false, output: false },
-  { id: "ogm", label: "OGM", ext: "ogm", input: false, output: false },
-  { id: "wtv", label: "WTV", ext: "wtv", input: false, output: false },
-  { id: "amv", label: "AMV", ext: "amv", input: false, output: false }
+  { id: "mkv", label: "MKV", ext: "mkv", input: true, output: true }
 ];
 
 const imageDefaultTarget = "png";
-const videoDefaultTarget = "webm";
-const imageInputAccept = ".jpg,.jpeg,.jfif,.jpe,.jif,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
-const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.mpe,.m2v,.3gp,.3g2,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
+const videoDefaultTarget = "mp4";
+const imageInputAccept = ".jpg,.jpeg,.png,.webp";
+const videoInputAccept = ".mp4,.mov,.mkv";
 const extensionToImageId: Record<string, string> = {
-  jpg: "jpg", jpeg: "jpg", jfif: "jpg", jpe: "jpg", jif: "jpg", png: "png", webp: "webp", avif: "avif", gif: "gif",
-  svg: "svg", heic: "heic", heif: "heic", bmp: "bmp", ico: "ico", apng: "apng"
+  jpg: "jpg", jpeg: "jpg", png: "png", webp: "webp"
 };
 const extensionToVideoId: Record<string, string> = {
-  mp4: "mp4", mov: "mov", webm: "webm", mkv: "mkv", ogv: "ogv", avi: "avi",
-  m4v: "m4v", mpeg: "mpeg", mpg: "mpg", mpe: "mpe", m2v: "m2v", "3gp": "3gp", "3g2": "3g2",
-  mts: "mts", ts: "ts", m2ts: "m2ts", flv: "flv", wmv: "wmv", vob: "vob", mxf: "mxf"
+  mp4: "mp4", mov: "mov", mkv: "mkv"
 };
 
 const bytesLabel = (bytes: number) => bytes < 1024 * 1024
@@ -200,7 +137,7 @@ async function canvasSupportsAvif(): Promise<boolean> {
 }
 
 async function convertImage(file: File, target: FormatOption, quality: number): Promise<Blob> {
-  if (!target.output || !["jpg", "jpeg", "png", "webp", "avif"].includes(target.id)) {
+  if (!target.output || !["jpg", "png", "webp"].includes(target.id)) {
     throw new Error("This image export format is not available yet.");
   }
 
@@ -218,8 +155,7 @@ async function convertImage(file: File, target: FormatOption, quality: number): 
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
-    const mime = target.id === "jpg" || target.id === "jpeg" ? "image/jpeg"
-      : target.id === "avif" ? "image/avif"
+    const mime = target.id === "jpg" ? "image/jpeg"
       : target.id === "webp" ? "image/webp" : "image/png";
     const context = canvas.getContext("2d", { alpha: mime !== "image/jpeg" });
     if (!context) throw new Error("Your browser could not prepare this image.");
@@ -685,7 +621,7 @@ export default function ConverterPage() {
   const [pickerCategory, setPickerCategory] = useState<MediaMode>("image");
   const [formatSearch, setFormatSearch] = useState("");
   const [quality, setQuality] = useState(86);
-  const [avifSupported, setAvifSupported] = useState(false);
+  
   const [file, setFile] = useState<File | null>(null);
   const [output, setOutput] = useState<Blob | null>(null);
   const [notice, setNotice] = useState("");
@@ -732,7 +668,6 @@ export default function ConverterPage() {
     : videoProgress === null ? "Working" : "Approx. " + Math.round(videoProgress * 100) + "%";
 
   useEffect(() => {
-    void canvasSupportsAvif().then(setAvifSupported).catch(() => setAvifSupported(false));
     document.title = "Image & Video Converter | CleanExif";
     const description = "Convert common image and video formats locally in your browser. No media uploads to CleanExif.";
     let meta = document.head.querySelector('meta[name="description"]') as HTMLMetaElement | null;
@@ -800,7 +735,7 @@ export default function ConverterPage() {
       setToId(imageDefaultTarget);
     } else {
       setFromId("mp4");
-      setToId(canUseNativeWebM() ? videoDefaultTarget : "mov");
+      setToId(videoDefaultTarget);
     }
   };
 
@@ -883,7 +818,7 @@ export default function ConverterPage() {
       if (toId === format.id) {
         const replacement = (pickerCategory === "image" ? IMAGE_FORMATS : VIDEO_FORMATS)
           .find(item => item.output && item.id !== format.id &&
-            (pickerCategory !== "image" || item.id !== "avif" || avifSupported));
+            true);
         if (replacement) setToId(replacement.id);
       }
     } else if (pickerSide === "to") {
@@ -1083,17 +1018,16 @@ export default function ConverterPage() {
   };
 
   const formatsForPicker = pickerCategory === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
-  const visibleFormats = formatsForPicker.filter(item =>
+  const visibleFormats = formatsForPicker.filter(item => isFormatAvailable(item) && (
     item.label.toLowerCase().includes(formatSearch.toLowerCase()) ||
     item.ext.toLowerCase().includes(formatSearch.toLowerCase()) ||
     (item.note ?? "").toLowerCase().includes(formatSearch.toLowerCase())
-  );
+  ));
   const isFormatAvailable = (format: FormatOption) => {
     if (pickerSide === "to") {
       return format.output &&
         (!file || format.id !== fromId) &&
-        (format.id !== "avif" || avifSupported) &&
-        (format.id !== "webm" || canUseNativeWebM());
+
     }
     return format.input;
   };
@@ -1149,22 +1083,15 @@ export default function ConverterPage() {
                           className={"converter-format-option" + (selected ? " selected" : "") + (!allowed ? " unavailable" : "")}
                           onClick={() => selectFormat(format)}>
                           <b>{format.label}</b>
-                          <small className={allowed ? "converter-format-status" : "converter-format-status coming-soon"}>
-                            {!allowed && pickerSide === "to" && file && format.id === fromId ? "Same as source"
-                              : !allowed && format.id === "webm" ? "Unavailable in this browser"
-                              : selected ? "Selected"
-                              : allowed ? (pickerSide === "from" ? "Input" : "Output")
-                              : "Coming soon"}
+                                          <small className="converter-format-status">
+                            {selected ? "Selected" : pickerSide === "from" ? "Input" : "Output"}
                           </small>
-                          {format.note && <span className="converter-format-note-mini">{format.note}</span>}
-                          {pickerSide === "to" && format.id === "webm" && !canUseNativeWebM() &&
-                            <span className="converter-format-note-mini">Use a browser with native VP8 WebM recording, or choose MP4.</span>}
                         </button>;
                       })}
                       {!visibleFormats.length && <p className="converter-no-formats">No matching formats.</p>}
                     </div>
                   </div>
-                  <p className="converter-picker-footnote">Only browser-supported formats are enabled. Additional codecs will be added in future updates.</p>
+                  <p className="converter-picker-footnote">Only currently supported formats are shown.</p>
                 </div>
               </>,
               document.body
@@ -1286,7 +1213,7 @@ export default function ConverterPage() {
             </div>
           </div>
 
-          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which is slower in browsers, especially on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset) or MP4.</p>}
+          
         </div>
       </section>
 
