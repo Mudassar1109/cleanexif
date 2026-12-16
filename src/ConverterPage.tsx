@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowDownUp, ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
+  ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
   FileImage, FileVideo, Gauge, Image as ImageIcon, LoaderCircle, LockKeyhole,
   Search, ShieldCheck, UploadCloud, Video, X
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
-import ToolPageDetails from "./ToolPageDetails";
 import { usePlanAccess } from "./planAccess";
 import "./converter.css";
 import "./mobile-first.css";
@@ -1093,9 +1092,7 @@ export default function ConverterPage() {
       <section className="converter-hero">
         <div className="container">
           <div className="converter-intro">
-            <span className="eyebrow"><ShieldCheck size={15}/> PRIVATE MEDIA WORKSPACE</span>
             <h1>Image &amp; Video <span>Converter</span></h1>
-            <p>Convert your media between supported formats. Your selected files are processed on your device and are not uploaded to CleanExif.</p>
           </div>
 
           <div className="converter-mode-switch" role="tablist" aria-label="Media type">
@@ -1168,11 +1165,11 @@ export default function ConverterPage() {
             onDrop={onDrop}>
             {!file ? <>
               <span className="converter-upload-icon">{mode === "image" ? <ImageIcon size={32}/> : <FileVideo size={32}/>}</span>
-              <h2>Select a {mode === "image" ? "photo" : "video"} to convert</h2>
-              <p>Drag and drop your file here, or choose it from your device.</p>
+              <h2>Choose a {mode === "image" ? "photo" : "video"}</h2>
+              <p>Drop your file here or browse your device.</p>
               <button className="button button-primary converter-select-button" type="button" onClick={() => inputRef.current?.click()}><UploadCloud size={18}/> Select file</button>
               <input ref={inputRef} className="converter-hidden-input" type="file" accept={mode === "image" ? "image/*," + imageInputAccept : "video/*," + videoInputAccept} onChange={onFileChange}/>
-              <small className="converter-format-note">{mode === "image" ? "JPG · JPEG · PNG · WEBP · AVIF · GIF · SVG · HEIC · BMP" : "MP4 · MOV · WEBM · MKV · AVI · MPEG · MTS · WMV and more"} · Up to {fileLimitLabel(activeFileLimitMB)} per {mode === "image" ? "image" : "video"}</small>
+              <small className="converter-format-note">Up to {fileLimitLabel(activeFileLimitMB)} per file</small>
             </> : <div className="converter-file-summary">
               <div className="converter-file-summary-icon">{mode === "image" ? <ImageIcon size={25}/> : <FileVideo size={25}/>}</div>
               <div className="converter-file-summary-copy"><b>{file.name}</b><span>{bytesLabel(file.size)} · {selectedFrom.label} · {mode === "image" ? "Image file" : "Video file"}</span></div>
@@ -1217,13 +1214,13 @@ export default function ConverterPage() {
                 </small>
               </>}
             </div>}
-            <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Files stay on this device</span><span><ShieldCheck size={14}/> No media uploads</span></div>
+            <div className="converter-upload-bottom"><span><LockKeyhole size={14}/> Private processing · Files stay on your device</span></div>
           </div>
 
           <section className={"converter-allowance-card" + (isLocked ? " is-locked" : "")} aria-label="Daily converter credits">
             <div className="converter-allowance-heading">
-              <span><Gauge size={16}/> CONVERTER DAILY CREDITS</span>
-              <small>{planLoading ? "Loading plan…" : limits.name + " plan · " + (mode === "image" ? fileLimitLabel(limits.maxImageFileMB) + " max image" : fileLimitLabel(limits.maxVideoFileMB) + " max video")}</small>
+              <span><Gauge size={15}/> Daily credits</span>
+              <small>{planLoading ? "Loading…" : limits.name + " plan"}</small>
             </div>
             {dailyUsage ? <>
               <div className="converter-allowance-count">
@@ -1234,10 +1231,7 @@ export default function ConverterPage() {
                 aria-valuemin={0} aria-valuemax={dailyUsage.limit} aria-valuenow={dailyUsage.used}>
                 <span style={{ width: allowanceUsedPercent + "%" }}/>
               </div>
-              <div className="converter-allowance-foot">
-                <span>{dailyUsage.used} used today</span>
-                <span>{isLocked ? "Allowance resets in " : "Resets in "}{resetCountdown}</span>
-              </div>
+              <div className="converter-allowance-foot"><span>Resets in {resetCountdown}</span></div>
               {isLocked && <a className="converter-allowance-upgrade" href="/plans">Daily limit reached · Compare plans <ArrowRight size={14}/></a>}
             </> : email ? <>
               <div className="converter-allowance-unavailable">
@@ -1247,11 +1241,10 @@ export default function ConverterPage() {
             </> : <>
               <div className="converter-allowance-unavailable">
                 <span>Sign in to view your remaining conversions</span>
-                <small>Free, Pro and Business plans have separate daily converter allowances.</small>
+                <small>Sign in to check your daily credits.</small>
               </div>
               <a className="converter-allowance-upgrade" href="/account">Sign in to view credits <ArrowRight size={14}/></a>
             </>}
-            <div className="converter-allowance-file-note"><LockKeyhole size={13}/> Your files stay on this device. Converter credits are separate from other tools.</div>
           </section>
 
           {output && outputUrl && <div className="converter-output-preview">
@@ -1281,25 +1274,13 @@ export default function ConverterPage() {
             </div>
           </div>
 
-          {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which is slower in browsers, especially on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset) or MP4.</p>}
-          {mode === "video" && <p className="converter-engine-note"><CircleAlert size={15}/> {videoEngineMode === "multi-threaded" ? "Multi-thread acceleration is active on this device." : videoEngineMode === "single-threaded" ? "This device is using compatibility mode; multi-thread acceleration is not available." : "CleanExif enables multi-thread acceleration when the browser supports it, otherwise it uses compatibility mode."} Conversion speed also depends on video duration, resolution, frame rate and device CPU. The ~31 MB engine loads once per page session. Processing stays in your browser; large videos need several times their source size in temporary memory.</p>}
-          {mode === "image" && <p className="converter-engine-note"><CircleAlert size={15}/> Image files are decoded and re-encoded by your browser. Animated GIF/APNG inputs are converted as a still first frame; animation is not preserved.</p>}
+}
+}
+}
         </div>
       </section>
 
-      <section className="converter-benefits section-pad">
-        <div className="container">
-          <div className="converter-benefit-heading"><span className="eyebrow">ONE CONVERTER, TWO MEDIA TYPES</span><h2>Convert without handing over your files</h2><p>Choose a format, add your media, and save a new copy after conversion.</p></div>
-          <div className="converter-benefit-grid">
-            <article><span><ShieldCheck size={20}/></span><b>Local processing</b><p>Images are processed on your device. Video conversion runs in a browser WebAssembly worker.</p></article>
-            <article><span><ArrowDownUp size={20}/></span><b>Simple format selection</b><p>Search supported image and video formats from one workspace.</p></article>
-            <article><span><Download size={20}/></span><b>Separate output copy</b><p>Your selected original file is not overwritten. Download the converted file separately.</p></article>
-          </div>
-          <div className="converter-limit-note"><b>Format availability</b><p>Some formats are shown in the selector but remain marked as coming soon because the browser or current codec engine cannot reliably decode or export them yet. More formats will be enabled after codec testing.</p></div>
-        </div>
-      </section>
 
-      <section className="container section-pad"><ToolPageDetails tool="converter" /></section>
     </main>
     <SiteFooter/>
   </div>;
