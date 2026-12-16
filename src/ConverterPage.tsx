@@ -73,15 +73,15 @@ const VIDEO_FORMATS: FormatOption[] = [
   { id: "vob", label: "VOB", ext: "vob", input: true, output: false },
   { id: "mxf", label: "MXF", ext: "mxf", input: true, output: false },
   { id: "gif", label: "GIF", ext: "gif", input: false, output: true, note: "Animated image · no audio" },
-  { id: "3g2", label: "3G2", ext: "3g2", input: false, output: false },
+  { id: "3g2", label: "3G2", ext: "3g2", input: true, output: true },
   { id: "asf", label: "ASF", ext: "asf", input: false, output: false },
   { id: "dv", label: "DV", ext: "dv", input: false, output: false },
   { id: "f4v", label: "F4V", ext: "f4v", input: false, output: false },
-  { id: "m2v", label: "M2V", ext: "m2v", input: false, output: false },
-  { id: "mpg", label: "MPG", ext: "mpg", input: false, output: false },
-  { id: "mpe", label: "MPE", ext: "mpe", input: false, output: false },
-  { id: "mpeg1", label: "MPEG-1", ext: "mpeg", input: false, output: false },
-  { id: "mpeg2", label: "MPEG-2", ext: "mpeg", input: false, output: false },
+  { id: "m2v", label: "M2V", ext: "m2v", input: true, output: true },
+  { id: "mpg", label: "MPG", ext: "mpg", input: true, output: true },
+  { id: "mpe", label: "MPE", ext: "mpe", input: true, output: true },
+  { id: "mpeg1", label: "MPEG-1", ext: "mpg", input: true, output: true },
+  { id: "mpeg2", label: "MPEG-2", ext: "mpg", input: true, output: true },
   { id: "rm", label: "RealMedia (RM)", ext: "rm", input: false, output: false },
   { id: "rmvb", label: "RealMedia (RMVB)", ext: "rmvb", input: false, output: false },
   { id: "swf", label: "SWF", ext: "swf", input: false, output: false },
@@ -96,15 +96,15 @@ const VIDEO_FORMATS: FormatOption[] = [
 const imageDefaultTarget = "png";
 const videoDefaultTarget = "webm";
 const imageInputAccept = ".jpg,.jpeg,.jfif,.jpe,.jif,.png,.webp,.avif,.gif,.svg,.heic,.heif,.bmp,.ico,.apng";
-const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.3gp,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
+const videoInputAccept = ".mp4,.mov,.webm,.mkv,.ogv,.avi,.m4v,.mpeg,.mpg,.mpe,.m2v,.3gp,.3g2,.mts,.ts,.m2ts,.flv,.wmv,.vob,.mxf";
 const extensionToImageId: Record<string, string> = {
   jpg: "jpg", jpeg: "jpg", jfif: "jpg", jpe: "jpg", jif: "jpg", png: "png", webp: "webp", avif: "avif", gif: "gif",
   svg: "svg", heic: "heic", heif: "heic", bmp: "bmp", ico: "ico", apng: "apng"
 };
 const extensionToVideoId: Record<string, string> = {
   mp4: "mp4", mov: "mov", webm: "webm", mkv: "mkv", ogv: "ogv", avi: "avi",
-  m4v: "m4v", mpeg: "mpeg", mpg: "mpeg", "3gp": "3gp", mts: "mts", ts: "ts",
-  m2ts: "m2ts", flv: "flv", wmv: "wmv", vob: "vob", mxf: "mxf"
+  m4v: "m4v", mpeg: "mpeg", mpg: "mpg", mpe: "mpe", m2v: "m2v", "3gp": "3gp", "3g2": "3g2",
+  mts: "mts", ts: "ts", m2ts: "m2ts", flv: "flv", wmv: "wmv", vob: "vob", mxf: "mxf"
 };
 
 const bytesLabel = (bytes: number) => bytes < 1024 * 1024
@@ -609,7 +609,9 @@ async function convertVideo(
   const outputName = "cleanexif-output." + target.ext;
   const outputMime: Record<string, string> = {
     mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm",
-    mkv: "video/x-matroska", ogv: "video/ogg", gif: "image/gif"
+    mkv: "video/x-matroska", ogv: "video/ogg", gif: "image/gif",
+    "3g2": "video/3gpp2", m2v: "video/mpeg", mpg: "video/mpeg", mpe: "video/mpeg",
+    mpeg1: "video/mpeg", mpeg2: "video/mpeg"
   };
 
   try {
@@ -631,6 +633,16 @@ async function convertVideo(
       const theoraQuality = String(Math.max(3, Math.min(6, Math.round(quality / 18))));
       args.push("-map", "0:a?", "-c:v", "libtheora", "-q:v", theoraQuality,
         "-c:a", "libvorbis", "-q:a", "3", outputName);
+    } else if (target.id === "3g2") {
+      args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
+        "-crf", crf, "-threads", "1", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-f", "3g2", outputName);
+    } else if (target.id === "m2v") {
+      args.push("-an", "-c:v", "mpeg2video", "-q:v", String(Math.max(2, Math.min(12, Math.round(14 - quality / 10)))),
+        "-f", "mpeg2video", outputName);
+    } else if (["mpg", "mpe", "mpeg1", "mpeg2"].includes(target.id)) {
+      const videoCodec = target.id === "mpeg2" ? "mpeg2video" : "mpeg1video";
+      args.push("-map", "0:a?", "-c:v", videoCodec, "-q:v", String(Math.max(2, Math.min(12, Math.round(14 - quality / 10)))),
+        "-c:a", "mp2", "-b:a", "192k", "-f", "mpeg", outputName);
     } else {
       args.push("-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
         // libx264 in the current FFmpeg WASM multi-thread core crashes when its
