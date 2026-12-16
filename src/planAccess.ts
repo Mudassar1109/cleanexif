@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient, type Session } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -145,7 +145,7 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
     return row;
   },[]);
   const value=useMemo<ContextValue>(()=>({session,email:session?.user.email??null,emailVerified:Boolean(session?.user.email_confirmed_at||session?.user.confirmed_at),limits,usage,loading,refresh,consumeImage}),[session,limits,usage,loading,refresh,consumeImage]);
-  return <AuthAndUsageContext.Provider value={value}>{children}</AuthAndUsageContext.Provider>;
+  return createElement(AuthAndUsageContext.Provider, { value }, children);
 }
 
 export function useAuthAndUsage(){const value=useContext(AuthAndUsageContext);if(!value)throw new Error("useAuthAndUsage must be used within AuthAndUsageProvider");return value;}
