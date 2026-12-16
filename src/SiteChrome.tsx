@@ -4,7 +4,7 @@ import {
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles
 } from "lucide-react";
-import { cleanexifSupabase, getCleanExifSession, usePlanAccess } from "./planAccess";
+import { usePlanAccess, useAuthAndUsage } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
 
 const categoryGroups = [
@@ -61,9 +61,9 @@ export function SiteHeader(){
  const [headerDailyUsage,setHeaderDailyUsage]=useState(dailyUsage);
  useEffect(()=>setHeaderDailyUsage(dailyUsage),[dailyUsage]);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
- const [email,setEmail]=useState<string|null>(null);
+ const { email } = useAuthAndUsage();
  const navRef=useRef<HTMLElement|null>(null);
- useEffect(()=>{if(!cleanexifSupabase)return;getCleanExifSession().then(session=>setEmail(session?.user.email??null)).catch(()=>setEmail(null));const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((_event,session)=>setEmail(session?.user.email??null));return()=>subscription.unsubscribe();},[]);
+
  useEffect(()=>{
   const onDailyUsageUpdated=(event:Event)=>{
    const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string}}>).detail;
