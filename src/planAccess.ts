@@ -51,6 +51,7 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
   const lastFocusRefresh=useRef(0);
   const lastAuthRefreshKey=useRef("");
   const initialLoaded=useRef(false);
+  const bootstrapStarted=useRef(false);
 
   const refresh=useCallback(async (options:{background?:boolean;session?:Session|null}={})=>{
     if(!cleanexifSupabase)return;
@@ -102,7 +103,12 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
     // One auth subscription for the entire React application.
     const {data:{subscription}}=cleanexifSupabase.auth.onAuthStateChange((event,nextSession)=>{
       applySession(nextSession);
-      if(event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED")return;
+      if(event==="INITIAL_SESSION"){
+        if(!bootstrapStarted.current){bootstrapStarted.current=true;void refresh({background:true,session:nextSession});}
+        return;
+      }
+      if(event==="TOKEN_REFRESHED")return;
+      if(event==="SIGNED_OUT"){void refresh({background:true,session:null});return;}
       const key=`${event}:${nextSession?.user.id??"anonymous"}:${nextSession?.expires_at??0}`;
       if(lastAuthRefreshKey.current===key)return;
       lastAuthRefreshKey.current=key;
@@ -111,8 +117,10 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
     // Supabase's INITIAL_SESSION event is the source of truth; getSession is only
     // a one-time bootstrap fallback and is not repeated by components.
     void cleanexifSupabase.auth.getSession().then(({data,error})=>{
-      if(disposed||error)return;
-      if(!sessionRef.current){applySession(data.session);void refresh({session:data.session});}
+      if(disposed||error||bootstrapStarted.current)return;
+      bootstrapStarted.current=true;
+      applySession(data.session);
+      void refresh({session:data.session});
     }).catch(()=>{if(!disposed)setLoading(false);});
     const onFocus=()=>{
       const now=Date.now();
