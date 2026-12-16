@@ -120,6 +120,42 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     </button>}
   </article>;
  })}{!displayPlans.length&&<p className="plans-note">No plans are currently available. Please contact support.</p>}</section>
+ <section className="plans-comparison" aria-labelledby="plans-comparison-title">
+  <div className="plans-section-heading">
+   <span className="eyebrow">COMPARE PLANS</span>
+   <h2 id="plans-comparison-title">Choose the right capacity</h2>
+   <p>Compare the limits included with each plan.</p>
+  </div>
+  <div className="plans-comparison-table-wrap">
+   <table className="plans-comparison-table">
+    <thead><tr><th scope="col">Feature</th>{displayPlans.map(plan=><th scope="col" key={plan.code}>{plan.name}</th>)}</tr></thead>
+    <tbody>
+     <tr><th scope="row">Monthly price</th>{displayPlans.map(plan=><td key={plan.code}>{plan.price_monthly===0?"Free":"$"+Number(plan.price_monthly).toFixed(2)+" / month"}</td>)}</tr>
+     <tr><th scope="row">Daily credits per tool</th>{displayPlans.map(plan=><td key={plan.code}>{plan.daily_images_limit}</td>)}</tr>
+     <tr><th scope="row">Maximum image size</th>{displayPlans.map(plan=><td key={plan.code}>{Number(plan.max_image_file_mb??plan.max_file_mb)} MB</td>)}</tr>
+     <tr><th scope="row">Maximum video size</th>{displayPlans.map(plan=><td key={plan.code}>{Number(plan.max_video_file_mb??(plan.code==="business"?1024:plan.code==="pro"?500:100))>=1024&&Number(plan.max_video_file_mb??1024)%1024===0?(Number(plan.max_video_file_mb??1024)/1024)+" GB":Number(plan.max_video_file_mb??(plan.code==="pro"?500:100))+" MB"}</td>)}</tr>
+     <tr><th scope="row">Images per batch</th>{displayPlans.map(plan=><td key={plan.code}>{plan.watermark_images_per_batch}</td>)}</tr>
+     <tr><th scope="row">Combined batch size</th>{displayPlans.map(plan=><td key={plan.code}>{Number(plan.watermark_total_mb)>=1024&&Number(plan.watermark_total_mb)%1024===0?(Number(plan.watermark_total_mb)/1024)+" GB":Number(plan.watermark_total_mb)+" MB"}</td>)}</tr>
+     <tr><th scope="row">Private browser processing</th>{displayPlans.map(plan=><td key={plan.code}><Check size={16} aria-label="Included"/></td>)}</tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+ <section className="plans-faq" aria-labelledby="plans-faq-title">
+  <div className="plans-section-heading">
+   <span className="eyebrow">NEED TO KNOW</span>
+   <h2 id="plans-faq-title">Frequently asked questions</h2>
+   <p>Clear answers about credits, upgrades and activation.</p>
+  </div>
+  <div className="plans-faq-list">
+   <details><summary>What is a daily credit?</summary><p>One successful file action uses one credit. Each working tool has its own separate daily credit balance.</p></details>
+   <details><summary>Do unused credits roll over?</summary><p>No. Daily credits reset at midnight Pakistan time and unused credits do not roll over.</p></details>
+   <details><summary>Can I upgrade my plan?</summary><p>Yes. Choose Pro or Business from this page and follow the payment instructions. Your paid access starts after payment verification and manual activation.</p></details>
+   <details><summary>How is my payment verified?</summary><p>Choose a supported payment method, send your payment details through the provided WhatsApp process, and our team will verify the payment before activating your plan.</p></details>
+   <details><summary>Are my images uploaded to CleanExif servers?</summary><p>Image processing for the listed browser-based tools runs on your device. Your original image files are not sent to CleanExif servers for processing.</p></details>
+   <details><summary>When does my paid plan expire?</summary><p>Your plan remains active until the expiry date recorded during activation. You can check your current access and expiry details from your account.</p></details>
+  </div>
+ </section>
  <section className="plans-working-tools">
    <div className="plans-section-heading"><span className="eyebrow">WHAT IS INCLUDED</span><h2>Tools that are working today</h2><p>Plan credits apply only to features currently available in CleanExif.</p></div>
    <div className="plans-working-grid">{WORKING_TOOLS.map(tool=><article className="plans-working-card" key={tool.name}>
