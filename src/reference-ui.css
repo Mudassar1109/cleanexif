@@ -1924,8 +1924,10 @@ body { color: var(--ref-ink); background: #fff; }
 }
 
 
-/* Mobile bottom-nav Categories sheet */
+/* Mobile bottom-nav Categories sheet: never render in desktop layout */
+.ce-mobile-categories-panel { display:none !important; }
 @media (max-width:850px) {
+  .ce-mobile-categories-panel { display:block !important; }
   .ce-bottom-nav-categories { cursor:pointer !important; font:inherit !important; }
   .ce-bottom-nav-categories.is-active { color:#176fe5 !important; }
   .ce-bottom-nav-categories.is-active .ce-bottom-nav-icon {
