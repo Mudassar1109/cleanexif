@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home,
+  ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home, ListFilter,
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, Video, WandSparkles
 } from "lucide-react";
@@ -132,7 +132,10 @@ export function SiteHeader(){
  <nav className="ce-bottom-nav" aria-label="Mobile navigation">
    {bottomItem("Home","/",Home)}
    {bottomItem("Metadata","/metadata-cleaner",Eye)}
-   {bottomItem("Reducer","/image-size-reducer",Minimize2)}
+   <button className={"ce-bottom-nav-item ce-bottom-nav-categories"+(categoriesOpen?" is-active":"")} type="button" aria-label="Open categories" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(open=>!open)}>
+    <span className="ce-bottom-nav-icon"><ListFilter size={22} strokeWidth={2}/></span>
+    <span className="ce-bottom-nav-label">Categories</span>
+   </button>
    {bottomItem("Converter","/converter",Repeat2)}
    <div className={"ce-bottom-nav-item ce-bottom-nav-profile"+(isActive("/account")?" is-active":"")}>
     <span className="ce-bottom-nav-icon ce-bottom-nav-account-icon">
@@ -141,6 +144,15 @@ export function SiteHeader(){
     <span className="ce-bottom-nav-label">Profile</span>
    </div>
  </nav>
+ {categoriesOpen&&<div className="ce-mobile-categories-panel" role="dialog" aria-label="Browse tool categories">
+  <div className="ce-mobile-categories-head"><strong>Categories</strong><button type="button" onClick={closeCategories} aria-label="Close categories">×</button></div>
+  <div className="ce-mobile-categories-list">
+   {categoryGroups.map(group=><section className="ce-mobile-category-group" key={group.title}>
+    <div className="ce-mobile-category-title"><group.icon size={17}/><span>{group.title}</span></div>
+    {group.items.map(item=><a key={item.href} href={item.href} onClick={closeCategories}><item.icon size={16}/><span>{item.label}</span><ArrowRight size={14}/></a>)}
+   </section>)}
+  </div>
+ </div>}
  </>;
 }
 
