@@ -676,3 +676,41 @@
  .plans-faq-list summary{font-size:12px;padding:14px 25px 14px 0}
  .plans-faq-list details p{font-size:11px;padding-bottom:14px}
 }
+
+
+/* Compact WhatsApp support button on the pricing page */
+body:has(.plans-page) .whatsapp-support-landmark .whatsapp-float {
+  width:50px !important;
+  height:50px !important;
+  right:22px !important;
+  bottom:22px !important;
+  display:grid !important;
+  place-items:center !important;
+  border:1px solid rgba(255,255,255,.7) !important;
+  border-radius:50% !important;
+  background:#25D366 !important;
+  color:#fff !important;
+  box-shadow:0 4px 12px rgba(20,60,45,.18) !important;
+  filter:none !important;
+}
+body:has(.plans-page) .whatsapp-support-landmark .whatsapp-brand-icon {
+  width:27px !important;
+  height:31px !important;
+  color:#fff !important;
+}
+body:has(.plans-page) .whatsapp-support-landmark .whatsapp-float:hover {
+  transform:translateY(-2px) !important;
+  box-shadow:0 6px 16px rgba(37,211,102,.25) !important;
+}
+@media(max-width:760px) {
+  body:has(.plans-page) .whatsapp-support-landmark .whatsapp-float {
+    width:46px !important;
+    height:46px !important;
+    right:14px !important;
+    bottom:14px !important;
+  }
+  body:has(.plans-page) .whatsapp-support-landmark .whatsapp-brand-icon {
+    width:25px !important;
+    height:29px !important;
+  }
+}
