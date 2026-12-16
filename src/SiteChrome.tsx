@@ -4,7 +4,7 @@ import {
   Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
   ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles
 } from "lucide-react";
-import { usePlanAccess, useAuthAndUsage } from "./planAccess";
+import { useAuthAndUsage } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
 
 const categoryGroups = [
@@ -57,21 +57,10 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
 }
 
 export function SiteHeader(){
- const { dailyUsage } = usePlanAccess("metadata");
- const [headerDailyUsage,setHeaderDailyUsage]=useState(dailyUsage);
- useEffect(()=>setHeaderDailyUsage(dailyUsage),[dailyUsage]);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const { email } = useAuthAndUsage();
  const navRef=useRef<HTMLElement|null>(null);
 
- useEffect(()=>{
-  const onDailyUsageUpdated=(event:Event)=>{
-   const detail=(event as CustomEvent<{tool?:string;usage?:{used:number;limit:number;remaining:number;resetsAt:string}}>).detail;
-   if(detail?.tool==="metadata"&&detail.usage)setHeaderDailyUsage(detail.usage);
-  };
-  window.addEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
-  return()=>window.removeEventListener("cleanexif:daily-usage-updated",onDailyUsageUpdated);
- },[]);
  useEffect(()=>{
   if(!categoriesOpen)return;
   const onPointerDown=(event:PointerEvent)=>{

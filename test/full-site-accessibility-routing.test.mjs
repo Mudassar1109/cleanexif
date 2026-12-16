@@ -100,8 +100,8 @@ test("daily usage is shared through the central provider without per-image refet
   const access = await readFile(new URL("../src/planAccess.ts", import.meta.url), "utf8");
   const chrome = await readFile(new URL("../src/SiteChrome.tsx", import.meta.url), "utf8");
   assert.match(access, /setUsage\(previous=>\(\{\.\.\.previous,\[tool\]:next\}\)\)/);
-  assert.match(chrome, /usePlanAccess\("metadata"\)/);
-  assert.match(chrome, /useEffect\(\(\)=>setHeaderDailyUsage\(dailyUsage\),\[dailyUsage\]\)/);
+  assert.match(chrome, /className="ce-header-credit-badge" href="\/plans"[^>]*>Upgrade to Pro<\/a>/);
+  assert.doesNotMatch(chrome, /headerDailyUsage|usePlanAccess\("metadata"\)/);
   assert.doesNotMatch(chrome, /void refresh\(\)/);
 });
 
