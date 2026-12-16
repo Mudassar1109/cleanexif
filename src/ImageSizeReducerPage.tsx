@@ -466,7 +466,7 @@ if (planLoading) { showNotice("Checking your account plan. Please try again in a
             </div>
           </> : <div className="size-reducer-usage-unavailable">
             <b>{"Guest daily credits are loading or temporarily unavailable"}</b>
-            <span>{email ? "Refresh the page to check your latest balance." : limits.dailyImages + " daily credits on the " + limits.name + " plan."}</span>
+            <span>{email ? "Refresh the page to check your latest balance." : "3 free guest credits per day for this tool."}</span>
           </div>}
         </div>
       </section>
