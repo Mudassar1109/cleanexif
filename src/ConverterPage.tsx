@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
   FileImage, FileVideo, Gauge, Image as ImageIcon, LoaderCircle, LockKeyhole,
-  Search, ShieldCheck, UploadCloud, Video, X
+  Search, UploadCloud, Video, X
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { usePlanAccess } from "./planAccess";
@@ -682,7 +682,7 @@ export default function ConverterPage() {
   const [busy, setBusy] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
   const [stage, setStage] = useState("");
-  const [videoEngineMode, setVideoEngineMode] = useState<VideoEngineMode | null>(null);
+  const [, setVideoEngineMode] = useState<VideoEngineMode | null>(null);
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
   const [engineLoadProgress, setEngineLoadProgress] = useState<number | null>(null);
   const [engineLoadDetail, setEngineLoadDetail] = useState("");
@@ -1273,10 +1273,6 @@ export default function ConverterPage() {
               {!email ? <a href="/account">Sign in to use daily conversions</a> : planLoading ? <small>Checking your allowance…</small> : !dailyUsage ? <small>Daily allowance unavailable · Conversion is disabled</small> : isLocked ? <a href="/plans">Daily limit reached · View plans</a> : <small>{dailyUsage.remaining + " conversions available today"}</small>}
             </div>
           </div>
-
-}
-}
-}
 
           {mode === "video" && selectedTo.id === "ogv" && <p className="converter-engine-note is-slow-format"><CircleAlert size={15}/> OGV uses Theora video encoding, which is slower in browsers, especially on phones. For a quicker browser-side export, try WebM (uses a real-time encoding preset) or MP4.</p>}
         </div>
