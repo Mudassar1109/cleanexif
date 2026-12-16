@@ -1985,3 +1985,20 @@ body { color: var(--ref-ink); background: #fff; }
   .ce-mobile-categories-panel { animation:none !important; }
   .ce-mobile-category-group > a { transition:none !important; }
 }
+
+
+/* Hard breakpoint guard: the mobile Categories sheet must never leak into desktop flow. */
+@media screen and (min-width: 851px) {
+  html body .ce-mobile-categories-panel {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+@media screen and (max-width: 850px) {
+  html body .ce-mobile-categories-panel {
+    display: block !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+}
