@@ -96,11 +96,12 @@ test("processing actions re-check account, file and batch limits at execution ti
 });
 
 
-test("metadata credit updates are pushed to the header without refetching after every batch image", async () => {
+test("daily usage is shared through the central provider without per-image refetches", async () => {
   const access = await readFile(new URL("../src/planAccess.ts", import.meta.url), "utf8");
   const chrome = await readFile(new URL("../src/SiteChrome.tsx", import.meta.url), "utf8");
-  assert.match(access, /detail: \{ tool, usage: nextUsage \}/);
-  assert.match(chrome, /setHeaderDailyUsage\(detail\.usage\)/);
+  assert.match(access, /setUsage\(previous=>\(\{\.\.\.previous,\[tool\]:next\}\)\)/);
+  assert.match(chrome, /usePlanAccess\("metadata"\)/);
+  assert.match(chrome, /useEffect\(\(\)=>setHeaderDailyUsage\(dailyUsage\),\[dailyUsage\]\)/);
   assert.doesNotMatch(chrome, /void refresh\(\)/);
 });
 
