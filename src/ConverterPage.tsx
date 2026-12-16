@@ -127,15 +127,6 @@ function saveBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-async function canvasSupportsAvif(): Promise<boolean> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1;
-  canvas.height = 1;
-  return new Promise(resolve => {
-    canvas.toBlob(blob => resolve(blob?.type === "image/avif"), "image/avif");
-  });
-}
-
 async function convertImage(file: File, target: FormatOption, quality: number): Promise<Blob> {
   if (!target.output || !["jpg", "png", "webp"].includes(target.id)) {
     throw new Error("This image export format is not available yet.");
@@ -1018,12 +1009,7 @@ export default function ConverterPage() {
   };
 
   const formatsForPicker = pickerCategory === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
-  const visibleFormats = formatsForPicker.filter(item => isFormatAvailable(item) && (
-    item.label.toLowerCase().includes(formatSearch.toLowerCase()) ||
-    item.ext.toLowerCase().includes(formatSearch.toLowerCase()) ||
-    (item.note ?? "").toLowerCase().includes(formatSearch.toLowerCase())
-  ));
-  const isFormatAvailable = (format: FormatOption) => {
+    const isFormatAvailable = (format: FormatOption) => {
     if (pickerSide === "to") {
       return format.output &&
         (!file || format.id !== fromId) &&
@@ -1032,6 +1018,12 @@ export default function ConverterPage() {
     return format.input;
   };
 
+
+const visibleFormats = formatsForPicker.filter(item => isFormatAvailable(item) && (
+    item.label.toLowerCase().includes(formatSearch.toLowerCase()) ||
+    item.ext.toLowerCase().includes(formatSearch.toLowerCase()) ||
+    (item.note ?? "").toLowerCase().includes(formatSearch.toLowerCase())
+  ));
   return <div className="app-shell converter-page">
     <SiteHeader />
     <main>
