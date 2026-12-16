@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ChevronDown, Eye, Fingerprint, Grid2X2, Home,
-  Image as ImageIcon, Layers3, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Sparkles, Video, WandSparkles
+  Layers3, MapPin, Minimize2, Repeat2,
+  ScanSearch, Video, WandSparkles
 } from "lucide-react";
 import { useAuthAndUsage } from "./planAccess";
 const AccountMenu = lazy(() => import("./AccountMenu").then(module => ({ default: module.AccountMenu })));
@@ -97,16 +97,6 @@ export function SiteHeader(){
       <span>Categories</span><ChevronDown className="ce-categories-chevron" size={17}/>
      </button>
      {categoriesOpen&&<div className="ce-categories-menu" id="cleanexif-categories-menu" role="region" aria-label="CleanExif tool categories">
-       <div className="ce-categories-promo">
-        <div className="ce-categories-promo-art" aria-hidden="true">
-         <span className="ce-categories-promo-shield"><ShieldCheck size={38}/></span>
-         <span className="ce-categories-promo-image"><ImageIcon size={37}/></span>
-         <Sparkles className="ce-categories-promo-spark" size={17}/>
-        </div>
-        <h2>All Image Tools</h2>
-        <p>A complete toolkit to clean, convert, optimize and protect your images.</p>
-        <a href="/tools-guide" onClick={closeCategories}>Explore All Tools <ArrowRight size={16}/></a>
-       </div>
        {categoryGroups.map(group=>{
         const GroupIcon=group.icon;
         return <section className="ce-category-column" key={group.title}>
