@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CreditCard, LockKeyhole, LogOut, Settings, Sparkles, UserRound } from "lucide-react";
-import { cleanexifSupabase } from "./planAccess";
+import { cleanexifSupabase, getCleanExifSession } from "./planAccess";
 type UserShape = { id: string; email?: string; user_metadata?: Record<string, unknown> };
 
 const avatarOf = (user: UserShape | null) => {
@@ -20,7 +20,7 @@ export function AccountMenu({ email, mobileDock = false }: { email: string | nul
   const triggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!cleanexifSupabase) return;
-    cleanexifSupabase.auth.getUser().then(({ data }) => setUser(data.user as UserShape | null));
+    getCleanExifSession().then(session => setUser(session?.user as UserShape ?? null)).catch(() => setUser(null));
     const { data: { subscription } } = cleanexifSupabase.auth.onAuthStateChange((_event, session) => setUser(session?.user as UserShape ?? null));
     return () => subscription.unsubscribe();
   }, []);
