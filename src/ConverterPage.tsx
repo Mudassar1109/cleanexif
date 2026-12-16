@@ -384,7 +384,6 @@ async function convertVideo(
   file: File,
   target: FormatOption,
   quality: number,
-  multiThreaded: boolean,
   onProgress?: (progress: number) => void,
   onStage?: (stage: string) => void
 ): Promise<Blob> {
@@ -758,7 +757,6 @@ export default function ConverterPage() {
             file,
             selectedTo,
             quality,
-            engineMode === "multi-threaded",
             setVideoProgress,
             setStage
           );
