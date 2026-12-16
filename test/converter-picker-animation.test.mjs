@@ -80,3 +80,18 @@ test("converter arrow animation respects reduced-motion preferences", () => {
   const css = read("../src/converter.css");
   assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting \.converter-swap-arrow-icon,[\s\S]*?\.converter-swap-arrow-icon\.is-swapping,[\s\S]*?animation:\s*none/);
 });
+
+
+test("Phase 1 video formats are wired to real browser-side input and output conversion paths", () => {
+  const page = read("../src/ConverterPage.tsx");
+  for (const id of ["3g2", "m2v", "mpg", "mpe", "mpeg1", "mpeg2"]) {
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(page, new RegExp('id: "' + escaped + '".*input: true, output: true'));
+  }
+  assert.match(page, /"\\.mpe"/);
+  assert.match(page, /"\\.m2v"/);
+  assert.match(page, /"\\.3g2"/);
+  assert.match(page, /target\.id === "3g2"[\s\S]*?"-f", "3g2"/);
+  assert.match(page, /target\.id === "m2v"[\s\S]*?"mpeg2video"[\s\S]*?"-f", "mpeg2video"/);
+  assert.match(page, /\["mpg", "mpe", "mpeg1", "mpeg2"\][\s\S]*?"mpeg1video"[\s\S]*?"mpeg2video"[\s\S]*?"-f", "mpeg"/);
+});
