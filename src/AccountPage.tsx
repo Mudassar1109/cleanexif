@@ -129,7 +129,7 @@ export default function AccountPage({ initialMode }: { initialMode?: AuthMode })
     if (!cleanexifSupabase) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const { data, error: updateError } = await cleanexifSupabase.auth.updateUser({ data: { full_name: fullName.trim() } });
+      const { error: updateError } = await cleanexifSupabase.auth.updateUser({ data: { full_name: fullName.trim() } });
       if (updateError) setError(updateError.message);
       else { setNotice("Profile updated successfully."); }
     } catch (error) { setError(error instanceof Error ? error.message : "Could not update your profile. Please try again."); }
