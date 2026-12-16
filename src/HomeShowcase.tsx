@@ -205,6 +205,7 @@ export default function HomeShowcase(){
   return <>
     <ToolGuideBanner/>
     <FeaturedTools/>
+    <ToolDirectory/>
     <HomepagePricing/>
     <ReviewPreview/>
     <HomeFaq/>
