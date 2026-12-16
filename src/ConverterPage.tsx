@@ -814,17 +814,15 @@ export default function ConverterPage() {
   };
 
   const formatsForPicker = pickerCategory === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
-    const isFormatAvailable = (format: FormatOption) => {
+  const isFormatAvailable = (format: FormatOption) => {
     if (pickerSide === "to") {
-      return format.output &&
-        (!file || format.id !== fromId) &&
-
+      return format.output && (!file || format.id !== fromId);
     }
     return format.input;
   };
 
 
-const visibleFormats = formatsForPicker.filter(item => isFormatAvailable(item) && (
+  const visibleFormats = formatsForPicker.filter(item => isFormatAvailable(item) && (
     item.label.toLowerCase().includes(formatSearch.toLowerCase()) ||
     item.ext.toLowerCase().includes(formatSearch.toLowerCase()) ||
     (item.note ?? "").toLowerCase().includes(formatSearch.toLowerCase())
