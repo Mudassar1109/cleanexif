@@ -117,6 +117,45 @@ function FeaturedTools(){
   </section>;
 }
 
+
+const toolDirectory = [
+  { icon: Fingerprint, title: "Metadata Cleaner", description: "Inspect and remove readable EXIF, GPS, IPTC and XMP fields.", href: "/metadata-cleaner", label: "Privacy" },
+  { icon: MapPin, title: "GPS Location Remover", description: "Review location tags and create a separate cleaner image copy.", href: "/gps-remover", label: "Privacy" },
+  { icon: ScanSearch, title: "Privacy Scanner", description: "Check readable camera, location and identifying metadata.", href: "/privacy-scanner", label: "Inspect" },
+  { icon: ImageIcon, title: "Watermark Maker", description: "Add a visible text watermark to supported images.", href: "/watermark", label: "Edit" },
+  { icon: Repeat2, title: "Image & Video Converter", description: "Convert media between formats enabled in your browser.", href: "/converter", label: "Convert" },
+  { icon: Minimize2, title: "Image Size Reducer", description: "Create a smaller image copy with quality and size controls.", href: "/image-size-reducer", label: "Optimize" }
+];
+
+function ToolDirectory(){
+  return <section className="ce-tool-directory-section">
+    <div className="container">
+      <div className="ce-premium-section-heading">
+        <span className="eyebrow">THE CLEANEXIF TOOLKIT</span>
+        <h2>One workspace. <span>Six focused tools.</span></h2>
+        <p>Choose the workflow that matches your image task. Each tool explains its supported formats and limits before you export.</p>
+      </div>
+      <div className="ce-tool-directory-grid">
+        {toolDirectory.map(item=>{
+          const Icon=item.icon;
+          return <a className="ce-tool-directory-card" href={item.href} key={item.href}>
+            <span className="ce-tool-directory-icon"><Icon size={22}/></span>
+            <span className="ce-tool-directory-label">{item.label}</span>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+            <span className="ce-tool-directory-link">Open tool <ArrowRight size={15}/></span>
+          </a>;
+        })}
+      </div>
+      <div className="ce-batch-promo">
+        <div className="ce-batch-art" aria-hidden="true"><span><ImageIcon size={29}/></span><span><ImageIcon size={29}/></span><i>Batch</i></div>
+        <div className="ce-batch-copy"><span className="eyebrow">WORK WITH MULTIPLE FILES</span><h3>Process multiple images in one go.</h3><p>Add a supported batch, review the files and download the results together. Your plan's limits are shown before processing.</p></div>
+        <a href="/metadata-cleaner" className="ce-batch-link">Explore batch workflow <ArrowRight size={16}/></a>
+      </div>
+    </div>
+  </section>;
+}
+
 function ReviewPreview(){
   return <section className="ce-review-section">
     <div className="container ce-review-inner">
@@ -166,6 +205,7 @@ export default function HomeShowcase(){
   return <>
     <ToolGuideBanner/>
     <FeaturedTools/>
+    <ToolDirectory/>
     <HomepagePricing/>
     <ReviewPreview/>
     <HomeFaq/>
