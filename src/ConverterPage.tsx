@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
   FileImage, FileVideo, Gauge, Image as ImageIcon, LoaderCircle, LockKeyhole,
-  Search, ShieldCheck, UploadCloud, Video, X
+  Search, UploadCloud, Video, X
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { usePlanAccess } from "./planAccess";
@@ -682,7 +682,7 @@ export default function ConverterPage() {
   const [busy, setBusy] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
   const [stage, setStage] = useState("");
-  const [videoEngineMode, setVideoEngineMode] = useState<VideoEngineMode | null>(null);
+  const [, setVideoEngineMode] = useState<VideoEngineMode | null>(null);
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
   const [engineLoadProgress, setEngineLoadProgress] = useState<number | null>(null);
   const [engineLoadDetail, setEngineLoadDetail] = useState("");
