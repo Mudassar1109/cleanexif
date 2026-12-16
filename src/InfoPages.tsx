@@ -62,7 +62,7 @@ const workingTools = [
     formats: "Image · Video · supported outputs",
     icon: Video,
     intro: "Choose Images or Video, select a source and output format, then convert locally in your browser.",
-    features: ["Image outputs: JPG / JPEG, PNG and WebP; AVIF where browser export is supported", "Video outputs: MP4, MOV, WebM, MKV, OGV and animated GIF", "Search formats and see unsupported options marked Coming Soon"],
+    features: ["Image outputs: JPG / JPEG, PNG and WebP", "Video outputs: MP4, MOV and MKV", "Conversion runs locally in your browser; source codecs and device resources can affect individual files"],
     steps: ["Choose Images or Video and select From / To formats", "Add a supported file and set quality where available", "Convert and download a separate output copy"],
   },
   {

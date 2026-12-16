@@ -1,26 +1,10 @@
 import HomepagePricing from "./HomepagePricing";
 import "./homepage-pricing.css";
 import {
-  ArrowRight, Check, ChevronDown, Eye, FileImage, Fingerprint,
-  Image as ImageIcon, MapPin, Minimize2, Repeat2,
-  ScanSearch, ShieldCheck, Video, Zap
+  ArrowRight, Check, ChevronDown, FileImage, Fingerprint,
+  Image as ImageIcon, MapPin, Minimize2, Repeat2, ShieldCheck, Zap
 } from "lucide-react";
 
-
-function ToolGuideBanner(){
-  const icons=[Eye,ImageIcon,MapPin,ScanSearch,Fingerprint,Video,Minimize2];
-  return <section className="ce-tool-guide-banner container" aria-label="CleanExif tool documentation">
-    <div className="ce-guide-banner-icons" aria-hidden="true">
-      {icons.map((Icon,index)=><span key={index}><Icon size={18}/></span>)}
-    </div>
-    <div className="ce-guide-banner-copy">
-      <span className="eyebrow">KNOW YOUR TOOLS</span>
-      <h2>Want to know exactly how each tool works?</h2>
-      <p>Explore supported formats, step-by-step usage, browser processing and each tool’s security limitations in our detailed guide.</p>
-    </div>
-    <a href="/tools-guide" className="ce-guide-banner-link">Show details <ArrowRight size={16}/></a>
-  </section>;
-}
 
 function FeaturePreview({type}:{type:"metadata"|"converter"|"reducer"}) {
   if(type==="metadata") return <div className="ce-feature-preview ce-preview-metadata" aria-hidden="true">
@@ -117,27 +101,9 @@ function FeaturedTools(){
   </section>;
 }
 
-function ReviewPreview(){
-  return <section className="ce-review-section">
-    <div className="container ce-review-inner">
-      <div className="ce-review-copy">
-        <span className="eyebrow">YOUR EXPERIENCE MATTERS</span>
-        <h2>Simple tools. Clear privacy controls.</h2>
-        <p>CleanExif is being shaped around practical workflows, transparent limits and processing that stays in your browser.</p>
-      </div>
-      <div className="ce-review-score-card">
-        <div className="ce-review-score">4.8<span>/5</span></div>
-        <div className="ce-review-stars" aria-label="Illustrative 4.8 out of 5 star rating">★★★★★</div>
-        <b>Review score display</b>
-        <small>Illustrative design preview only. Replace with verified customer feedback before presenting this as a live rating.</small>
-      </div>
-    </div>
-  </section>;
-}
-
 const faqs=[
   ["Are my images or videos uploaded to CleanExif?","No. Selected media is processed locally in your browser and is not uploaded to CleanExif application servers for processing. Account and plan checks are handled separately."],
-  ["Which file formats are supported?","Support depends on the tool. Metadata Cleaner accepts JPEG, PNG and WebP; EXIF Editor supports JPEG only; converter outputs depend on the enabled format and your browser. See the full tool guide for details."],
+  ["Which file formats are supported?","Metadata Cleaner accepts JPEG, PNG and WebP; EXIF Editor supports JPEG only; image conversion exports JPG, PNG and WebP, while video conversion exports MP4, MOV and MKV. Individual files can still depend on browser and codec support."],
   ["Does a clean scan prove that every hidden field is gone?","No. CleanExif reports metadata fields readable by its parser. File formats and proprietary metadata vary, so a scan or clean-copy check is not a forensic guarantee."],
   ["Will CleanExif change my original file?","No. The tools create a separate output copy for download. Your selected original file is not overwritten."],
   ["Do I need an account to use the tools?","Sign-in is required for actions that use daily credits. Available credits, file sizes and batch limits depend on your plan and are shown on the tool and Plans pages."]
@@ -164,10 +130,8 @@ function HomeFaq(){
 
 export default function HomeShowcase(){
   return <>
-    <ToolGuideBanner/>
     <FeaturedTools/>
     <HomepagePricing/>
-    <ReviewPreview/>
     <HomeFaq/>
   </>;
 }

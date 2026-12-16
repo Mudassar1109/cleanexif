@@ -18,18 +18,19 @@ test("same-format output is automatically replaced and the user is notified", as
   assert.match(converter, /item\.id !== source\.id/);
 });
 
-test("same-format conversions are blocked and the target picker disables the source format", async () => {
+test("same-format conversions are blocked and the target picker hides the source format", async () => {
   const converter = await read("../src/ConverterPage.tsx");
   assert.match(converter, /const sameFormatSelected = Boolean\(file && selectedFrom\.id === selectedTo\.id\)/);
   assert.match(converter, /!sameFormatSelected/);
   assert.match(converter, /if \(selectedFrom\.id === selectedTo\.id\)/);
   assert.match(converter, /!file \|\| format\.id !== fromId/);
-  assert.match(converter, /Same as source/);
+  assert.match(converter, /const visibleFormats = formatsForPicker\.filter\(item => isFormatAvailable\(item\)/);
 });
 
-test("video defaults do not suggest MP4-to-MP4 when native WebM recording is unavailable", async () => {
+test("video defaults to the supported MP4 output format", async () => {
   const converter = await read("../src/ConverterPage.tsx");
-  assert.match(converter, /setToId\(canUseNativeWebM\(\) \? videoDefaultTarget : "mov"\)/);
+  assert.match(converter, /const videoDefaultTarget = "mp4"/);
+  assert.match(converter, /setToId\(videoDefaultTarget\)/);
 });
 
 test("each successful format swap reverses the center arrow direction", async () => {
