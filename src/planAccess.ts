@@ -74,7 +74,7 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
         const current=options.session!==undefined?options.session:sessionRef.current;
         if(!current){
           setLimits(FREE);
-          const guestResults=await Promise.all(TOOLS.map(tool=>cleanexifSupabase.rpc("cleanexif_get_guest_daily_usage",{p_guest_id:activeGuestId,p_tool:tool})));
+          const guestResults=await Promise.all(TOOLS.map(tool=>cleanexifSupabase.rpc("cleanexif_get_guest_daily_usage",{p_guest_id:guestId,p_tool:tool})));
           setUsage(previous=>{
             const next={...previous};
             guestResults.forEach((result,index)=>{
