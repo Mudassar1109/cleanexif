@@ -137,7 +137,7 @@ function ReviewPreview(){
 
 const faqs=[
   ["Are my images or videos uploaded to CleanExif?","No. Selected media is processed locally in your browser and is not uploaded to CleanExif application servers for processing. Account and plan checks are handled separately."],
-  ["Which file formats are supported?","Support depends on the tool. Metadata Cleaner accepts JPEG, PNG and WebP; EXIF Editor supports JPEG only; converter outputs depend on the enabled format and your browser. See the full tool guide for details."],
+  ["Which file formats are supported?","Metadata Cleaner accepts JPEG, PNG and WebP; EXIF Editor supports JPEG only; image conversion exports JPG, PNG and WebP, while video conversion exports MP4, MOV and MKV. Individual files can still depend on browser and codec support."],
   ["Does a clean scan prove that every hidden field is gone?","No. CleanExif reports metadata fields readable by its parser. File formats and proprietary metadata vary, so a scan or clean-copy check is not a forensic guarantee."],
   ["Will CleanExif change my original file?","No. The tools create a separate output copy for download. Your selected original file is not overwritten."],
   ["Do I need an account to use the tools?","Sign-in is required for actions that use daily credits. Available credits, file sizes and batch limits depend on your plan and are shown on the tool and Plans pages."]
@@ -164,10 +164,8 @@ function HomeFaq(){
 
 export default function HomeShowcase(){
   return <>
-    <ToolGuideBanner/>
     <FeaturedTools/>
     <HomepagePricing/>
-    <ReviewPreview/>
     <HomeFaq/>
   </>;
 }
