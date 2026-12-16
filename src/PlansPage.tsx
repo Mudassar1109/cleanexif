@@ -2,7 +2,6 @@ import { useEffect,useState,type FormEvent } from "react";
 import { Check,ShieldCheck,LogIn,LogOut,MessageCircle,Sparkles,LockKeyhole,CreditCard } from "lucide-react";
 import {cleanexifSupabase,usePlanAccess} from "./planAccess";
 import { getPlanPresentation, WORKING_TOOLS } from "./planPresentation";
-import { formatPkr, loadUsdPkrRate, type UsdPkrRate } from "./currency";
 import "./plans.css";
 import "./mobile-first.css";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
@@ -15,9 +14,8 @@ const DEFAULT_PLANS:PricingPlan[]=[
 ];
 
 export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
- const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [fxRate,setFxRate]=useState<UsdPkrRate|null>(null);const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
+ const {limits,email,emailVerified,loading,expiryCountdown,isPlanExpired}=usePlanAccess();const [plans,setPlans]=useState<PricingPlan[]>([]),[plansLoaded,setPlansLoaded]=useState(false),[plansError,setPlansError]=useState("");const [authEmail,setAuthEmail]=useState(""),[password,setPassword]=useState("");
  const [mode,setMode]=useState<"signin"|"signup">("signup"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- useEffect(()=>{let active=true;void loadUsdPkrRate().then(rate=>{if(active)setFxRate(rate);});return()=>{active=false;};},[]);
  const requestedUpgrade=new URLSearchParams(window.location.search).get("upgrade");
  const requestedUpgradeNotice=requestedUpgrade==="pro"||requestedUpgrade==="business"
   ?email&&emailVerified?<p className="plans-notice" role="status">Your email {email} is verified. Continue with the {requestedUpgrade==="pro"?"Pro":"Business"} activation button below.</p>
@@ -110,14 +108,8 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
    {presentation.popularBadge&&<span className="pricing-tag">{presentation.popularBadge}</span>}
    <div className="pricing-topline"><span className="pricing-name">{title}</span>{presentation.cornerBadge&&<span className="pricing-current">{presentation.cornerBadge}</span>}</div>
       <div className="pricing-price-row">
-       <div className="pricing-price-current"><h2>{presentation.price}</h2><small>{presentation.pricePeriod}</small><span className="pricing-pkr-equivalent">{fxRate? "≈ PKR "+formatPkr(Number(plan.price_monthly)*fxRate.rate)+" / month":"PKR conversion loading…"}</span></div>
-       {presentation.marketBenchmark&&<div className="pricing-market-inline">
-        <span className="pricing-market-discount">{presentation.marketBenchmark.label}</span>
-        <span className="pricing-market-was"><s>{presentation.marketBenchmark.formattedPrice}</s><small>vs {presentation.marketBenchmark.name}</small></span>
-       </div>}
+       <div className="pricing-price-current"><h2>{presentation.price}</h2><small>{presentation.pricePeriod}</small></div>
       </div>
-   <p>{plan.description||"Clean images privately in your browser with plan-specific allowances."}</p>
-   <div className="pricing-fit">{presentation.featureHighlight}</div>
    <ul>{bullets.map(item=><li key={item}><Check size={16}/>{item}</li>)}</ul>
    {loading?<button className="button button-secondary" type="button" disabled>Checking current plan…</button>
     :isIncluded?<button className="button button-secondary" type="button" disabled aria-current={code===limits.code?"true":undefined}><LockKeyhole size={16}/>{code===limits.code?"Current plan":"Included in "+limits.name}</button>
@@ -128,7 +120,6 @@ export default function PlansPage({accountOnly=false}:{accountOnly?:boolean}){
     </button>}
   </article>;
  })}{!displayPlans.length&&<p className="plans-note">No plans are currently available. Please contact support.</p>}</section>
- {fxRate&&<p className="plans-fx-rate-note">Indicative USD/PKR reference rate: 1 USD = PKR {fxRate.rate.toFixed(2)} · {fxRate.date} · {fxRate.source}. The final PKR amount is confirmed before payment.</p>}
  <section className="plans-working-tools">
    <div className="plans-section-heading"><span className="eyebrow">WHAT IS INCLUDED</span><h2>Tools that are working today</h2><p>Plan credits apply only to features currently available in CleanExif.</p></div>
    <div className="plans-working-grid">{WORKING_TOOLS.map(tool=><article className="plans-working-card" key={tool.name}>
