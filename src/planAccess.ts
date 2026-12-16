@@ -36,12 +36,24 @@ type ContextValue = {
   session:Session|null; email:string|null; emailVerified:boolean; limits:PlanLimits;
   usage:Record<CleanExifTool,DailyUsage|null>; loading:boolean; refresh:(options?:{background?:boolean;session?:Session|null})=>Promise<void>;
   consumeImage:(tool:CleanExifTool)=>Promise<any>;
+  guestId:string;
 };
 const emptyUsage=()=>Object.fromEntries(TOOLS.map(t=>[t,null])) as Record<CleanExifTool,DailyUsage|null>;
 const AuthAndUsageContext=createContext<ContextValue|null>(null);
+function getGuestId():string {
+  const storageKey="cleanexif_guest_id_v1";
+  try {
+    const existing=window.localStorage.getItem(storageKey);
+    if(existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing;
+    const id=crypto.randomUUID();
+    window.localStorage.setItem(storageKey,id);
+    return id;
+  } catch { return crypto.randomUUID(); }
+}
 
 export function AuthAndUsageProvider({children}:{children:ReactNode}) {
   const [session,setSession]=useState<Session|null>(null);
+  const [guestId]=useState<string>(()=>typeof window!=="undefined"?getGuestId():"00000000-0000-4000-8000-000000000000");
   const [limits,setLimits]=useState<PlanLimits>(FREE);
   const [usage,setUsage]=useState<Record<CleanExifTool,DailyUsage|null>>(emptyUsage);
   const [loading,setLoading]=useState(true);
@@ -61,7 +73,16 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
       try {
         const current=options.session!==undefined?options.session:sessionRef.current;
         if(!current){
-          setLimits(FREE);setUsage(emptyUsage());
+          setLimits(FREE);
+          const guestResults=await Promise.all(TOOLS.map(tool=>cleanexifSupabase.rpc("cleanexif_get_guest_daily_usage",{p_guest_id:guestId,p_tool:tool})));
+          setUsage(previous=>{
+            const next={...previous};
+            guestResults.forEach((result,index)=>{
+              const row=!result.error&&Array.isArray(result.data)?result.data[0]:null;
+              if(row)next[TOOLS[index]]={used:Number(row.used_count),limit:Number(row.daily_limit),remaining:Number(row.remaining),resetsAt:row.resets_at};
+            });
+            return next;
+          });
           return;
         }
         const [accessResult,...usageResults]=await Promise.all([
@@ -90,7 +111,7 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
     })();
     requestInFlight.current=run;
     try{await run;}finally{requestInFlight.current=null;}
-  },[]);
+  },[guestId]);
 
   useEffect(()=>{
     if(!cleanexifSupabase){setLoading(false);return;}
@@ -135,7 +156,10 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
 
   const consumeImage=useCallback(async(tool:CleanExifTool)=>{
     if(!cleanexifSupabase)throw new Error("Daily usage service is unavailable. Please try again later.");
-    const {data,error}=await cleanexifSupabase.rpc("cleanexif_consume_daily_image",{p_tool:tool});
+    const activeSession=sessionRef.current;
+    const {data,error}=activeSession
+      ? await cleanexifSupabase.rpc("cleanexif_consume_daily_image",{p_tool:tool})
+      : await cleanexifSupabase.rpc("cleanexif_consume_guest_daily_image",{p_guest_id:guestId,p_tool:tool});
     if(error)throw new Error(error.message||"Could not verify your daily allowance. Please try again.");
     const row=Array.isArray(data)?data[0]:null;
     if(!row)throw new Error("Daily allowance could not be verified. Please try again.");
@@ -143,8 +167,8 @@ export function AuthAndUsageProvider({children}:{children:ReactNode}) {
     setUsage(previous=>({...previous,[tool]:next}));
     if(!row.allowed)throw new Error("Daily limit reached ("+row.daily_limit+" images). Your credits reset at "+new Date(row.resets_at).toLocaleTimeString()+".");
     return row;
-  },[]);
-  const value=useMemo<ContextValue>(()=>({session,email:session?.user.email??null,emailVerified:Boolean(session?.user.email_confirmed_at||session?.user.confirmed_at),limits,usage,loading,refresh,consumeImage}),[session,limits,usage,loading,refresh,consumeImage]);
+  },[guestId]);
+  const value=useMemo<ContextValue>(()=>({guestId,session,email:session?.user.email??null,emailVerified:Boolean(session?.user.email_confirmed_at||session?.user.confirmed_at),limits,usage,loading,refresh,consumeImage}),[guestId,session,limits,usage,loading,refresh,consumeImage]);
   return createElement(AuthAndUsageContext.Provider, { value }, children);
 }
 
@@ -166,5 +190,5 @@ export function usePlanAccess(tool:CleanExifTool="metadata",options:{trackUsage?
   const effectiveLimits=isPlanExpired?FREE:context.limits;
   const isLocked=trackUsage&&!!dailyUsage&&dailyUsage.remaining<=0;
   const consumeImage=()=>{if(!trackUsage)return Promise.reject(new Error("Daily usage tracking is not enabled for this tool."));return context.consumeImage(tool);};
-  return {limits:effectiveLimits,email:context.email,emailVerified:context.emailVerified,loading:context.loading,isPaid:effectiveLimits.code!=="free",dailyUsage,consumeImage,refresh:context.refresh,isLocked,resetCountdown,isPlanExpired,expiryCountdown};
+  return {limits:effectiveLimits,email:context.email,guestId:context.guestId,emailVerified:context.emailVerified,loading:context.loading,isPaid:effectiveLimits.code!=="free",dailyUsage,consumeImage,refresh:context.refresh,isLocked,resetCountdown,isPlanExpired,expiryCountdown};
 }
