@@ -1072,7 +1072,7 @@ function NotFoundPage() {
 }
 
 function App() {
-  const { limits, email, loading: planLoading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("metadata");
+  const { limits, loading: planLoading, dailyUsage, consumeImage, isLocked, resetCountdown } = usePlanAccess("metadata");
   const legalPath = window.location.pathname.replace(/^\/|\/$/g, "");
   const isMetadataCleanerPage = legalPath === "metadata-cleaner";
   if (legalPath === "admin") return <Suspense fallback={<div className="container" role="status">Loading admin…</div>}><AdminPage /></Suspense>;
