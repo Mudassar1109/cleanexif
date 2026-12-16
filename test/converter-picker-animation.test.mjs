@@ -88,9 +88,9 @@ test("Phase 1 video formats are wired to real browser-side input and output conv
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.match(page, new RegExp('id: "' + escaped + '".*input: true, output: true'));
   }
-  assert.match(page, /"\\.mpe"/);
-  assert.match(page, /"\\.m2v"/);
-  assert.match(page, /"\\.3g2"/);
+  assert.match(page, /videoInputAccept = .*\\.mpe/);
+  assert.match(page, /videoInputAccept = .*\\.m2v/);
+  assert.match(page, /videoInputAccept = .*\\.3g2/);
   assert.match(page, /target\.id === "3g2"[\s\S]*?"-f", "3g2"/);
   assert.match(page, /target\.id === "m2v"[\s\S]*?"mpeg2video"[\s\S]*?"-f", "mpeg2video"/);
   assert.match(page, /\["mpg", "mpe", "mpeg1", "mpeg2"\][\s\S]*?"mpeg1video"[\s\S]*?"mpeg2video"[\s\S]*?"-f", "mpeg"/);
