@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowDownUp, ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
+  ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Download,
   FileImage, FileVideo, Gauge, Image as ImageIcon, LoaderCircle, LockKeyhole,
   Search, ShieldCheck, UploadCloud, Video, X
 } from "lucide-react";
