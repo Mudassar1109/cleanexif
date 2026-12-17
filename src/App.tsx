@@ -1083,7 +1083,7 @@ function App() {
   if (legalPath === "watermark") return <WatermarkPage />;
   if (legalPath === "converter") return <Suspense fallback={<div className="container" role="status">Loading converter…</div>}><ConverterPage /></Suspense>;
   if (legalPath === "image-size-reducer") return <Suspense fallback={<div className="container" role="status">Loading Image Size Reducer…</div>}><ImageSizeReducerPage /></Suspense>;
-  if (legalPath === "how-it-works" || legalPath === "privacy" || legalPath === "faq" || legalPath === "tools-guide") return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
+  if (["how-it-works", "privacy", "faq", "tools-guide", "about", "contact"].includes(legalPath)) return <Suspense fallback={<div className="container" role="status">Loading CleanExif information…</div>}><InfoPages type={legalPath} /></Suspense>;
   if (legalPath === "gps-remover") return <Suspense fallback={<div className="container" role="status">Loading GPS remover…</div>}><PrivacyTools mode="gps" /></Suspense>;
   if (legalPath === "privacy-scanner") return <Suspense fallback={<div className="container" role="status">Loading privacy scanner…</div>}><PrivacyTools mode="scanner" /></Suspense>;
   if (legalPath === "metadata-editor") return <Suspense fallback={<div className="container" role="status">Loading EXIF editor…</div>}><PrivacyTools mode="editor" /></Suspense>;
