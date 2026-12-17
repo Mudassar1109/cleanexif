@@ -328,6 +328,11 @@ const blogArticles = [
     ,
       ["GPS tags are not the only way a photo can reveal a place", "A file may have no readable GPS coordinates and still reveal a location through visible details: street signs, building names, school uniforms, distinctive landmarks, reflections or the background outside a window. Metadata review and visual review answer different questions. Check both when preparing a sensitive image for public sharing."],
       ["Check the exact copy and the sharing method", ["A phone gallery may display a location from its own library database, while the exported image file contains a different set of embedded fields. Conversely, a file may carry GPS coordinates even if the gallery view does not make them obvious. Export the copy you plan to send and inspect that file rather than relying only on a map view or album label.","If you are sharing through a service that offers a location-sharing toggle, treat that as a separate control from editing the file itself. A sharing option may omit location for one transfer without changing the original image stored on your device."]]]
+  ,
+    sources: [
+      ["Apple Support: Manage location metadata in Photos", "https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web"],
+      ["Google Photos Help: Understand and manage photo locations", "https://support.google.com/photos/answer/6153599?co=GENIE.Platform%3DAndroid&hl=en"]
+    ]
   },
   {
     slug: "add-watermark-to-photos-online",
@@ -502,6 +507,10 @@ const blogArticles = [
     ,
       ["A careful Windows workflow", "Use File Explorer's Details view as an initial inspection, not a complete metadata audit. The fields shown depend on the image format, Windows components and available metadata handlers. If your version of Windows offers a Remove Properties option for the selected file, read the choices carefully and prefer creating a separate copy instead of modifying the only original."],
       ["Do not confuse file properties with every embedded data block", ["Windows Explorer displays properties that Windows and the installed file handlers recognize. It is a convenient first check, but it is not a complete inventory of EXIF, IPTC, XMP, colour profiles, comments or application-specific structures. A field that is not displayed may still exist in a format the current property handler does not expose.","The safest process is to preserve the original, create a separate output, and then inspect that output with a dedicated metadata reader. If your Windows version offers a removal dialog, read its options carefully and confirm whether it removes selected properties or creates a separate copy. Do not promise that one Windows menu action removes every possible metadata family."]]]
+  ,
+    sources: [
+      ["Windows Central: How to edit image metadata on Windows 11 and Windows 10", "https://www.windowscentral.com/software-apps/windows-11/how-to-edit-image-metadata-on-windows-11"]
+    ]
   },
   {
     slug: "photo-metadata-vs-exif-difference",
@@ -565,6 +574,10 @@ const blogArticles = [
       ["Verify the edited JPEG", ["Open the downloaded file in a separate metadata reader and confirm that the fields you changed have the expected values. Also check whether other metadata you want to preserve is still present.", "Metadata readers can display fields differently, and applications may rewrite metadata when saving. Keep the original as a backup if its capture details or edit history are important."]]
     ,
       ["Editing metadata safely", "Use descriptive fields for accurate information, not guesses. For example, enter a creator name only when it correctly identifies the person or organization responsible for the image, and use a copyright notice only when you have the rights to make that claim. Capture date and time can be sensitive to time-zone settings and camera clock accuracy, so check the intended value before saving."]]
+  ,
+    sources: [
+      ["Library of Congress: JPEG with EXIF metadata", "https://www.loc.gov/preservation/digital/formats/fdd/fdd000147.shtml"]
+    ]
   },
   {
     slug: "convert-jpg-png-webp-image-formats-online",
@@ -606,6 +619,11 @@ const blogArticles = [
       ["Verify quality and keep the original", ["Compare the before-and-after dimensions and inspect fine text, edges, gradients and photographic detail. If the target cannot be reached without unacceptable quality loss, use a larger target size or preserve more pixels.", "Download the optimized copy only after checking it. Keep the original image so you can create a different export later."]]
     ,
       ["A practical quality-control checklist", "Before reducing an image, note its original dimensions and file size. Decide whether the destination needs the full pixel dimensions or only a smaller display size. If the image is a photograph, a lossy format and moderate quality setting may reduce bytes; for text, screenshots and sharp graphics, excessive lossy compression can make edges and small lettering look poor."]]
+  ,
+    sources: [
+      ["MDN: Image file type and format guide", "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"],
+      ["web.dev: Choose the right image format", "https://web.dev/articles/choose-the-right-image-format"]
+    ]
   }
 ];
 
