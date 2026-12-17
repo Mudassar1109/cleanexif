@@ -675,8 +675,8 @@ function BlogPage({ slug }: { slug?: string }) {
         description: article.description,
         ...(publishedDate ? { datePublished: publishedDate } : {}),
         ...(modifiedDate ? { dateModified: modifiedDate } : {}),
-        author: { "@type": "Organization", name: "CleanExif", url: SITE_ORIGIN + "/about" },
-        publisher: { "@type": "Organization", name: "CleanExif", url: SITE_ORIGIN + "/about" },
+        author: { "@type": "Organization", name: "CleanExif", url: SITE_ORIGIN },
+        publisher: { "@type": "Organization", name: "CleanExif", url: SITE_ORIGIN },
         mainEntityOfPage: canonical
       });
       document.head.appendChild(schema);
