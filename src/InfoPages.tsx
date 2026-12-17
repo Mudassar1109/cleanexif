@@ -8,6 +8,8 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 import "./info-pages.css";
 import "./mobile-first.css";
 
+const SITE_ORIGIN = "https://www.cleanexif.online";
+
 export type InfoPageType = "how-it-works" | "privacy" | "faq" | "tools-guide" | "about" | "contact";
 
 const workingTools = [
@@ -363,7 +365,7 @@ export default function InfoPages({type}:{type:InfoPageType}) {
     meta.content=pageDescription;
     let canonical=document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement|null;
     if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
-    canonical.href=window.location.origin+window.location.pathname;
+    canonical.href=SITE_ORIGIN+window.location.pathname;
   },[type]);
   if(type==="how-it-works")return <HowItWorksPage/>;
   if(type==="privacy")return <PrivacyPage/>;
