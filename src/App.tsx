@@ -269,6 +269,7 @@ function Footer() { return <SiteFooter />; }
 const blogArticles = [
   {
     slug: "inspect-photo-metadata-online",
+    modifiedDate: "2026-12-17",
     title: "How to Inspect Photo Metadata Online",
     category: "How To",
     image: "/blog/metadata-inspector.svg",
@@ -280,14 +281,20 @@ const blogArticles = [
       ["How to inspect an image with CleanExif", ["Open CleanExif and select a JPEG, PNG or WebP image. The tool reads the selected image in your browser and groups available information into categories so you can review the fields more easily.", "Choose the exact file you plan to share. An original camera photo, an edited export and a screenshot can all contain different metadata."]],
       ["Understand an empty result", ["If no fields are displayed, CleanExif did not find readable metadata in the categories it checks. This is not proof that every possible proprietary or non-standard data structure is absent. For important files, compare the result with another reputable metadata reader."]],
       ["Keep your original file", ["Inspection does not require you to overwrite your photo. Keep the original if you need its camera settings or capture information, and create a separate clean copy only when you decide to remove metadata."]]
+    ,
+      ["A practical field-by-field review", "Start with the fields that could affect your decision: GPS latitude and longitude, capture date and time, camera make and model, creator or copyright text, and software information. A camera model is not automatically sensitive, but a precise coordinate or an author field containing a personal name may deserve attention. Record which fields are actually present instead of assuming every photo contains the same information."]]
+  ,
+    sources: [
+      ["Library of Congress: JPEG with EXIF metadata", "https://www.loc.gov/preservation/digital/formats/fdd/fdd000147.shtml"]
     ]
   },
   {
     slug: "remove-exif-data-from-jpg-png-webp",
+    modifiedDate: "2026-12-17",
     title: "Remove EXIF Data from JPG, PNG and WebP",
     category: "How To",
     image: "/blog/metadata-removal.svg",
-    readTime: "5 min read",
+    readTime: "4 min read",
     description: "A practical walkthrough for creating a fresh image copy with common embedded metadata removed using CleanExif.",
     intro: "CleanExif creates a fresh export of supported images in your browser. This guide explains the workflow, supported formats and why you should verify the downloaded copy.",
     sections: [
@@ -295,10 +302,16 @@ const blogArticles = [
       ["Clean a photo with CleanExif", ["Open the CleanExif homepage and choose the image you want to process. Review its metadata, then select the remove-metadata action. CleanExif decodes and re-encodes the image in your browser to create a separate file for download.", "Your selected image is processed locally by the application; it is not uploaded to CleanExif image-processing servers."]],
       ["What happens during re-encoding?", ["The exported image is designed to omit common embedded EXIF, GPS, IPTC and XMP information. Re-encoding can change file size and may slightly affect JPEG or WebP image quality. PNG export preserves the rendered pixel data, but not every property of the original file."]],
       ["Verify before sharing", ["Inspect the downloaded copy—not just the original—in a separate metadata reader if the image is sensitive. CleanExif checks readable metadata after export, but this is not a forensic guarantee for every possible file structure. Keep your original as a backup."]]
+    ,
+      ["What a clean export can and cannot promise", "Think of metadata cleaning as preparing a new sharing copy, not proving that a file has been erased of every possible trace. Re-encoding commonly removes standard metadata blocks that are not deliberately copied into the output, but unusual chunks, application-specific structures or unsupported data may fall outside a browser tool's checks. That is why the downloaded file should be inspected independently when privacy is important."]]
+  ,
+    sources: [
+      ["Library of Congress: JPEG with EXIF metadata", "https://www.loc.gov/preservation/digital/formats/fdd/fdd000147.shtml"]
     ]
   },
   {
     slug: "remove-gps-location-from-photos",
+    modifiedDate: "2026-12-17",
     title: "How to Check and Remove GPS Location from Photos",
     category: "Privacy",
     image: "/blog/gps-photo-privacy.svg",
@@ -310,10 +323,12 @@ const blogArticles = [
       ["Check for location fields", ["Select a JPEG, PNG or WebP image in CleanExif. Review the GPS and location category in the Metadata Inspector. If no GPS fields appear, the tool did not find readable location metadata in the selected file."]],
       ["Create a copy without common GPS tags", ["If you want to remove common embedded metadata, use CleanExif's remove-metadata action to export a fresh image. The re-encoded copy is designed to omit common EXIF GPS fields along with other supported metadata."]],
       ["Verify the exported image", ["Keep the original, download the new copy and inspect that exact downloaded file. CleanExif's readable metadata check is useful as a basic verification step, but it is not a complete forensic scan of every possible image structure."]]
-    ]
+    ,
+      ["GPS tags are not the only way a photo can reveal a place", "A file may have no readable GPS coordinates and still reveal a location through visible details: street signs, building names, school uniforms, distinctive landmarks, reflections or the background outside a window. Metadata review and visual review answer different questions. Check both when preparing a sensitive image for public sharing."]]
   },
   {
     slug: "add-watermark-to-photos-online",
+    modifiedDate: "2026-12-17",
     title: "How to Add a Watermark to Photos Online",
     category: "CleanExif Tools",
     image: "/blog/image-metadata-viewer.svg",
@@ -325,14 +340,16 @@ const blogArticles = [
       ["Customize the repeating text", ["Enter the text you want to display, then adjust the available watermark controls such as opacity, size, spacing, rotation and colour. The live preview helps you judge how the pattern appears across the image."]],
       ["Export and review", ["Generate the watermarked copy and inspect the exported image before using it. Keep an untouched original so you can make a different version later if needed."]],
       ["A watermark is not metadata protection", ["A visible watermark changes the appearance of the image; it does not replace metadata inspection or metadata removal. If privacy is your goal, use the Metadata Inspector and remove-metadata workflow separately."]]
-    ]
+    ,
+      ["Choose a watermark that remains readable", "A watermark should be visible without making the image difficult to understand. Test the text against both light and dark areas, and check the full-size export—not only a small preview. Long text, low opacity or tight spacing can make a repeated pattern hard to read; a very large or dense pattern can obscure the subject."]]
   },
   {
     slug: "cleanexif-image-privacy-workflow",
+    modifiedDate: "2026-12-17",
     title: "A Simple Photo Privacy Workflow with CleanExif",
     category: "How To",
     image: "/blog/cleanexif-workflow.svg",
-    readTime: "3 min read",
+    readTime: "4 min read",
     description: "Follow a simple inspect, clean, verify and download workflow using CleanExif's image tools.",
     intro: "Before sharing a photo, it helps to know what information the file contains. CleanExif brings metadata inspection and image cleaning into one browser-based workflow.",
     sections: [
@@ -341,17 +358,18 @@ const blogArticles = [
       ["3. Create a clean copy if needed", ["Use the remove-metadata action to re-encode the image and create a separate export. Your original file remains available to you."]],
       ["4. Verify and download", ["Review the built-in readable metadata check and download the new copy. For sensitive images, inspect the downloaded file with another reputable metadata reader too."]],
       ["Choose the right tool for the task", ["Use Metadata Inspector to understand what a photo contains, Remove Metadata to create a cleaner copy, and Watermark Maker when you want to add visible repeating text. These tools solve different problems and can be used independently."]]
-    ]
+    ,
+      ["A worked example: preparing a product photo for a public listing", "Imagine you are posting a product photo taken on a phone. First, choose the final edited image—not a duplicate from an earlier step—and scan the available GPS, date, camera and author fields. If a coordinate or personal author field is present and you do not want to publish it, create a separate clean copy. Open that downloaded copy in a second metadata reader and check the visible image for labels, addresses or other identifying details."]]
   }
   ,
   {
     slug: "does-instagram-remove-exif-data",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "Does Instagram Remove EXIF Data from Photos?",
     category: "Social Media Privacy",
     image: "/blog/metadata-inspector.svg",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "Learn why social platforms may process image metadata, what can remain in your original file and how to check a photo before uploading.",
     intro: "People often assume a social network will remove every private detail from an image. Platform processing can change metadata in an uploaded copy, but it is safer to inspect the exact file you plan to share rather than rely on an assumption.",
     toolPath: "/metadata-cleaner",
@@ -360,16 +378,17 @@ const blogArticles = [
       ["What information should you check first?", ["Review readable GPS coordinates, camera make and model, capture date and time, author fields and other metadata present in the file. Not every photo contains all of these fields, and screenshots or edited exports may contain less information than the original camera file."]],
       ["How to check a photo before posting", ["Open the CleanExif Metadata Cleaner and select the exact JPEG, PNG or WebP image you intend to upload. Review the available metadata categories before deciding whether to export a cleaner copy.", "If you choose to remove metadata, download the new copy and inspect that downloaded file. Keep the original if you need its camera information or edit history."]],
       ["A practical privacy rule", ["Do not rely on a social platform to sanitize a file for every future use. Clean the copy before sharing when metadata privacy matters, and review the platform's current privacy information for its own handling of uploads.", "CleanExif processes selected image files locally in your browser. Its readable metadata check is useful for a basic review, not a forensic guarantee for every possible file structure."]]
-    ]
+    ,
+      ["What you can verify—and what you should not assume", "Do not treat Instagram's upload process as a metadata-cleaning feature. Social platforms may resize, recompress or transform media for delivery, and those changes can vary by product surface and over time. A change in image dimensions or file size does not prove that every metadata field has been removed. Nor does the treatment of an uploaded copy change the original file stored on your device."]]
   },
   {
     slug: "what-is-exif-data-in-photos",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "What Is EXIF Data? A Plain-English Guide to Photo Metadata",
     category: "Photo Metadata",
     image: "/blog/metadata-inspector.svg",
-    readTime: "7 min read",
+    readTime: "4 min read",
     description: "Understand EXIF data, common camera and location fields, where metadata is stored and how to inspect it before sharing photos.",
     intro: "EXIF stands for Exchangeable Image File Format. It is a standard way many image files store information about how a photograph was captured, alongside the image itself.",
     toolPath: "/privacy-scanner",
@@ -379,23 +398,30 @@ const blogArticles = [
       ["Why should you inspect metadata?", ["Metadata can be useful for organizing a photo library, understanding camera settings and preserving a creative workflow. Location and capture details can also reveal information you did not intend to include when sharing a file publicly.", "The right choice depends on context: photographers may want to preserve capture data, while someone posting a private image may prefer to export a separate copy without common embedded metadata."]],
       ["How to view EXIF data online", ["Select the exact JPEG, PNG or WebP file in CleanExif's Privacy Scanner or Metadata Cleaner. Review the readable fields that the browser-based tool detects, including any available GPS, camera and date information.", "If the tool shows no readable fields, that only means it did not find fields in the categories it checks. For sensitive or professional workflows, verify the file with another reputable metadata reader as well."]],
       ["Can you remove EXIF data?", ["Yes, many image workflows can create a new copy without common embedded metadata. Re-encoding may change file size or image quality, and the result should be checked after export.", "Keep an untouched original when capture information matters. Never treat a basic metadata check as a complete forensic certification."]]
+    ,
+      ["A simple example of how metadata differs from the picture", "Consider a JPEG of a mountain view. The visible pixels show the landscape. Its metadata may separately describe the camera model, lens, exposure time, capture timestamp and—if location recording was enabled—GPS coordinates. An editor might preserve the pixels but change the date, remove a location field or add software and copyright information. A screenshot of the same view may contain a different set of fields."]]
+  ,
+    sources: [
+      ["Library of Congress: JPEG with EXIF metadata", "https://www.loc.gov/preservation/digital/formats/fdd/fdd000147.shtml"]
     ]
   },
   {
     slug: "remove-photo-metadata-on-android",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "Remove Photo Metadata on Android",
     category: "Mobile Privacy",
     image: "/blog/gps-photo-privacy.svg",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "Learn what Android's built-in photo tools can remove, where their limits are, and how to check a separate image copy before sharing.",
     intro: "Android phones and gallery apps do not all handle photo metadata in the same way. Some provide controls for location details, but removing a location field is not the same as removing every metadata field from an image.",
     toolPath: "/metadata-cleaner",
     sources: [
       ["Google Photos Help: Understand, find and edit your photos' locations", "https://support.google.com/photos/answer/6153599?co=GENIE.Platform%3DAndroid&hl=en"],
       ["Samsung Support: Remove location data from pictures and videos", "https://www.samsung.com/us/support/answer/ANS10002535/"]
-    ],
+    ,
+      ["Google Photos Help: Understand, find and edit photo locations", "https://support.google.com/photos/answer/6153599?co=GENIE.Platform%3DAndroid&hl=en"],
+      ["Samsung Support: Use Gallery to remove location data", "https://www.samsung.com/us/support/answer/ANS10002535/"]],
     sections: [
       ["First, understand what you want to remove", ["Photo metadata can include GPS coordinates, capture date and time, camera or device details, and other embedded fields. Android settings and gallery tools may focus only on location information, so check the exact result you need rather than assuming one toggle removes everything."]],
       ["Check Google Photos' location controls", ["Google Photos can let you edit or remove locations that were estimated by the app or added manually. Google's help documentation notes that a location automatically embedded by the camera cannot be removed through that Google Photos control.", "Also check the sharing options for the specific album, link or conversation. Location-sharing behavior can differ from the metadata embedded in a downloaded original file."]],
@@ -403,16 +429,17 @@ const blogArticles = [
       ["Prevent new location tags where possible", ["Review the Camera app's location or location-tag setting on your Android device. The exact menu path depends on the phone manufacturer and software version. Turning this setting off affects future captures; it does not clean metadata already stored in existing photos."]],
       ["Create and verify a separate clean copy", ["For a broader metadata-cleaning workflow, select the exact JPEG, PNG or WebP image in CleanExif's Metadata Cleaner. Review readable fields, export a separate copy, then inspect that downloaded copy before sharing.", "CleanExif processes selected images locally in your browser. Its export is designed to omit common embedded EXIF, GPS, IPTC and XMP information, but the built-in check is not a forensic guarantee for every possible file structure. Keep your original file as a backup."]],
       ["A practical Android photo-privacy checklist", ["Check the exact file you plan to send, review GPS and other readable metadata, use the appropriate device-level location controls, and verify the exported copy. Remember that visible landmarks or signs in an image can still reveal a location even when GPS metadata is absent."]]
-    ]
+    ,
+      ["Important difference: camera GPS versus an app-estimated place", "Google Photos distinguishes a location embedded by the camera from a location it estimates or that a user adds. Its help guidance says estimated or manually added locations can be edited or removed in Photos, while a location automatically embedded by the camera cannot be changed there. Samsung documents a separate Gallery control for removing location information on supported Galaxy devices. These are device/app-specific controls, not proof that every metadata field has been removed."]]
   },
   {
     slug: "how-to-remove-location-data-from-iphone-photos",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "How to Remove Location Data from iPhone Photos Before Sharing",
     category: "Mobile Privacy",
     image: "/blog/gps-photo-privacy.svg",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "A practical guide to checking GPS location metadata in iPhone photos and preparing a separate copy before sharing.",
     intro: "An iPhone photo may include location information when camera location access is enabled. Before sharing a sensitive image, check the file itself and decide whether you want to share its location details.",
     toolPath: "/gps-remover",
@@ -421,16 +448,21 @@ const blogArticles = [
       ["Review location settings before taking new photos", ["On iPhone, review Settings, Privacy & Security, Location Services and the Camera app's location permission. Apple's interface and available choices can vary by iOS version. You can choose whether the camera app may access location for future captures.", "Changing a setting for future photos does not automatically remove location metadata already stored in existing image files."]],
       ["Check an existing photo before sharing", ["Export or select the exact photo copy you plan to share, then inspect it with a metadata reader that can show GPS fields. CleanExif's GPS Remover accepts supported JPEG, PNG and WebP images and displays readable location information when present.", "If GPS fields are absent, the selected copy may not contain readable location metadata in the fields the tool checks. Do not infer that every possible metadata block has been exhaustively examined."]],
       ["Create and verify a separate copy", ["Use the remove-metadata workflow to create a fresh image export. Your selected original remains unchanged; download the new copy and inspect that exact file before sending it.", "For sensitive images, compare the exported file with another reputable metadata reader. CleanExif performs local browser processing and its verification is a practical check, not a forensic guarantee."]]
+    ,
+      ["Use the iPhone share option when you only need to omit location", "Apple documents a Location toggle in the Photos share sheet. When you select photos, open Options and turn Location off before sharing; Apple says the shared copy will omit the location information. This is useful when the goal is to avoid sharing location with that particular export, without changing the original photo library entry."]]
+  ,
+    sources: [
+      ["Apple Support: Manage location metadata in Photos", "https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web"]
     ]
   }
   ,
   {
     slug: "does-whatsapp-remove-photo-metadata",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "Does WhatsApp Remove Photo Metadata?",
     category: "Messaging Privacy",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "Understand how WhatsApp image sharing can affect photo quality and metadata, and why you should check the exact file you send.",
     intro: "Sending a photo through a messaging app can create a different copy from the original stored on your phone. The result may depend on the app version, sharing method and whether you send an image as a photo or as a document.",
     toolPath: "/metadata-cleaner",
@@ -439,15 +471,21 @@ const blogArticles = [
       ["The sent copy and your original are different files", ["A messaging app's handling of an uploaded copy does not normally rewrite the original photo in your phone's camera roll. If you need to know what information is embedded in the original, inspect that original file separately.", "The recipient may save a copy that differs from the one you selected. For sensitive sharing, check the actual exported or received file rather than relying on assumptions about the app."]],
       ["How to check a photo before sending it", ["Open the exact JPEG, PNG or WebP image in CleanExif's Metadata Cleaner or Privacy Scanner. Review readable GPS, camera, date and other metadata fields before sharing.", "If you decide to remove common embedded metadata, create a separate clean copy and inspect that downloaded copy. Keep the original if you need its capture information."]],
       ["A safer sharing habit", ["Use the sharing method appropriate to your needs, review the app's current privacy and media settings, and avoid relying on a messaging service as your only metadata-cleaning step.", "CleanExif processes selected supported images locally in your browser. Its readable metadata check is useful for a practical review, but it is not a forensic guarantee for every possible file structure."]]
+    ,
+      ["Compression, HD quality and metadata are different questions", "WhatsApp's help centre describes Standard and HD media quality options and notes that shared media may be compressed. That documentation explains image quality and delivery; it does not establish a universal rule for every EXIF, GPS, IPTC or XMP field in every message type. Do not infer metadata removal from a smaller file, a different resolution or the HD label."]]
+  ,
+    sources: [
+      ["WhatsApp Help Center: About HD photos and videos", "https://faq.whatsapp.com/759301289012856"],
+      ["WhatsApp Help Center: How to send media, contacts or location", "https://faq.whatsapp.com/453914586839706/?cms_platform=iphone&locale=en_US"]
     ]
   },
   {
     slug: "how-to-remove-photo-metadata-on-windows",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "How to Remove Photo Metadata on Windows",
     category: "Desktop Privacy",
-    readTime: "7 min read",
+    readTime: "4 min read",
     description: "Compare Windows file properties with a broader image re-export workflow, then verify the exact copy before sharing.",
     intro: "Windows can display some image properties, and certain file types expose a Remove Properties and Personal Information option. These controls are useful, but they do not necessarily cover every metadata family or every image format.",
     toolPath: "/metadata-cleaner",
@@ -456,15 +494,16 @@ const blogArticles = [
       ["Understand the Remove Properties option", ["On supported files, the Details tab may offer Remove Properties and Personal Information. Windows can provide options to create a copy with selected properties removed or remove selected properties from the file.", "The available controls vary by file type and Windows version. They should not be treated as a guarantee that all EXIF, GPS, IPTC, XMP or application-specific data has been removed."]],
       ["Create a separate clean image copy", ["For a browser-based workflow, select a supported JPEG, PNG or WebP image in CleanExif's Metadata Cleaner. Review the readable fields, then create a separate re-encoded copy if you want to remove common embedded metadata.", "The source image is not overwritten. The export may differ in file size and, for lossy formats, image quality can change slightly."]],
       ["Verify before sharing", ["Inspect the downloaded output—not only the original—with a metadata reader. For sensitive material, compare the result with another reputable tool and review the visible image for identifying details.", "CleanExif checks readable metadata after export, but that check is not a forensic certification of every possible hidden or proprietary data structure. Keep an untouched original when capture information matters."]]
-    ]
+    ,
+      ["A careful Windows workflow", "Use File Explorer's Details view as an initial inspection, not a complete metadata audit. The fields shown depend on the image format, Windows components and available metadata handlers. If your version of Windows offers a Remove Properties option for the selected file, read the choices carefully and prefer creating a separate copy instead of modifying the only original."]]
   },
   {
     slug: "photo-metadata-vs-exif-difference",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "Photo Metadata vs EXIF: What Is the Difference?",
     category: "Photo Metadata",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "Learn how EXIF fits into the wider set of information an image file may contain, including IPTC, XMP and other metadata.",
     intro: "EXIF is one type of image metadata, not a synonym for every detail stored in a photo. Understanding the difference helps you choose the right inspection and privacy workflow.",
     toolPath: "/privacy-scanner",
@@ -474,15 +513,20 @@ const blogArticles = [
       ["What are IPTC and XMP?", ["IPTC fields are often used for captions, creator information, copyright and editorial descriptions. XMP is a flexible metadata framework used by many creative applications to store descriptive and workflow information.", "A file may contain EXIF, IPTC and XMP together, only one of them, or none of the fields a particular reader supports. Applications can also store proprietary information."]],
       ["How to inspect the different fields", ["Use an image metadata reader that checks more than one metadata family. CleanExif's Privacy Scanner and Metadata Cleaner display the supported readable fields they detect in JPEG, PNG and WebP images.", "If a field is not shown, that means the current parser did not return it; it does not establish that every possible metadata structure is absent."]],
       ["Choose whether to preserve or remove metadata", ["Photographers may want to preserve capture settings and authorship information. Before publishing a sensitive image, you may prefer to create a separate copy without common embedded metadata.", "Keep an untouched original when its capture details matter, and independently inspect any exported copy before relying on it for a sensitive purpose."]]
+    ,
+      ["A quick comparison of common metadata families", "EXIF is commonly used for camera and capture information such as device model, exposure and timestamps. IPTC is often used for descriptive captions, creator credits, rights and editorial details. XMP is a flexible framework that applications can use for descriptive fields and editing workflows. ICC profiles are different again: they describe colour characteristics rather than who took a picture or where it was captured."]]
+  ,
+    sources: [
+      ["Library of Congress: JPEG with EXIF metadata", "https://www.loc.gov/preservation/digital/formats/fdd/fdd000147.shtml"]
     ]
   },
   {
     slug: "how-to-scan-photo-metadata-for-privacy",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "How to Scan Photo Metadata for Privacy Before Sharing",
     category: "Image Privacy Scanner",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "Learn how to review readable GPS, camera, date and author fields with an image privacy scanner before you share a photo.",
     intro: "A photo can reveal more than its visible content. A metadata scan helps you review information stored in the image file, but the result depends on the fields the file contains and the metadata formats the scanner can read.",
     toolPath: "/privacy-scanner",
@@ -491,15 +535,20 @@ const blogArticles = [
       ["How to scan an image with CleanExif", ["Open the CleanExif Image Privacy Scanner and choose the exact JPEG, PNG or WebP file you intend to share. The selected file is read in your browser; review the available metadata and privacy-related findings shown by the tool.", "Check the GPS and location section first if location privacy is your concern. Then review camera, date, author, copyright and software fields. The fields displayed depend on what is embedded in that specific file."]],
       ["What should you do with the results?", ["If the scan shows information you do not want to publish, use a suitable cleaning workflow to create a separate image copy. CleanExif's Metadata Cleaner re-encodes supported images to remove common embedded metadata; the export can also change file size and, for lossy formats, image quality slightly.", "Download and inspect the exported copy—not just the original. For sensitive work, compare it with another reputable metadata reader and keep an untouched original when capture information matters."]],
       ["Metadata is only one privacy layer", ["A clean metadata report cannot hide details visible in the pixels. Faces, street signs, documents, reflections and recognizable landmarks may still identify a person or place. Review the image itself before publishing it."]]
+    ,
+      ["How to interpret a scan without overreacting", "Not every field is a privacy risk. A camera make, exposure value or image orientation may be harmless in your context; a precise location, personal author name or timestamp linked to a sensitive event may deserve closer attention. Decide based on the audience and purpose of the image, rather than treating every metadata field as dangerous."]]
+  ,
+    sources: [
+      ["Library of Congress: JPEG with EXIF metadata", "https://www.loc.gov/preservation/digital/formats/fdd/fdd000147.shtml"]
     ]
   },
   {
     slug: "how-to-edit-exif-metadata-in-jpeg",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "How to Edit EXIF Metadata in a JPEG Photo",
     category: "EXIF Metadata Editor",
-    readTime: "6 min read",
+    readTime: "4 min read",
     description: "A practical guide to changing supported JPEG description, author, copyright and capture-time fields while keeping the original image.",
     intro: "EXIF metadata can help organize a photo and preserve useful capture details. When a field is missing or incorrect, a JPEG metadata editor can update supported values in a separate exported copy.",
     toolPath: "/metadata-editor",
@@ -508,15 +557,16 @@ const blogArticles = [
       ["Prepare the JPEG carefully", ["Keep an untouched copy of the original before making changes. Select a JPEG or JPG image in the EXIF Metadata Editor and review the values that the browser can read.", "The editor currently accepts JPEG files only. PNG and WebP editing are not supported by this workflow."]],
       ["Update and export the supported values", ["Enter the description, author, copyright or capture date values you want to store. The capture date must use the format YYYY:MM:DD HH:MM:SS. Check the values before saving, and enable GPS removal only if you want that supported location information removed.", "CleanExif creates a separate edited JPEG in your browser. It does not overwrite the selected original file."]],
       ["Verify the edited JPEG", ["Open the downloaded file in a separate metadata reader and confirm that the fields you changed have the expected values. Also check whether other metadata you want to preserve is still present.", "Metadata readers can display fields differently, and applications may rewrite metadata when saving. Keep the original as a backup if its capture details or edit history are important."]]
-    ]
+    ,
+      ["Editing metadata safely", "Use descriptive fields for accurate information, not guesses. For example, enter a creator name only when it correctly identifies the person or organization responsible for the image, and use a copyright notice only when you have the rights to make that claim. Capture date and time can be sensitive to time-zone settings and camera clock accuracy, so check the intended value before saving."]]
   },
   {
     slug: "convert-jpg-png-webp-image-formats-online",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "How to Convert JPG, PNG and WebP Images Online",
     category: "Image Converter",
-    readTime: "7 min read",
+    readTime: "4 min read",
     description: "Understand the differences between JPG, PNG and WebP and choose an output format for websites, sharing and image workflows.",
     intro: "Choosing an image format affects file size, transparency, compatibility and visual quality. The best format depends on how the image will be used, not simply which extension is newest.",
     toolPath: "/converter",
@@ -525,15 +575,21 @@ const blogArticles = [
       ["Choose a format for the job", ["For everyday photographs and broad compatibility, JPEG is often a practical choice. For graphics that need transparency or exact pixel preservation, PNG may be more appropriate. For web images where smaller downloads matter, WebP is worth testing.", "Always compare the exported image at its intended display size. A smaller file is not automatically better if compression artifacts are visible or transparency is lost."]],
       ["Convert an image with CleanExif", ["Open the CleanExif Image Converter, choose the Images workflow, select the source format and the output format, then add a supported image. Review the available quality options and convert the file in your browser.", "The converter supports only the formats and options currently shown as available in the interface. Browser support can affect which encoders are available. CleanExif does not upload the selected media to its processing servers."]],
       ["Check the output before using it", ["Confirm the downloaded file extension, dimensions, transparency and visual quality. If the image contains sensitive metadata, remember that format conversion and metadata cleaning are different tasks; inspect the output and use a dedicated cleaning workflow when needed.", "Keep your source image until you have confirmed the converted copy works in the destination app or website."]]
+    ,
+      ["Choose the output format based on the image—not just file size", "JPEG is usually practical for photographs when broad compatibility matters, but it uses lossy compression and does not support transparency. PNG is useful for screenshots, interface graphics and images that need transparency or lossless pixel preservation, though it can produce larger files. WebP supports both lossy and lossless compression and transparency, but confirm that the software or destination you use accepts it."]]
+  ,
+    sources: [
+      ["MDN: Image file type and format guide", "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"],
+      ["Google Developers: WebP image format", "https://developers.google.com/speed/webp"]
     ]
   },
   {
     slug: "reduce-image-file-size-online",
     publishedDate: "2026-12-08",
-    modifiedDate: "2026-12-08",
+    modifiedDate: "2026-12-17",
     title: "How to Reduce Image File Size Online Without Guesswork",
     category: "Image Size Reducer",
-    readTime: "7 min read",
+    readTime: "4 min read",
     description: "Learn how image dimensions, format and compression quality affect file size, then create a smaller copy with CleanExif.",
     intro: "Large images can slow down web pages and exceed upload limits. Reducing file size is a balance between pixel dimensions, image format and compression quality.",
     toolPath: "/image-size-reducer",
@@ -542,7 +598,8 @@ const blogArticles = [
       ["Choose a sensible reduction method", ["If the image is displayed at a small size, reducing its pixel dimensions can lower file size substantially. For photographs, a lossy format such as JPEG or WebP can offer smaller files, but lower quality settings may introduce visible artifacts.", "For logos, screenshots or graphics with sharp edges and transparency, PNG or a lossless workflow may be preferable. Check the result at the size where people will actually view it."]],
       ["Use CleanExif Image Size Reducer", ["Open the Image Size Reducer and select your image. Choose a preset target, enter a custom KB or MB size, or select a percentage reduction. Where available, adjust output quality and dimensions, then review the resulting file size before downloading.", "The tool processes supported images locally in your browser. Browser encoder support varies, so an output format may not be available in every browser."]],
       ["Verify quality and keep the original", ["Compare the before-and-after dimensions and inspect fine text, edges, gradients and photographic detail. If the target cannot be reached without unacceptable quality loss, use a larger target size or preserve more pixels.", "Download the optimized copy only after checking it. Keep the original image so you can create a different export later."]]
-    ]
+    ,
+      ["A practical quality-control checklist", "Before reducing an image, note its original dimensions and file size. Decide whether the destination needs the full pixel dimensions or only a smaller display size. If the image is a photograph, a lossy format and moderate quality setting may reduce bytes; for text, screenshots and sharp graphics, excessive lossy compression can make edges and small lettering look poor."]]
   }
 ];
 
