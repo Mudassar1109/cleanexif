@@ -8,7 +8,9 @@ import { SiteHeader, SiteFooter } from "./SiteChrome";
 import "./info-pages.css";
 import "./mobile-first.css";
 
-export type InfoPageType = "how-it-works" | "privacy" | "faq" | "tools-guide";
+const SITE_ORIGIN = "https://www.cleanexif.online";
+
+export type InfoPageType = "how-it-works" | "privacy" | "faq" | "tools-guide" | "about" | "contact";
 
 const workingTools = [
   {
@@ -321,26 +323,54 @@ function ToolsGuidePage() {
   </PageShell>;
 }
 
+
+function AboutPage() {
+  return <PageShell>
+    <PageHero eyebrow="ABOUT CLEANEXIF" title="A clearer way to handle photo privacy" lead="CleanExif is an independently developed browser-based workspace for inspecting image metadata, creating cleaner image copies and handling everyday image tasks with clear privacy information." />
+    <section className="info-section container">
+      <div className="info-section-heading"><span className="eyebrow">WHY IT EXISTS</span><h2>Make hidden image information easier to understand</h2><p>A photo can reveal more than its visible pixels. CleanExif helps people inspect that information before deciding what to share.</p></div>
+      <div className="info-privacy-grid">
+        <article><span><Eye size={20}/></span><div><h3>Understand before exporting</h3><p>Review readable camera, date, author and location fields where they are present in a supported image.</p></div></article>
+        <article><span><LockKeyhole size={20}/></span><div><h3>Browser-based media processing</h3><p>Selected media is processed in your browser. Account, plan and usage checks are handled separately through Supabase.</p></div></article>
+        <article><span><FileImage size={20}/></span><div><h3>Separate output files</h3><p>Supported workflows create a new output copy. The selected original is not intentionally overwritten by CleanExif.</p></div></article>
+        <article><span><ShieldCheck size={20}/></span><div><h3>Honest limitations</h3><p>Metadata readers and re-encoding workflows have limits. CleanExif does not claim to provide forensic sanitization or certification.</p></div></article>
+      </div>
+    </section>
+    <section className="info-section info-section-tinted"><div className="container info-callout"><div><span className="eyebrow">EXPLORE THE WORKSPACE</span><h2>See what each tool is designed to do</h2><p>Read supported formats, workflows, plan limits and security notes before choosing a tool.</p></div><a className="button button-primary" href="/tools-guide">Explore tool guides <ArrowRight size={16}/></a></div></section>
+  </PageShell>;
+}
+
+function ContactPage() {
+  return <PageShell>
+    <PageHero eyebrow="CONTACT & SUPPORT" title="Contact the CleanExif team" lead="For help with a tool, account access, plan activation or a privacy question, use the support channel below and include enough detail for us to understand the issue." />
+    <section className="info-section container">
+      <div className="info-privacy-grid">
+        <article><span><Globe2 size={20}/></span><div><h3>Tool and technical support</h3><p>Tell us which tool you were using, your browser and device, the file format and the exact message you saw. Avoid sending private images or sensitive metadata in a support message.</p></div></article>
+        <article><span><FileText size={20}/></span><div><h3>Account and plan questions</h3><p>For account or activation questions, provide the email address associated with your CleanExif account. Never share your password or one-time sign-in code.</p></div></article>
+        <article><span><LockKeyhole size={20}/></span><div><h3>Privacy requests</h3><p>Describe the page or account record involved. Selected media processing is separate from account, plan and usage records.</p></div></article>
+        <article><span><ShieldCheck size={20}/></span><div><h3>Before contacting support</h3><p>Check the FAQ and tool guide first. They explain supported formats, plan limits, browser requirements and processing limitations.</p></div></article>
+      </div>
+      <div className="info-callout" style={{marginTop:28}}><div><span className="eyebrow">SUPPORT CHANNEL</span><h2>WhatsApp support</h2><p>Use the CleanExif support link to ask a question about the website or your account.</p></div><a className="button button-primary" href="https://wa.me/923197013743?text=Hi%20CleanExif%2C%20I%20need%20support." target="_blank" rel="noopener noreferrer">Contact support <ArrowRight size={16}/></a></div>
+    </section>
+  </PageShell>;
+}
+
 export default function InfoPages({type}:{type:InfoPageType}) {
   useEffect(()=>{
-    const title=type==="how-it-works"?"How CleanExif Works":type==="privacy"?"Your Privacy at CleanExif":type==="tools-guide"?"CleanExif Tool Guides & Security":"CleanExif FAQ";
-    const description=type==="how-it-works"
-      ?"Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result."
-      :type==="privacy"
-        ?"Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources."
-        :type==="tools-guide"
-          ?"Explore all seven CleanExif tools, their supported formats, step-by-step usage, browser processing and security limitations."
-          :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, Image Size Reducer, credits and privacy.";
+    const title=type==="how-it-works"?"How CleanExif Works":type==="privacy"?"Your Privacy at CleanExif":type==="tools-guide"?"CleanExif Tool Guides & Security":type==="about"?"About CleanExif":type==="contact"?"Contact CleanExif":"CleanExif FAQ";
     document.title=title+" | CleanExif";
+    const pageDescription=type==="about"?"Learn why CleanExif was built, how its browser-based media workflows work and what limitations users should understand.":type==="contact"?"Contact CleanExif support for tool, account, plan activation and privacy questions.":type==="tools-guide"?"Explore all seven CleanExif tools, their supported formats, workflows and security limitations.":type==="faq"?"Find answers about CleanExif tools, supported formats, daily credits, account services and privacy.":type==="privacy"?"Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources.":"Learn how to use CleanExif’s seven image and video tools, from selecting media to downloading your result.";
     let meta=document.head.querySelector('meta[name="description"]') as HTMLMetaElement|null;
     if(!meta){meta=document.createElement("meta");meta.name="description";document.head.appendChild(meta);}
-    meta.content=description;
+    meta.content=pageDescription;
     let canonical=document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement|null;
     if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
-    canonical.href=window.location.origin+window.location.pathname;
+    canonical.href=SITE_ORIGIN+window.location.pathname;
   },[type]);
   if(type==="how-it-works")return <HowItWorksPage/>;
   if(type==="privacy")return <PrivacyPage/>;
   if(type==="tools-guide")return <ToolsGuidePage/>;
+  if(type==="about")return <AboutPage/>;
+  if(type==="contact")return <ContactPage/>;
   return <FaqPage/>;
 }
