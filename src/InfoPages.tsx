@@ -364,9 +364,10 @@ export default function InfoPages({type}:{type:InfoPageType}) {
           ?"Explore all seven CleanExif tools, their supported formats, step-by-step usage, browser processing and security limitations."
           :"Answers about CleanExif's Metadata Cleaner, Watermark Maker, GPS Remover, Privacy Scanner, EXIF Editor, Converter, Image Size Reducer, credits and privacy.";
     document.title=title+" | CleanExif";
+    const pageDescription=type==="about"?"Learn why CleanExif was built, how its browser-based media workflows work and what limitations users should understand.":type==="contact"?"Contact CleanExif support for tool, account, plan activation and privacy questions.":type==="tools-guide"?"Explore all seven CleanExif tools, their supported formats, workflows and security limitations.":type==="faq"?"Find answers about CleanExif tools, supported formats, daily credits, account services and privacy.":type==="privacy"?"Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources.":"Learn how to use CleanExif’s seven image and video tools, from selecting media to downloading your result.";
     let meta=document.head.querySelector('meta[name="description"]') as HTMLMetaElement|null;
     if(!meta){meta=document.createElement("meta");meta.name="description";document.head.appendChild(meta);}
-    meta.content=description;
+    meta.content=pageDescription;
     let canonical=document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement|null;
     if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
     canonical.href=window.location.origin+window.location.pathname;
