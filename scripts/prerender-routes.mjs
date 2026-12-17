@@ -331,6 +331,7 @@ function renderStaticToolContent(route) {
     const toolPath = article.toolPath ?? "/";
     return '<main class="container ce-prerender-content"><article><p>CLEANEXIF GUIDES · ' +
       escapeHtml(article.category ?? "Photo Privacy") + " · " + escapeHtml(article.readTime ?? "Guide") +
+      (article.modifiedDate ? " · Updated " + escapeHtml(article.modifiedDate) : "") +
       "</p>" + image + "<h1>" + escapeHtml(article.title) + '</h1><p class="blog-lead">' +
       escapeHtml(article.intro ?? article.description) + "</p>" + sections + sources +
       '<section><h2>Explore related CleanExif tools</h2><ul>' + related +
@@ -391,10 +392,10 @@ function buildRouteStructuredData(route, canonical, siteUrl) {
       "@type": "Article",
       "headline": article.title,
       "description": article.description,
-      "datePublished": publishedDate,
-      "dateModified": article.modifiedDate ?? publishedDate,
-      "author": { "@type": "Organization", "name": "CleanExif" },
-      "publisher": { "@type": "Organization", "name": "CleanExif" },
+      "datePublished": article.publishedDate ?? undefined,
+      "dateModified": article.modifiedDate ?? undefined,
+      "author": { "@type": "Organization", "name": "CleanExif", "url": siteUrl + "/about" },
+      "publisher": { "@type": "Organization", "name": "CleanExif", "url": siteUrl + "/about" },
       "mainEntityOfPage": canonical,
       ...(article.image ? { "image": siteUrl + article.image } : {})
     });
@@ -436,7 +437,11 @@ function renderStaticHomeContent(siteUrl) {
 
 function renderSitemap(siteUrl = SITE_URL) {
   const urls = [{ path: "" }, ...routeMetadata.filter(route => !route.noindex).map(route => ({ path: route.path }))];
-  const entries = urls.map(({ path }) => "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc></url>").join("\n");
+  const entries = urls.map(({ path }) => {
+    const article = path.startsWith("blog/") ? prerenderBlogArticles.find(item => item.slug === path.slice("blog/".length)) : null;
+    const lastmod = article?.modifiedDate ? "<lastmod>" + escapeHtml(article.modifiedDate) + "</lastmod>" : "";
+    return "  <url><loc>" + escapeHtml(siteUrl + (path ? "/" + path : "/")) + "</loc>" + lastmod + "</url>";
+  }).join("\n");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "\n</urlset>\n";
 }
 
@@ -470,7 +475,7 @@ export function renderRouteHtml(template, route, siteUrl = SITE_URL) {
     html = html.replace("</head>", "  " + canonicalTag + "\n</head>");
   }
   if (!route.noindex) {
-    const structuredData = JSON.stringify(buildRouteStructuredData(route, canonical, siteUrl));
+    const structuredData = JSON.stringify(buildRouteStructuredData(route, canonical, siteUrl), (_key, value) => value === undefined ? undefined : value);
     html = html.replace("</head>", '  <script type="application/ld+json">' + structuredData + "</script>\n</head>");
   }
   const staticContent = renderStaticToolContent(route);
