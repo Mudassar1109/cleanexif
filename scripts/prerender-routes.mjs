@@ -49,6 +49,8 @@ async function loadBlogArticles() {
 }
 
 export const routeMetadata = [
+  { path: "about", title: "About CleanExif | Image Privacy Tools", description: "Learn about CleanExif, its browser-based media workflows, privacy approach and service limitations." },
+  { path: "contact", title: "Contact CleanExif | Support and Account Help", description: "Contact CleanExif for tool support, account questions, plan activation and privacy requests." },
   { path: "how-it-works", title: "How CleanExif Works | Seven Image and Video Tools", description: "Learn how to use CleanExif's seven image and video tools, from selecting media to downloading your result." },
   { path: "tools-guide", title: "CleanExif Tool Guides & Security | Formats, Usage and Privacy", description: "Explore all seven CleanExif tools, their supported formats, step-by-step workflows, browser-based processing and security limitations." },
   { path: "privacy", title: "Your Privacy at CleanExif | Local Browser Processing", description: "Understand how CleanExif processes media locally, handles account and daily-credit checks, and uses third-party resources." },
@@ -151,6 +153,48 @@ const routeFaqs = {
 };
 
 const staticToolContent = {
+  about: {
+    intro: "CleanExif is an independently developed browser-based workspace for inspecting image metadata, creating cleaner image copies and handling everyday image tasks with clear privacy information.",
+    sections: [
+      ["Why CleanExif exists", "A photo can contain information beyond its visible pixels. Depending on the camera, device, app and export settings, a file may include camera details, capture dates, author information or GPS coordinates. CleanExif helps people inspect readable fields before deciding what to share."],
+      ["How media processing works", "Supported image and video workflows run in the user's browser. Selected media files and generated copies are not uploaded to CleanExif application servers for processing. Account authentication, plan access and daily usage checks use separate Supabase services."],
+      ["Tools and supported workflows", "CleanExif includes a Metadata Cleaner, GPS Location Remover, Image Privacy Scanner, EXIF Metadata Editor, Watermark Maker, Image & Video Converter and Image Size Reducer. Each tool has its own supported formats, workflow and plan limits."],
+      ["Accuracy and limitations", "Metadata formats vary and browser parsers do not recognize every proprietary or non-standard field. A clean scan or export check is not a forensic guarantee. Keep an original copy and independently verify sensitive exports."]
+    ],
+    links: [["How CleanExif works", "/how-it-works"], ["All tool guides", "/tools-guide"], ["Frequently asked questions", "/faq"], ["Privacy Policy", "/privacy-policy"]]
+  },
+  contact: {
+    intro: "Contact CleanExif for help with a tool, account access, plan activation or a privacy question. Include the page, browser, device and exact issue so support can understand your request.",
+    sections: [
+      ["Tool and technical support", "Tell support which tool you were using, the browser and device, the file format and the exact error message. Avoid sending private images or sensitive metadata in a support message."],
+      ["Account and plan questions", "For account or activation questions, provide the email address associated with your CleanExif account. Never share your password or one-time sign-in code."],
+      ["Privacy questions", "Describe the page or account record involved. Selected media processing is separate from Supabase account, plan and usage records. Review the Privacy Policy for details about information used by the website."],
+      ["Support channel", "Use the CleanExif WhatsApp support link to ask a question about the website or your account."]
+    ],
+    links: [["WhatsApp support", "https://wa.me/923197013743?text=Hi%20CleanExif%2C%20I%20need%20support."], ["Help Centre", "/faq"], ["Tool guides", "/tools-guide"], ["Privacy Policy", "/privacy-policy"]]
+  },
+  "tools-guide": {
+    intro: "Explore the seven CleanExif tools, their intended jobs, supported formats and practical limitations. Each workflow creates a separate output where applicable and runs selected media processing in your browser.",
+    sections: [
+      ["Image Metadata Cleaner", "Inspect readable EXIF, GPS, camera, date and other metadata in JPEG, PNG and WebP images. Create a separate re-encoded copy and check the exported file for readable metadata. The check is not a forensic guarantee."],
+      ["GPS Location Remover", "Review readable GPS fields in supported images and create a separate copy designed to omit common embedded GPS and other metadata. Not every photo contains GPS data, and parser support varies."],
+      ["Image Privacy Scanner", "Run a read-only scan for metadata fields the parser can read, including available location, camera, date, author and copyright details. An empty result does not prove that no hidden data exists."],
+      ["EXIF Metadata Editor", "Edit selected standard EXIF fields in JPEG images, including description, artist or author, copyright and capture date and time. The editor does not expose every camera-specific field."],
+      ["Watermark Maker", "Apply a repeating visible text watermark to supported images. Watermarking changes image pixels; it does not remove metadata or replace a metadata-cleaning workflow."],
+      ["Image & Video Converter", "Convert supported image and video files to output formats currently enabled by the browser workflow. Codec, browser and device support can affect availability and successful conversion."],
+      ["Image Size Reducer", "Create a smaller image copy using a preset or custom target size, output format, quality and dimension controls. A target size cannot be guaranteed for every image without trade-offs."]
+    ],
+    links: [["How CleanExif works", "/how-it-works"], ["Frequently asked questions", "/faq"], ["Privacy Policy", "/privacy-policy"], ["Contact support", "/contact"]]
+  },
+  faq: {
+    intro: "Answers about CleanExif tools, supported formats, media processing, daily credits, account services and privacy limitations.",
+    sections: [
+      ["Using the tools", "Choose a tool based on the task: inspect metadata, remove common metadata, review GPS fields, edit selected JPEG EXIF fields, add a watermark, convert supported media or reduce image size. Read each tool guide for current formats and limits."],
+      ["Privacy and account services", "Selected media is processed in the browser and is not uploaded to CleanExif application servers for processing. Supabase handles account authentication, plan access and daily usage checks separately."],
+      ["Understanding results", "Metadata readers report fields they can parse. An empty scan or clean-copy check is not proof that every possible hidden or proprietary metadata structure is absent. Independently inspect sensitive exports."]
+    ],
+    links: [["All tool guides", "/tools-guide"], ["How CleanExif works", "/how-it-works"], ["Privacy Policy", "/privacy-policy"], ["Contact support", "/contact"]]
+  },
   plans: {
     intro: "Compare CleanExif Free, Pro and Business plans for private image workflows. Review current prices, daily credits, batch sizes and file limits in the live plan cards before choosing a plan.",
     sections: [
@@ -386,7 +430,7 @@ function renderStaticHomeContent(siteUrl) {
     ["Photo Privacy Guides", "/blog"],
     ["Plans and Limits", "/plans"]
   ].map(([label, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>').join("");
-  return '<main class="container ce-prerender-content"><header><p>PRIVATE IMAGE TOOLS</p><h1>Remove EXIF Data and Inspect Photo Metadata Online</h1><p>CleanExif helps you inspect readable image metadata, check for GPS location details, create cleaner image copies, add watermarks, convert media and reduce image file sizes. Supported image processing runs locally in your browser.</p></header><section><h2>Understand what your photos contain</h2><p>Images may include metadata such as camera information, capture dates, author details and GPS coordinates. The fields present depend on the image and the software used to create or edit it.</p></section><section><h2>Process images in your browser</h2><p>CleanExif creates separate output files for supported workflows. Your selected media is not uploaded to CleanExif application servers for image processing. Account, plan and usage features use separate services.</p></section><nav aria-label="CleanExif tools and guides"><h2>Explore CleanExif tools</h2><ul>' + links + '</ul></nav><p><a href="' + escapeHtml(siteUrl) + '/how-it-works">Learn how CleanExif works</a></p></main>';
+  return '<main class="container ce-prerender-content"><header><p>PHOTO METADATA &amp; IMAGE PRIVACY</p><h1>Inspect Photo Metadata and Remove Common EXIF Data Online</h1><p>CleanExif is a browser-based image privacy workspace. Inspect readable EXIF and GPS information, understand what a photo may reveal, create a separate cleaner copy and verify the exported file before sharing. Supported media processing runs locally in your browser.</p></header><section><h2>What is photo metadata?</h2><p>Image metadata is information stored alongside an image\'s visible pixels. Depending on the device and software, it may include camera make and model, lens details, exposure settings, capture date and time, author or copyright fields, and sometimes GPS coordinates. Not every image contains every field. Screenshots, edited exports and photos shared through messaging apps may have different metadata from the original camera file.</p><p>EXIF is one metadata family. Images may also contain IPTC, XMP, comments, colour profiles and application-specific information. A metadata reader can only report the fields it recognizes and can access in the selected file.</p></section><section><h2>Why inspect a photo before sharing?</h2><p>Metadata can be useful for photographers who organize image libraries or review camera settings. It can also disclose details that are not obvious from the picture itself, such as the device used or a location recorded by a camera app. Reviewing the exact file you intend to share helps you make an informed choice about what information accompanies it.</p></section><section><h2>How CleanExif processes supported images</h2><p>Select a supported image and review the metadata that the browser-based parser can read. When you choose a cleaning workflow, CleanExif decodes and re-encodes the image to create a separate output file designed to omit common embedded metadata. Your original file is not intentionally overwritten. The exported copy can then be checked again before download.</p><p>Selected image and video files are processed locally in your browser and are not uploaded to CleanExif application servers for processing. This does not mean the entire website is backend-free: Supabase handles account authentication, plan access and usage records separately. Google Fonts, Vercel and on-demand conversion resources may also receive standard connection information as described in the Privacy Policy.</p></section><section><h2>Choose the right image tool</h2><p>Use the Metadata Cleaner to create a separate image copy without common embedded metadata. Use the GPS Location Remover when you want to review location fields, the Privacy Scanner for a read-only metadata review, and the EXIF Editor to change selected JPEG fields. Watermark Maker adds visible branding, Image &amp; Video Converter changes supported formats, and Image Size Reducer creates a smaller copy.</p></section><section><h2>Understand the limits of metadata checks</h2><p>Metadata formats and browser implementations vary. An empty scan means the parser did not find readable fields in the categories it checks; it does not prove that every hidden, proprietary or non-standard data structure is absent. Re-encoding may also change image quality, file size or other file properties. Keep an untouched original and independently inspect sensitive exports with another reputable metadata reader. CleanExif is a general-purpose utility, not a forensic sanitization or certification service.</p></section><nav aria-label="CleanExif tools and guides"><h2>Explore CleanExif tools and learning resources</h2><ul>' + links + '</ul></nav><section><h2>Learn more about CleanExif</h2><p>Read the <a href="' + escapeHtml(siteUrl) + '/how-it-works">step-by-step workflow</a>, explore the <a href="' + escapeHtml(siteUrl) + '/tools-guide">complete tool guides</a>, review the <a href="' + escapeHtml(siteUrl) + '/faq">frequently asked questions</a>, or learn <a href="' + escapeHtml(siteUrl) + '/about">about CleanExif</a>. For assistance, visit the <a href="' + escapeHtml(siteUrl) + '/contact">contact and support page</a>.</p></section></main>';
 }
 
 function renderSitemap(siteUrl = SITE_URL) {
