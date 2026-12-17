@@ -316,7 +316,8 @@ function renderStaticToolContent(route) {
       ? '<figure><img src="' + escapeHtml(article.image) + '" alt="' + escapeHtml(article.title) + '" width="1200" height="675" loading="eager" /></figure>'
       : "";
     const sections = (article.sections ?? []).map(([heading, paragraphs, bullets]) => {
-      const paragraphHtml = (paragraphs ?? []).map(paragraph => "<p>" + escapeHtml(paragraph) + "</p>").join("");
+      const paragraphList = Array.isArray(paragraphs) ? paragraphs : paragraphs ? [paragraphs] : [];
+      const paragraphHtml = paragraphList.map(paragraph => "<p>" + escapeHtml(paragraph) + "</p>").join("");
       const bulletHtml = bullets?.length
         ? "<ul>" + bullets.map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>"
         : "";
