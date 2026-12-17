@@ -689,7 +689,7 @@ function BlogPage({ slug }: { slug?: string }) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN + "/" },
-        { "@type": "ListItem", position: 2, name: "Blog", item: window.location.origin + "/blog" },
+        { "@type": "ListItem", position: 2, name: "Blog", item: SITE_ORIGIN + "/blog" },
         ...(article ? [{ "@type": "ListItem", position: 3, name: article.title, item: canonical }] : [])
       ]
     });
