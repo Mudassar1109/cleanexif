@@ -27,6 +27,7 @@ type ImageRecord = {
   status: "ready" | "cleaning" | "clean";
 };
 
+const SITE_ORIGIN = "https://www.cleanexif.online";
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 const imageMimeForFile = (file: File) => {
   const mime = file.type.toLowerCase();
@@ -198,7 +199,7 @@ function LegalPage({ type }: { type: string }) {
   };
   useEffect(() => {
     const description = descriptions[type] ?? "CleanExif website policies and information.";
-    const canonicalUrl = window.location.origin + window.location.pathname;
+    const canonicalUrl = SITE_ORIGIN + window.location.pathname;
     document.title = title + " | CleanExif";
     const setMeta = (selector: string, attribute: string, value: string) => {
       let element = document.head.querySelector(selector) as HTMLMetaElement | null;
@@ -632,10 +633,10 @@ function BlogPage({ slug }: { slug?: string }) {
   const isArticle = Boolean(slug && article);
   const title = article?.title ?? (slug ? "Article not found" : "The CleanExif Blog");
   const description = article?.description ?? (slug ? "This CleanExif article could not be found." : "Practical guides to EXIF data, photo metadata, GPS privacy and safer image sharing.");
-  const publishedDate = article?.publishedDate ?? "2026-11-26";
+  const publishedDate = article?.publishedDate;
   const modifiedDate = article?.modifiedDate ?? publishedDate;
   useEffect(() => {
-    const canonical = window.location.origin + window.location.pathname;
+    const canonical = SITE_ORIGIN + window.location.pathname;
     document.title = title + " | CleanExif";
     const setMeta = (selector: string, attribute: string, value: string) => {
       let element = document.head.querySelector(selector) as HTMLMetaElement | null;
@@ -672,10 +673,10 @@ function BlogPage({ slug }: { slug?: string }) {
         "@type": "Article",
         headline: article.title,
         description: article.description,
-        datePublished: publishedDate,
-        dateModified: modifiedDate,
-        author: { "@type": "Organization", name: "CleanExif" },
-        publisher: { "@type": "Organization", name: "CleanExif" },
+        ...(publishedDate ? { datePublished: publishedDate } : {}),
+        ...(modifiedDate ? { dateModified: modifiedDate } : {}),
+        author: { "@type": "Organization", name: "CleanExif", url: SITE_ORIGIN + "/about" },
+        publisher: { "@type": "Organization", name: "CleanExif", url: SITE_ORIGIN + "/about" },
         mainEntityOfPage: canonical
       });
       document.head.appendChild(schema);
@@ -687,7 +688,7 @@ function BlogPage({ slug }: { slug?: string }) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: window.location.origin + "/" },
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN + "/" },
         { "@type": "ListItem", position: 2, name: "Blog", item: window.location.origin + "/blog" },
         ...(article ? [{ "@type": "ListItem", position: 3, name: article.title, item: canonical }] : [])
       ]
@@ -733,11 +734,11 @@ function BlogPage({ slug }: { slug?: string }) {
         <span className="eyebrow">CLEANEXIF GUIDES · UPDATED {modifiedDate}</span>
         {article.image && <div className="blog-article-cover"><img src={article.image} alt={article.title} width={1200} height={675} decoding="async" /></div>}
         <h1>{article.title}</h1>
-        <div className="blog-article-meta"><span>{article.category}</span><span>{article.readTime}</span><span>CleanExif Guide</span></div>
+        <div className="blog-article-meta"><span>{article.category}</span><span>{article.readTime}</span><span>Published by CleanExif</span>{modifiedDate && <time dateTime={modifiedDate}>Updated {new Date(modifiedDate + "T00:00:00").toLocaleDateString("en", {year:"numeric",month:"short",day:"numeric"})}</time>}</div>
         <p className="blog-lead">{article.intro}</p>
         <div className="blog-body">{article.sections.map(([heading, paragraphs, bullets]: any) => <section key={heading}>
           <h2>{heading}</h2>
-          {paragraphs.map((paragraph: string) => <p key={paragraph}>{paragraph}</p>)}
+          {(Array.isArray(paragraphs) ? paragraphs : paragraphs ? [paragraphs] : []).map((paragraph: string, index: number) => <p key={index}>{paragraph}</p>)}
           {bullets && <ul>{bullets.map((item: string) => <li key={item}>{item}</li>)}</ul>}
         </section>)}</div>
         {"sources" in article && Array.isArray(article.sources) && article.sources.length > 0 && <section className="blog-sources"><h2>Official references</h2><ul>{article.sources.map((source: string[]) => { const [label, url] = source; return <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a></li>; })}</ul></section>}
