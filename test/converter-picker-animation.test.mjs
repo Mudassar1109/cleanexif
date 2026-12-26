@@ -68,30 +68,37 @@ test("video conversion shows engine download progress separately from encoding p
   assert.match(css, /\.converter-video-step\.is-active/);
 });
 
-test("OGV conversion warns about slower Theora encoding and recommends the realtime WebM preset", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /selectedTo\.id === "ogv"/);
-  assert.match(page, /OGV uses Theora video encoding/);
-  assert.match(page, /try WebM \(uses a real-time encoding preset\)/);
-  assert.match(page, /single-threaded|multi-threaded/);
-});
-
 test("converter arrow animation respects reduced-motion preferences", () => {
   const css = read("../src/converter.css");
   assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.converter-swap\.is-converting \.converter-swap-arrow-icon,[\s\S]*?\.converter-swap-arrow-icon\.is-swapping,[\s\S]*?animation:\s*none/);
 });
 
 
-test("Phase 1 video formats are wired to real browser-side input and output conversion paths", () => {
+test("converter exposes only implemented image and video formats with no coming-soon entries", () => {
   const page = read("../src/ConverterPage.tsx");
-  for (const id of ["3g2", "m2v", "mpg", "mpe", "mpeg1", "mpeg2"]) {
-    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(page, new RegExp('id: "' + escaped + '".*input: true, output: true'));
+  const imageFormats = page.slice(page.indexOf("const IMAGE_FORMATS"), page.indexOf("const imageDefaultTarget"));
+  assert.match(imageFormats, /id: "jpg".*input: true, output: true/);
+  assert.match(imageFormats, /id: "png".*input: true, output: true/);
+  assert.match(imageFormats, /id: "webp".*input: true, output: true/);
+  assert.doesNotMatch(imageFormats, /coming soon|avif|gif|heic|bmp|ico|tiff|psd/i);
+
+  const videoFormats = page.slice(page.indexOf("const VIDEO_FORMATS"), page.indexOf("const imageDefaultTarget"));
+  for (const id of ["mp4", "mov", "mkv"]) {
+    assert.match(videoFormats, new RegExp('id: "' + id + '".*input: true, output: true'));
   }
-  assert.match(page, /videoInputAccept = .*mpe/);
-  assert.match(page, /videoInputAccept = .*m2v/);
-  assert.match(page, /videoInputAccept = .*3g2/);
-  assert.match(page, /target\.id === "3g2"[\s\S]*?"-f", "3g2"/);
-  assert.match(page, /target\.id === "m2v"[\s\S]*?"mpeg2video"[\s\S]*?"-f", "mpeg2video"/);
-  assert.match(page, /\["mpg", "mpe", "mpeg1", "mpeg2"\][\s\S]*?"mpeg1video"[\s\S]*?"mpeg2video"[\s\S]*?"-f", "mpeg"/);
+  assert.doesNotMatch(videoFormats, /coming soon|webm|ogv|3g2|m2v|mpeg|avi|flv|wmv|mxf/i);
+  assert.match(page, /const imageInputAccept = "\.jpg,\.jpeg,\.png,\.webp"/);
+  assert.match(page, /const videoInputAccept = "\.mp4,\.mov,\.mkv"/);
+  assert.match(page, /const videoDefaultTarget = "mp4"/);
+  assert.match(page, /const visibleFormats = formatsForPicker\.filter\(item => isFormatAvailable\(item\)/);
+  assert.doesNotMatch(page, /Coming soon|listed for future support/i);
+});
+
+test("video converter uses the same H.264/AAC encoding path for supported MP4, MOV and MKV outputs", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const video = page.slice(page.indexOf("async function convertVideo("), page.indexOf("export default function ConverterPage"));
+  assert.match(video, /"-c:v", "libx264"/);
+  assert.match(video, /"-c:a", "aac"/);
+  assert.match(video, /mp4: "video\/mp4", mov: "video\/quicktime", mkv: "video\/x-matroska"/);
+  assert.doesNotMatch(video, /libtheora|libvpx|mpeg1video|mpeg2video|3g2|target\.id === "gif"/);
 });

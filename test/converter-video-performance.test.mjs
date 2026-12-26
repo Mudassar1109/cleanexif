@@ -36,18 +36,6 @@ test("converter uses the multithread FFmpeg core only when cross-origin isolatio
   ));
 });
 
-test("WebM and H.264 video presets prioritize realtime encoding", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /"-deadline", "realtime"/);
-  assert.match(page, /"-quality", "realtime"/);
-  assert.match(page, /"-cpu-used", "8"/);
-  assert.match(page, /\.\.\.\(multiThreaded \? \["-row-mt", "1"\] : \[\]\)/);
-  assert.match(page, /"-lag-in-frames", "0"/);
-  assert.match(page, /"-preset", "ultrafast"/);
-  assert.match(page, /"-tune", "zerolatency"/);
-  assert.match(page, /Math\.max\(32, Math\.min\(45/);
-});
-
 test("video errors surface serialized worker errors and the latest FFmpeg diagnostic log", () => {
   const page = read("../src/ConverterPage.tsx");
   assert.match(page, /typeof error === "string"/);
@@ -97,53 +85,6 @@ test("FFmpeg's bundled module worker is served with the converter COEP policy", 
 });
 
 
-test("WebM uses native browser recording when MediaRecorder and captureStream are available", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /function canUseNativeWebM\(\)/);
-  assert.ok(page.includes('MediaRecorder.isTypeSupported("video/webm;codecs=vp8")'));
-  assert.match(page, /function convertVideoWithNativeWebM\(/);
-  assert.match(page, /capture\.call\(video\)/);
-  assert.match(page, /new MediaRecorder\(capturedStream/);
-  assert.match(page, /video\.muted = true/);
-  assert.match(page, /video\.play\(\)/);
-  assert.match(page, /video\.currentTime \/ duration/);
-  assert.match(page, /selectedTo\.id === "webm"/);
-  assert.match(page, /if \(!canUseNativeWebM\(\)\)/);
-  assert.match(page, /Encoding WebM with your browser's native video engine/);
-});
-
-test("WebM is only selectable when native VP8 recording is supported and never uses the unstable WASM fallback", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /format\.id !== "webm" \|\| canUseNativeWebM\(\)/);
-  assert.match(page, /setToId\(canUseNativeWebM\(\) \? videoDefaultTarget : "mov"\)/);
-  assert.match(page, /configuredTarget && configuredTarget\.id !== source\.id/);
-  assert.match(page, /Unavailable in this browser/);
-  assert.match(page, /WebM output requires native VP8 recording in this browser/);
-  const webmBranch = page.indexOf('} else if (selectedTo.id === "webm") {');
-  const ffmpegBranch = page.indexOf("const { engine, utilities, mode: engineMode } = await ensureVideoEngine()");
-  assert.ok(webmBranch >= 0);
-  assert.ok(ffmpegBranch > webmBranch);
-});
-
-
-test("native WebM recording is finalized as one complete container", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.ok(page.includes("activeRecorder.start();"));
-  assert.ok(page.includes("Finalize one complete WebM container on stop"));
-  assert.ok(page.includes("unknown duration and delayed audio start"));
-  assert.ok(!page.includes("activeRecorder.start(500)"));
-});
-
-
-test("unsupported WebM browsers use a different safe target and never allow MP4-to-MP4 conversion", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /setToId\(canUseNativeWebM\(\) \? videoDefaultTarget : "mov"\)/);
-  assert.match(page, /item\.id !== source\.id/);
-  assert.match(page, /Converting it to the same format is unnecessary/);
-  assert.doesNotMatch(page, /item\.id !== source\.id \|\| \(mode === "video" && item\.id === "mp4"\)/);
-});
-
-
 test("H.264 uses one encoder thread on the multi-thread WASM core to avoid function signature crashes", () => {
   const page = read("../src/ConverterPage.tsx");
   const encoderStart = page.indexOf('args.push("-map", "0:a?", "-c:v", "libx264"');
@@ -174,16 +115,6 @@ test("video progress steps prioritize encoding over the word engine and retain a
   assert.match(page, /All four conversion stages are complete/);
 });
 
-test("native WebM encoding stage advances to Convert rather than staying on Engine", () => {
-  const page = read("../src/ConverterPage.tsx");
-  assert.match(page, /Encoding WebM with your browser's native video engine/);
-  const resolverStart = page.indexOf("function getVideoProgressStep");
-  const resolverEnd = page.indexOf("function getVideoErrorMessage", resolverStart);
-  const resolver = page.slice(resolverStart, resolverEnd);
-  assert.ok(resolver.indexOf("/encod|convert/") < resolver.indexOf("/engine|download|initializ/"));
-});
-
-
 test("failed video conversions dispose the cached FFmpeg worker before another format can use it", () => {
   const page = read("../src/ConverterPage.tsx");
   const catchStart = page.indexOf("    } catch (error) {", page.indexOf("const runConversion"));
@@ -205,4 +136,14 @@ test("worker signature and serialized worker errors give a retry-specific messag
   const handler = page.slice(start, end);
   assert.match(handler, /function signature mismatch/);
   assert.match(handler, /CleanExif has reset the video engine/);
+});
+
+test("video converter exposes only MP4, MOV and MKV with a shared H.264/AAC encoder", () => {
+  const page = read("../src/ConverterPage.tsx");
+  const formats = page.slice(page.indexOf("const VIDEO_FORMATS"), page.indexOf("const imageDefaultTarget"));
+  for (const id of ["mp4", "mov", "mkv"]) assert.match(formats, new RegExp('id: "' + id + '".*input: true, output: true'));
+  assert.doesNotMatch(formats, /webm|ogv|3g2|m2v|mpeg|avi|flv|wmv|mxf/i);
+  const video = page.slice(page.indexOf("async function convertVideo("), page.indexOf("export default function ConverterPage"));
+  assert.match(video, /"-c:v", "libx264"/);
+  assert.match(video, /"-c:a", "aac"/);
 });
